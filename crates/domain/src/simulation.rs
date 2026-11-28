@@ -16,13 +16,15 @@ pub(crate) use state::ActiveState;
 fn bind_active_state_contract<'scratch, 'tasks>(
     scratch: &'scratch mut [Option<Job>],
     tasks: &crate::TaskSet<'tasks>,
-    job: Job,
     task_id: crate::TaskId,
+    release: crate::Instant,
+    requested: crate::Duration,
 ) -> Result<usize, state::ActiveStateError> {
     let mut active = ActiveState::new(scratch, tasks)?;
     let _ = active.is_empty();
     let _ = active.get(task_id);
-    active.admit(job)?;
+    active.admit_release(task_id, release)?;
+    active.execute(task_id, requested)?;
     let _ = active.remove(task_id);
     Ok(active.len())
 }

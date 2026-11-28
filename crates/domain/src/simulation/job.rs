@@ -25,7 +25,7 @@ pub(crate) struct Job {
 
 impl Job {
     /// Creates one released job from validated task parameters and an explicit release instant.
-    pub(crate) fn from_task_release(
+    pub(in crate::simulation) fn from_task_release(
         task: &TaskParameters,
         release: Instant,
     ) -> Result<Self, TimeArithmeticError> {
@@ -69,7 +69,10 @@ impl Job {
     }
 
     /// Commits an exact execution decrement when it does not exceed remaining work.
-    pub(crate) fn execute(&mut self, requested: Duration) -> Result<(), JobExecutionError> {
+    pub(in crate::simulation) fn execute(
+        &mut self,
+        requested: Duration,
+    ) -> Result<(), JobExecutionError> {
         let remaining = self.remaining_execution;
         if requested.ticks() > remaining.ticks() {
             return Err(JobExecutionError::ExceedsRemaining {

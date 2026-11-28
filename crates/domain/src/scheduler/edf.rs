@@ -45,7 +45,6 @@ mod tests {
         State,
         Task,
         TaskSet,
-        Time,
     }
 
     fn task(id: u32, relative_deadline: u64) -> Result<TaskParameters, FixtureError> {
@@ -65,16 +64,6 @@ mod tests {
         TaskSet::new(tasks, limit).map_err(|_| FixtureError::TaskSet)
     }
 
-    fn fixture_job(id: u32, release: u64, relative_deadline: u64) -> Result<Job, FixtureError> {
-        let parameters = task(id, relative_deadline)?;
-        Job::from_task_release(&parameters, Instant::from_ticks(release))
-            .map_err(|_| FixtureError::Time)
-    }
-
-    fn admit(state: &mut ActiveState<'_, '_>, job: Job) -> Result<(), FixtureError> {
-        state.admit(job).map_err(|_| FixtureError::State)
-    }
-
     fn selected_id_for_three(
         first: (u32, u64, u64),
         second: (u32, u64, u64),
@@ -88,9 +77,15 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 3];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        admit(&mut state, fixture_job(first.0, first.1, first.2)?)?;
-        admit(&mut state, fixture_job(second.0, second.1, second.2)?)?;
-        admit(&mut state, fixture_job(third.0, third.1, third.2)?)?;
+        state
+            .admit_release(TaskId::from_raw(first.0), Instant::from_ticks(first.1))
+            .map_err(|_| FixtureError::State)?;
+        state
+            .admit_release(TaskId::from_raw(second.0), Instant::from_ticks(second.1))
+            .map_err(|_| FixtureError::State)?;
+        state
+            .admit_release(TaskId::from_raw(third.0), Instant::from_ticks(third.1))
+            .map_err(|_| FixtureError::State)?;
         Ok(select_earliest_deadline(&state).map(Job::task_id))
     }
 
@@ -111,8 +106,12 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 2];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        admit(&mut state, fixture_job(9, 4, 3)?)?;
-        admit(&mut state, fixture_job(1, 0, 8)?)?;
+        state
+            .admit_release(TaskId::from_raw(9), Instant::from_ticks(4))
+            .map_err(|_| FixtureError::State)?;
+        state
+            .admit_release(TaskId::from_raw(1), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
 
         let selected = select_earliest_deadline(&state);
         assert_eq!(selected.map(Job::task_id), Some(TaskId::from_raw(9)));
@@ -130,8 +129,12 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 2];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        admit(&mut state, fixture_job(7, 2, 3)?)?;
-        admit(&mut state, fixture_job(2, 0, 5)?)?;
+        state
+            .admit_release(TaskId::from_raw(7), Instant::from_ticks(2))
+            .map_err(|_| FixtureError::State)?;
+        state
+            .admit_release(TaskId::from_raw(2), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
 
         let selected = select_earliest_deadline(&state);
         assert_eq!(selected.map(Job::task_id), Some(TaskId::from_raw(2)));
@@ -148,11 +151,17 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 2];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        let mut completed = fixture_job(1, 0, 3)?;
-        assert_eq!(completed.execute(Duration::from_ticks(1)), Ok(()));
-        assert!(completed.is_complete());
-        admit(&mut state, completed)?;
-        admit(&mut state, fixture_job(9, 0, 7)?)?;
+        state
+            .admit_release(TaskId::from_raw(1), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
+        assert_eq!(
+            state.execute(TaskId::from_raw(1), Duration::from_ticks(1)),
+            Ok(())
+        );
+        assert!(state.get(TaskId::from_raw(1)).is_some_and(Job::is_complete));
+        state
+            .admit_release(TaskId::from_raw(9), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
 
         let selected = select_earliest_deadline(&state);
         assert_eq!(selected.map(Job::task_id), Some(TaskId::from_raw(9)));
@@ -185,9 +194,15 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 3];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        admit(&mut state, fixture_job(3, 0, 4)?)?;
-        admit(&mut state, fixture_job(9, 0, 2)?)?;
-        admit(&mut state, fixture_job(1, 0, 2)?)?;
+        state
+            .admit_release(TaskId::from_raw(3), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
+        state
+            .admit_release(TaskId::from_raw(9), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
+        state
+            .admit_release(TaskId::from_raw(1), Instant::ZERO)
+            .map_err(|_| FixtureError::State)?;
 
         let first = select_earliest_deadline(&state).map(Job::task_id);
         let second = select_earliest_deadline(&state).map(Job::task_id);

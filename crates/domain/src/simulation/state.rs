@@ -1,7 +1,7 @@
 // sovereign-rust/v1 {"id":"domain.simulation.state","purpose":"Own caller-borrowed bounded active-job membership and one-live-job-per-task transitions."}
 
-use super::job::Job;
-use crate::{TaskId, TaskParameters, TaskSet};
+use super::job::{Job, JobExecutionError};
+use crate::{Duration, Instant, TaskId, TaskParameters, TaskSet, TimeArithmeticError};
 
 /// Failure returned when active-job state cannot preserve its bounded mapping.
 #[derive(Debug, Eq, PartialEq)]
@@ -12,6 +12,22 @@ pub(crate) enum ActiveStateError {
     UnknownTaskId(TaskId),
     /// A live job for the same task already occupies its task-owned slot.
     DuplicateTaskId(TaskId),
+    /// Released-job deadline construction failed before state admission.
+    ReleaseTimeArithmetic {
+        /// Stable identity of the task whose release failed.
+        task_id: TaskId,
+        /// Exact checked time-arithmetic cause.
+        cause: TimeArithmeticError,
+    },
+    /// The task belongs to this state but currently has no active job.
+    NoActiveJob(TaskId),
+    /// Execution of the canonical active job failed without mutating it.
+    Execution {
+        /// Stable identity of the task whose execution failed.
+        task_id: TaskId,
+        /// Exact released-job execution cause.
+        cause: JobExecutionError,
+    },
 }
 
 /// Allocation-free active-job membership over caller-provided bounded scratch.
@@ -78,10 +94,37 @@ impl<'scratch, 'tasks> ActiveState<'scratch, 'tasks> {
         self.slots.iter().filter_map(Option::as_ref)
     }
 
-    /// Admits one job atomically when it belongs to the bound task set and its
-    /// task-owned slot is empty.
-    pub(crate) fn admit(&mut self, job: Job) -> Result<(), ActiveStateError> {
-        let task_id = job.task_id();
+    /// Admits one release using only the canonical task parameters bound to this state.
+    pub(crate) fn admit_release(
+        &mut self,
+        task_id: TaskId,
+        release: Instant,
+    ) -> Result<(), ActiveStateError> {
+        let Some((task, slot)) = self
+            .tasks
+            .iter()
+            .zip(self.slots.iter_mut())
+            .find(|(task, _)| task.id() == task_id)
+        else {
+            return Err(ActiveStateError::UnknownTaskId(task_id));
+        };
+
+        if slot.is_some() {
+            return Err(ActiveStateError::DuplicateTaskId(task_id));
+        }
+
+        let job = Job::from_task_release(task, release)
+            .map_err(|cause| ActiveStateError::ReleaseTimeArithmetic { task_id, cause })?;
+        *slot = Some(job);
+        Ok(())
+    }
+
+    /// Executes the canonical active job for one bound task identity.
+    pub(crate) fn execute(
+        &mut self,
+        task_id: TaskId,
+        requested: Duration,
+    ) -> Result<(), ActiveStateError> {
         let Some(slot) = self
             .tasks
             .iter()
@@ -97,12 +140,12 @@ impl<'scratch, 'tasks> ActiveState<'scratch, 'tasks> {
             return Err(ActiveStateError::UnknownTaskId(task_id));
         };
 
-        if slot.is_some() {
-            return Err(ActiveStateError::DuplicateTaskId(task_id));
-        }
+        let Some(job) = slot.as_mut() else {
+            return Err(ActiveStateError::NoActiveJob(task_id));
+        };
 
-        *slot = Some(job);
-        Ok(())
+        job.execute(requested)
+            .map_err(|cause| ActiveStateError::Execution { task_id, cause })
     }
 
     /// Removes and returns the active job for the supplied task identity, if present.
@@ -123,8 +166,11 @@ impl<'scratch, 'tasks> ActiveState<'scratch, 'tasks> {
 #[cfg(test)]
 mod tests {
     use super::{ActiveState, ActiveStateError};
-    use crate::simulation::job::Job;
-    use crate::{Duration, Instant, Limit, RelativeDeadline, TaskId, TaskParameters, TaskSet};
+    use crate::simulation::job::{Job, JobExecutionError};
+    use crate::{
+        Duration, Instant, Limit, RelativeDeadline, TaskId, TaskParameters, TaskSet,
+        TimeArithmeticError,
+    };
 
     #[derive(Debug)]
     enum FixtureError {
@@ -164,13 +210,13 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 1];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        let first = fixture_job(7, 0)?;
-        let duplicate = fixture_job(7, 4)?;
-
-        assert_eq!(state.admit(first), Ok(()));
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(7), Instant::ZERO),
+            Ok(())
+        );
         assert_eq!(state.len(), 1);
         assert_eq!(
-            state.admit(duplicate),
+            state.admit_release(TaskId::from_raw(7), Instant::from_ticks(4)),
             Err(ActiveStateError::DuplicateTaskId(TaskId::from_raw(7)))
         );
         assert_eq!(state.len(), 1);
@@ -220,13 +266,16 @@ mod tests {
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
 
         for raw in 0_u32..32_u32 {
-            assert_eq!(state.admit(fixture_job(raw, 0)?), Ok(()));
+            assert_eq!(
+                state.admit_release(TaskId::from_raw(raw), Instant::ZERO),
+                Ok(())
+            );
         }
 
         assert_eq!(state.len(), 32);
         assert_eq!(state.iter().count(), 32);
         assert_eq!(
-            state.admit(fixture_job(32, 0)?),
+            state.admit_release(TaskId::from_raw(32), Instant::ZERO),
             Err(ActiveStateError::UnknownTaskId(TaskId::from_raw(32)))
         );
         assert_eq!(state.len(), 32);
@@ -240,14 +289,17 @@ mod tests {
         let set = task_set(&listed)?;
         let mut scratch = [const { None }; 1];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
-        let first = fixture_job(3, 0)?;
-        let successor = fixture_job(3, 4)?;
-
-        assert_eq!(state.admit(first), Ok(()));
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(3), Instant::ZERO),
+            Ok(())
+        );
         assert!(state.remove(TaskId::from_raw(3)).is_some());
         assert!(state.is_empty());
 
-        assert_eq!(state.admit(successor), Ok(()));
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(3), Instant::from_ticks(4)),
+            Ok(())
+        );
         assert_eq!(state.len(), 1);
         assert_eq!(
             state.get(TaskId::from_raw(3)).map(Job::release),
@@ -308,19 +360,183 @@ mod tests {
         let mut scratch = [const { None }; 4];
         let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
 
-        assert_eq!(state.admit(fixture_job(1, 0)?), Ok(()));
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(1), Instant::ZERO),
+            Ok(())
+        );
         assert_eq!(state.len(), 1);
 
         assert_eq!(
-            state.admit(fixture_job(3, 0)?),
+            state.admit_release(TaskId::from_raw(3), Instant::ZERO),
             Err(ActiveStateError::UnknownTaskId(TaskId::from_raw(3)))
         );
         assert_eq!(state.len(), 1);
         assert!(state.get(TaskId::from_raw(1)).is_some());
         assert!(state.get(TaskId::from_raw(3)).is_none());
 
-        assert_eq!(state.admit(fixture_job(2, 0)?), Ok(()));
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(2), Instant::ZERO),
+            Ok(())
+        );
         assert_eq!(state.len(), 2);
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_001_state_owned_release_uses_bound_task_parameters()
+    -> Result<(), FixtureError> {
+        let listed = [fixture_task(7)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(7), Instant::from_ticks(11)),
+            Ok(())
+        );
+
+        let admitted = state.get(TaskId::from_raw(7));
+        assert_eq!(admitted.map(Job::release), Some(Instant::from_ticks(11)));
+        assert_eq!(
+            admitted.map(Job::absolute_deadline),
+            Some(Instant::from_ticks(15))
+        );
+        assert_eq!(
+            admitted.map(Job::remaining_execution),
+            Some(Duration::from_ticks(1))
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_002_release_deadline_overflow_is_typed_and_atomic()
+    -> Result<(), FixtureError> {
+        let listed = [fixture_task(1)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(1), Instant::from_ticks(u64::MAX)),
+            Err(ActiveStateError::ReleaseTimeArithmetic {
+                task_id: TaskId::from_raw(1),
+                cause: TimeArithmeticError::AdditionOverflow,
+            })
+        );
+        assert!(state.is_empty());
+        assert!(state.get(TaskId::from_raw(1)).is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_003_execution_error_preserves_remaining_work() -> Result<(), FixtureError> {
+        let listed = [fixture_task(3)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(3), Instant::ZERO),
+            Ok(())
+        );
+        assert_eq!(
+            state.execute(TaskId::from_raw(3), Duration::from_ticks(2)),
+            Err(ActiveStateError::Execution {
+                task_id: TaskId::from_raw(3),
+                cause: JobExecutionError::ExceedsRemaining {
+                    requested: Duration::from_ticks(2),
+                    remaining: Duration::from_ticks(1),
+                },
+            })
+        );
+        assert_eq!(
+            state.get(TaskId::from_raw(3)).map(Job::remaining_execution),
+            Some(Duration::from_ticks(1))
+        );
+
+        assert_eq!(
+            state.execute(TaskId::from_raw(3), Duration::from_ticks(1)),
+            Ok(())
+        );
+        assert!(state.get(TaskId::from_raw(3)).is_some_and(Job::is_complete));
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_004_duplicate_release_preserves_original_job() -> Result<(), FixtureError> {
+        let listed = [fixture_task(5)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(5), Instant::ZERO),
+            Ok(())
+        );
+        let before_release = state.get(TaskId::from_raw(5)).map(Job::release);
+        let before_deadline = state.get(TaskId::from_raw(5)).map(Job::absolute_deadline);
+
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(5), Instant::from_ticks(4)),
+            Err(ActiveStateError::DuplicateTaskId(TaskId::from_raw(5)))
+        );
+        assert_eq!(
+            state.get(TaskId::from_raw(5)).map(Job::release),
+            before_release
+        );
+        assert_eq!(
+            state.get(TaskId::from_raw(5)).map(Job::absolute_deadline),
+            before_deadline
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_005_unknown_release_is_rejected_without_mutation() -> Result<(), FixtureError>
+    {
+        let listed = [fixture_task(1)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.admit_release(TaskId::from_raw(2), Instant::ZERO),
+            Err(ActiveStateError::UnknownTaskId(TaskId::from_raw(2)))
+        );
+        assert!(state.is_empty());
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_006_execute_known_inactive_task_is_typed_and_atomic()
+    -> Result<(), FixtureError> {
+        let listed = [fixture_task(4)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.execute(TaskId::from_raw(4), Duration::from_ticks(1)),
+            Err(ActiveStateError::NoActiveJob(TaskId::from_raw(4)))
+        );
+        assert!(state.is_empty());
+        assert!(state.get(TaskId::from_raw(4)).is_none());
+        Ok(())
+    }
+
+    #[test]
+    fn t_d14_coherence_007_execute_unknown_task_is_typed_and_atomic() -> Result<(), FixtureError> {
+        let listed = [fixture_task(1)?];
+        let set = task_set(&listed)?;
+        let mut scratch = [const { None }; 1];
+        let mut state = ActiveState::new(&mut scratch, &set).map_err(|_| FixtureError::State)?;
+
+        assert_eq!(
+            state.execute(TaskId::from_raw(2), Duration::from_ticks(1)),
+            Err(ActiveStateError::UnknownTaskId(TaskId::from_raw(2)))
+        );
+        assert!(state.is_empty());
+        assert!(state.get(TaskId::from_raw(1)).is_none());
         Ok(())
     }
 }
