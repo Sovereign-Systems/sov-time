@@ -18,6 +18,7 @@
 mod error;
 mod limits;
 mod resource;
+mod scheduler;
 mod task;
 mod time;
 
