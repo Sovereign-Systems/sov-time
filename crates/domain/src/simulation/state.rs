@@ -94,6 +94,14 @@ impl<'scratch, 'tasks> ActiveState<'scratch, 'tasks> {
         self.slots.iter().filter_map(Option::as_ref)
     }
 
+    /// Iterates each active job with the canonical task parameters bound to its slot.
+    pub(crate) fn iter_with_tasks(&self) -> impl Iterator<Item = (&TaskParameters, &Job)> {
+        self.tasks
+            .iter()
+            .zip(self.slots.iter())
+            .filter_map(|(task, slot)| slot.as_ref().map(|job| (task, job)))
+    }
+
     /// Admits one release using only the canonical task parameters bound to this state.
     pub(crate) fn admit_release(
         &mut self,
