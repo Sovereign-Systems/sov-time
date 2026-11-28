@@ -13,5 +13,21 @@ mod state;
 pub(crate) use job::Job;
 pub(crate) use state::ActiveState;
 
-const _: fn() -> ActiveState = ActiveState::new;
+fn bind_active_state_contract<'scratch, 'tasks>(
+    scratch: &'scratch mut [Option<Job>],
+    tasks: &crate::TaskSet<'tasks>,
+    job: Job,
+    task_id: crate::TaskId,
+) -> Result<usize, state::ActiveStateError> {
+    let mut active = ActiveState::new(scratch, tasks)?;
+    let _ = active.is_empty();
+    let _ = active.get(task_id);
+    active.admit(job)?;
+    let _ = active.remove(task_id);
+    Ok(active.len())
+}
+
+const _: () = {
+    let _ = bind_active_state_contract;
+};
 const _: fn(&Job) -> crate::TaskId = Job::task_id;
