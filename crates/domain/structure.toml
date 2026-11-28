@@ -32,12 +32,12 @@ unresolved_items = [
 path = "src/lib.rs"
 file_id = "domain.root"
 exists_now = true
-current_sha256 = "8faf9f1307478f987abeb617bac6146d1f13da09cdd5a43248c8fb3fd447ab80"
-disposition = "D04_D07_D14_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
+current_sha256 = "82a690bc9f672439f7db38391f0c89f5391bd942e8cbad5ff47631a62169e5b2"
+disposition = "D04_D07_D14_D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
 candidate_primary_class = "CRATE_ROOT_LIBRARY"
 semantic_owner = "PURE_DOMAIN_SEMANTICS"
 purpose = "Compose the domain crate policy, owned modules, and deliberate minimal public facade."
-classification_state = "D04_TASK_MODEL_REEXPORT_VERIFIED; D07_MINIMUM_PRIVATE_SCHEDULER_MODULE_WIRING_VERIFIED; D14_MINIMUM_PRIVATE_SIMULATION_MODULE_WIRING_VERIFIED; D14_FMT_7_CHECK_8_CLIPPY_9_BUILD_10_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS; PUBLIC_FACADE_UNCHANGED; WORKSPACE_WIDE_TUPLE_RECONCILIATION_REMAINS_SEPARATE"
+classification_state = "D04_TASK_MODEL_REEXPORT_VERIFIED; D07_SCHEDULER_MODULE_WIRING_VERIFIED; D14_SIMULATION_MODULE_WIRING_VERIFIED; D11_PRIVATE_ANALYSIS_MODULE_WIRING_VERIFIED; PUBLIC_FACADE_UNCHANGED; D11_FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
 
 [[unit]]
 path = "src/error.rs"
@@ -285,34 +285,34 @@ classification_state = "D10_TDD_RED_203_EXPECTED_E0432; GREEN_204_PASS; CANONICA
 path = "src/analysis.rs"
 file_id = "domain.analysis"
 exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "KEEP_AND_IMPLEMENT_LATER"
+current_sha256 = "ed656b8c53b4c80006bb7eae8ab2d42eea79c7618e408ec4e4ae0b7b3eb84d98"
+disposition = "D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
 candidate_primary_class = "MODULE_FACADE"
 semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose schedulability-analysis values and algorithms."
-classification_state = "PLANNED_INTERFACE_RESOLVED_RECHECK_AFTER_IMPLEMENTATION"
+purpose = "Compose exact bounded schedulability-analysis values and algorithms."
+classification_state = "D11_PRIVATE_OUTCOME_AND_UTILIZATION_CHILDREN_ONLY; NO_ALGORITHM_OR_STATE_IN_FACADE; NO_PUBLIC_REEXPORT; D11_FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS"
 
 [[unit]]
 path = "src/analysis/utilization.rs"
 file_id = "domain.analysis.utilization"
 exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "KEEP_AND_IMPLEMENT_LATER"
-candidate_primary_class = "VALUE_TYPE_MODULE"
+current_sha256 = "98bbab68116aef59411e0d3ccb9d2fad4a935bb8f29792952ec9ec699873920e"
+disposition = "D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
+candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
 semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own an exact utilization value and value-inherent checked rational accumulation."
-classification_state = "CONDITIONAL_ON_ALGORITHMIC_WORK_REMAINING_INHERENT_TO_VALUE_SEMANTICS"
+purpose = "Own canonical exact rational utilization values and bounded whole-task-set accumulation."
+classification_state = "D11_TDD_RED_210_EXPECTED_E0432; GREEN_211_PASS; PRIVATE_Wide2112_33xU64_THREE_PASS_LCM_NUMERATOR_REDUCTION; MAX_TASKS_32; L_LT_2_POW_2048; N_LT_2_POW_2053; FINAL_U128_CONVERSION_AFTER_CANONICAL_REDUCTION_ONLY; TASK_ORDER_SUCCESS_FAILURE_RESULT_INVARIANT; T_U_014_WIDE_COUNTEREXAMPLE_PASS; ALL_24_COUNTEREXAMPLE_PERMUTATIONS_PASS; 32_TASK_WIDE_PAIR_BOUNDARY_RETURNS_16_OVER_1; FINAL_OUT_OF_U128_TYPED_ArithmeticOverflow; NO_FLOAT_HEAP_ALLOC_STD_UNSAFE_EXTERNAL_DEPENDENCY; FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS"
 
 [[unit]]
 path = "src/analysis/outcome.rs"
 file_id = "domain.analysis.outcome"
 exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "KEEP_AND_IMPLEMENT_LATER"
+current_sha256 = "a6c46dc030766b04bff3bde92e5428c28ec8080032b976e596cc39baf4dce783"
+disposition = "D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
 candidate_primary_class = "VALUE_TYPE_MODULE"
 semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent typed schedulability outcomes and bounded witnesses."
-classification_state = "PLANNED_INTERFACE_RESOLVED_RECHECK_AFTER_IMPLEMENTATION"
+purpose = "Represent typed schedulability outcomes without collapsing witness or reason semantics."
+classification_state = "D11_GENERIC_TYPED_Schedulable_Unschedulable_WITNESS_UnsupportedModel_REASON_Inconclusive_REASON; EXECUTION_ERROR_NOT_COLLAPSED_INTO_OUTCOME; CRATE_PRIVATE; T_D11_OUTCOME_001_PASS; FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS"
 
 [[unit]]
 path = "src/analysis/response_time.rs"

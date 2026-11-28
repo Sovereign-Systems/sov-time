@@ -15,6 +15,7 @@
 //! simulation APIs are not yet exposed. No no-heap, timing, WCET, or release
 //! claim is established by source syntax alone.
 
+mod analysis;
 mod error;
 mod limits;
 mod resource;
