@@ -1,5 +1,5 @@
 <!--
-@version 0.1.0-draft.4
+@version 0.1.0-draft.5
 @description Public testing and verification guide for the current SOV-TIME development state.
 -->
 
@@ -35,11 +35,20 @@ The implemented domain foundation currently has public integration coverage for:
 - public error `Debug`/equality trait availability;
 - preservation of distinct error-variant identity.
 
+The crate-private scheduler/simulation foundation additionally has focused unit and compile-time verification for:
+
+- canonical EDF/RM/DM ordering and `TaskId` tie-breaking;
+- bounded EDF, RM, and DM active-job selection;
+- exclusion of completed jobs from selector results;
+- admission-order and task-storage permutation invariance for fixed-priority selectors;
+- caller-borrowed `ActiveState` scratch capacity, canonical task/job coherence, duplicate/unknown release behavior, execution failure atomicity, and one-live-job-per-task semantics;
+- deterministic event ordering and target-specific host/WASM compilation for the exact verified increments.
+
 The current tracked integration test root is:
 
 `crates/domain/tests/integration_tests.rs`
 
-The higher-level scheduler, analysis, simulation, browser, and web application test surfaces are not yet implemented public test suites.
+Scheduler selectors and the active-state simulation foundation are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler API integration suite. Schedulability analysis, the complete simulation engine/timeline, browser, and web-application test surfaces remain under construction.
 
 ## Verification layers
 

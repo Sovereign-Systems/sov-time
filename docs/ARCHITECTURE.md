@@ -1,19 +1,15 @@
-# SOV-TIME F01 ARCHITECTURE CANDIDATE
+# SOV-TIME Architecture
 
-STATUS := WORKING_PHASE_F_FOUNDATION_RECORD
+STATUS := ACTIVE_DEVELOPMENT_ARCHITECTURE_RECORD
 TARGET := docs/ARCHITECTURE.md
-CURRENT_TARGET_BEFORE_IMAGE_SHA256 := e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
-MUTATION_MODE := OPTIMISTIC_VERSION_CHECK
-AUTHORIZED_PHASE := F01
-BOUND_PROJECT_HEAD := 06379fbd0d664a76e8f06ff62525252be5dd583d
 PROJECT := SOV-TIME
-DATE := 2026-11-27
+PUBLIC_RECONCILIATION_DATE := 2026-11-28
 
 ## 1. Purpose
 
-Define the initial component ownership graph, permitted dependency direction, build-world boundaries, trust boundaries, and non-claims for SOV-TIME before implementation commitments are made.
+Define the component ownership graph, permitted dependency direction, build-world boundaries, trust boundaries, and non-claims for SOV-TIME as implementation advances.
 
-This working foundation record describes intended architecture only. It does not claim that member manifests, source files, target builds, no-heap closure, browser behavior, framework selection, or scheduling algorithms are implemented or verified.
+This record distinguishes implemented domain architecture from still-planned higher layers. The domain now includes validated task/resource/time foundations, canonical active-job state, and bounded EDF/RM/DM selection. Schedulability analysis, the complete simulation engine/timeline, application/contracts implementation, browser behavior, framework admission, complete workspace qualification, and global no-heap/WCET claims remain separately gated.
 
 ## 2. Current physical workspace
 
@@ -223,13 +219,13 @@ These are architecture candidates, not permanent claims. If product requirements
 
 ## 7. Framework boundary
 
-The public project direction plans a Rust/WASM browser interface. Dioxus 0.7.10 has been researched as a technically plausible candidate, but no UI framework is admitted while the current Fullstack/WASM primary-profile selection remains ZERO_PRIMARY_PROFILE under RFW074.
+The public project direction plans a Rust/WASM browser interface. The current Fullstack/WASM primary profile is `BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API`. Dioxus 0.7.10 has been researched as a technically plausible framework candidate, but no UI framework dependency is admitted merely from that profile selection.
 
 Architecture does not make a framework version or framework choice normative.
 
-Framework admission remains F07-owned and requires a lawful primary-profile recovery plus current evidence for requirement fit, exact version/pin, rendering model, interop model, maintenance posture, security/advisory state, supply-chain profile, performance/bundle budget, and migration cost.
+Framework admission remains F07-owned and requires current evidence for requirement fit, exact version/pin, rendering model, interop model, maintenance posture, security/advisory state, supply-chain profile, performance/bundle budget, and migration cost.
 
-Until F07 is lawfully recovered:
+Until F07 framework admission is completed:
 - Dioxus remains a candidate, not an admitted dependency;
 - no framework dependency is permitted in DOMAIN, CONTRACTS, or APPLICATION;
 - member manifests remain unmodified.
@@ -278,7 +274,7 @@ Any future localStorage, sessionStorage, IndexedDB, or equivalent persistence re
 
 ## 11. Architecture verification obligations
 
-This F01 record establishes component/trust/dependency ownership only. Ongoing verification requires:
+This architecture record establishes component/trust/dependency ownership and records the current implemented domain boundary. Ongoing verification requires:
 
 1. confirm or explicitly revise the component set and owners;
 2. confirm or explicitly revise the client-only/no-backend product boundary;
@@ -294,12 +290,12 @@ This F01 record establishes component/trust/dependency ownership only. Ongoing v
 
 This record does not claim:
 - production readiness;
-- implemented scheduling algorithms;
-- verified schedulability guarantees;
+- complete schedulability analysis;
+- complete simulation-engine behavior beyond the currently implemented foundation and selectors;
 - hardware WCET;
 - no-heap proof;
 - framework admission;
-- target build pass;
+- complete workspace target-build qualification;
 - browser compatibility;
 - security certification;
 - server-side functionality.
