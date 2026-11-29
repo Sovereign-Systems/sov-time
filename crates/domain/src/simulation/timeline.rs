@@ -69,6 +69,51 @@ pub(crate) enum TimelineError {
     StorageInvariant,
 }
 
+/// Prepared append/merge mutation whose commit path is assignment-only.
+pub(in crate::simulation) enum PreparedTimelineAppend<'a> {
+    /// Extend the final equal-state segment.
+    Merge {
+        slot: &'a mut Option<TimelineSegment>,
+        merged: TimelineSegment,
+        covered_until: &'a mut Instant,
+    },
+    /// Write one new logical segment.
+    Push {
+        slot: &'a mut Option<TimelineSegment>,
+        segment: TimelineSegment,
+        len: &'a mut u32,
+        next_len: u32,
+        covered_until: &'a mut Instant,
+    },
+}
+
+impl PreparedTimelineAppend<'_> {
+    /// Commits one fully prevalidated timeline mutation without fallible work.
+    pub(in crate::simulation) fn commit(self) {
+        match self {
+            Self::Merge {
+                slot,
+                merged,
+                covered_until,
+            } => {
+                *slot = Some(merged);
+                *covered_until = merged.end;
+            }
+            Self::Push {
+                slot,
+                segment,
+                len,
+                next_len,
+                covered_until,
+            } => {
+                *slot = Some(segment);
+                *len = next_len;
+                *covered_until = segment.end;
+            }
+        }
+    }
+}
+
 /// Bounded caller-storage timeline writer with atomic append semantics.
 pub(crate) struct TimelineWriter<'a> {
     slots: &'a mut [Option<TimelineSegment>],
@@ -113,13 +158,13 @@ impl<'a> TimelineWriter<'a> {
         self.slots.get(index).and_then(Option::as_ref)
     }
 
-    /// Appends or merges one exact contiguous processor-occupancy interval.
-    pub(crate) fn append(
+    /// Preflights an exact contiguous append without mutating timeline state.
+    pub(in crate::simulation) fn prepare_append(
         &mut self,
         start: Instant,
         end: Instant,
         state: ProcessorState,
-    ) -> Result<(), TimelineError> {
+    ) -> Result<PreparedTimelineAppend<'_>, TimelineError> {
         if start >= end {
             return Err(TimelineError::InvalidInterval { start, end });
         }
@@ -136,15 +181,22 @@ impl<'a> TimelineWriter<'a> {
             && let Some(last) = self.segment(last_index).copied()
             && last.state == state
         {
+            let index =
+                usize::try_from(last_index).map_err(|_| TimelineError::IndexConversionFailure)?;
+            let slot = self
+                .slots
+                .get_mut(index)
+                .ok_or(TimelineError::StorageInvariant)?;
             let merged = TimelineSegment {
                 start: last.start,
                 end,
                 state,
             };
-            let slot = self.slot_mut(last_index)?;
-            *slot = Some(merged);
-            self.covered_until = end;
-            return Ok(());
+            return Ok(PreparedTimelineAppend::Merge {
+                slot,
+                merged,
+                covered_until: &mut self.covered_until,
+            });
         }
 
         let capacity =
@@ -157,18 +209,30 @@ impl<'a> TimelineWriter<'a> {
             .len
             .checked_add(1)
             .ok_or(TimelineError::StorageInvariant)?;
-        let slot = self.slot_mut(self.len)?;
-        *slot = Some(segment);
-        self.len = next_len;
-        self.covered_until = end;
-        Ok(())
+        let index = usize::try_from(self.len).map_err(|_| TimelineError::IndexConversionFailure)?;
+        let slot = self
+            .slots
+            .get_mut(index)
+            .ok_or(TimelineError::StorageInvariant)?;
+
+        Ok(PreparedTimelineAppend::Push {
+            slot,
+            segment,
+            len: &mut self.len,
+            next_len,
+            covered_until: &mut self.covered_until,
+        })
     }
 
-    fn slot_mut(&mut self, index: u32) -> Result<&mut Option<TimelineSegment>, TimelineError> {
-        let index = usize::try_from(index).map_err(|_| TimelineError::IndexConversionFailure)?;
-        self.slots
-            .get_mut(index)
-            .ok_or(TimelineError::StorageInvariant)
+    /// Appends or merges one exact contiguous processor-occupancy interval.
+    pub(crate) fn append(
+        &mut self,
+        start: Instant,
+        end: Instant,
+        state: ProcessorState,
+    ) -> Result<(), TimelineError> {
+        self.prepare_append(start, end, state)?.commit();
+        Ok(())
     }
 }
 
@@ -191,6 +255,7 @@ fn bind_timeline_writer_contract(
 
 const _: fn(&mut [Option<TimelineSegment>], ProcessorState) -> Result<(), TimelineError> =
     bind_timeline_writer_contract;
+
 #[cfg(test)]
 mod tests {
     use super::{ProcessorState, TimelineError, TimelineWriter};

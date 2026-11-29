@@ -1,11 +1,13 @@
-// sovereign-rust/v1 {"id":"domain.simulation","purpose":"Compose deterministic bounded simulation job, event, and active-state semantics."}
+// sovereign-rust/v1 {"id":"domain.simulation","purpose":"Compose deterministic bounded simulation modules."}
 
 //! Internal deterministic simulation foundations.
 //!
 //! D14 owns released-job execution state, event ordering, and bounded active-job
 //! membership. D15 adds explicit finite termination values and caller-owned
-//! bounded timeline writing. Engine orchestration remains a later increment.
+//! bounded timeline writing. D16 adds the transactional finite orchestration
+//! engine while preserving those existing semantic owners.
 
+mod engine;
 mod event;
 mod job;
 mod state;

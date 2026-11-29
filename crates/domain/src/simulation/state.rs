@@ -1,6 +1,6 @@
 // sovereign-rust/v1 {"id":"domain.simulation.state","purpose":"Own caller-borrowed bounded active-job membership and one-live-job-per-task transitions."}
 
-use super::job::{Job, JobExecutionError};
+use super::job::{Job, JobExecutionError, PreparedJob};
 use crate::{Duration, Instant, TaskId, TaskParameters, TaskSet, TimeArithmeticError};
 
 /// Failure returned when active-job state cannot preserve its bounded mapping.
@@ -28,6 +28,93 @@ pub(crate) enum ActiveStateError {
         /// Exact released-job execution cause.
         cause: JobExecutionError,
     },
+}
+
+/// Nonauthoritative prepared active-job state for one simulation transaction.
+///
+/// Its slice is exact-length and task-position aligned with the owning
+/// ActiveState. Mutations here are preflight only; commit is assignment-only.
+pub(in crate::simulation) struct PreparedActiveState<'a> {
+    slots: &'a mut [Option<PreparedJob>],
+}
+
+impl PreparedActiveState<'_> {
+    /// Iterates every prepared live job.
+    pub(in crate::simulation) fn iter(&self) -> impl Iterator<Item = &PreparedJob> {
+        self.slots.iter().filter_map(Option::as_ref)
+    }
+
+    /// Replaces one preexisting prepared live job after exact execution preflight.
+    pub(in crate::simulation) fn replace_existing(
+        &mut self,
+        tasks: &[TaskParameters],
+        prepared: PreparedJob,
+    ) -> Result<(), ActiveStateError> {
+        let task_id = prepared.task_id();
+        let Some(slot) = tasks
+            .iter()
+            .zip(self.slots.iter_mut())
+            .find_map(|(task, slot)| {
+                if task.id() == task_id {
+                    Some(slot)
+                } else {
+                    None
+                }
+            })
+        else {
+            return Err(ActiveStateError::UnknownTaskId(task_id));
+        };
+        if slot.is_none() {
+            return Err(ActiveStateError::NoActiveJob(task_id));
+        }
+        *slot = Some(prepared);
+        Ok(())
+    }
+
+    /// Removes one prepared live job from the prospective state.
+    pub(in crate::simulation) fn remove(
+        &mut self,
+        tasks: &[TaskParameters],
+        task_id: TaskId,
+    ) -> Option<PreparedJob> {
+        tasks
+            .iter()
+            .zip(self.slots.iter_mut())
+            .find_map(|(task, slot)| {
+                if task.id() == task_id {
+                    slot.take()
+                } else {
+                    None
+                }
+            })
+    }
+
+    /// Admits one fully prepared release into the prospective state.
+    pub(in crate::simulation) fn admit(
+        &mut self,
+        tasks: &[TaskParameters],
+        prepared: PreparedJob,
+    ) -> Result<(), ActiveStateError> {
+        let task_id = prepared.task_id();
+        let Some(slot) = tasks
+            .iter()
+            .zip(self.slots.iter_mut())
+            .find_map(|(task, slot)| {
+                if task.id() == task_id {
+                    Some(slot)
+                } else {
+                    None
+                }
+            })
+        else {
+            return Err(ActiveStateError::UnknownTaskId(task_id));
+        };
+        if slot.is_some() {
+            return Err(ActiveStateError::DuplicateTaskId(task_id));
+        }
+        *slot = Some(prepared);
+        Ok(())
+    }
 }
 
 /// Allocation-free active-job membership over caller-provided bounded scratch.
@@ -100,6 +187,35 @@ impl<'scratch, 'tasks> ActiveState<'scratch, 'tasks> {
             .iter()
             .zip(self.slots.iter())
             .filter_map(|(task, slot)| slot.as_ref().map(|job| (task, job)))
+    }
+
+    /// Copies current logical state into exact-length nonauthoritative preparation scratch.
+    pub(in crate::simulation) fn prepare_snapshot<'prepared>(
+        &self,
+        scratch: &'prepared mut [Option<PreparedJob>],
+    ) -> Result<PreparedActiveState<'prepared>, ActiveStateError> {
+        let required = self.slots.len();
+        let Some(prepared_slots) = scratch.get_mut(..required) else {
+            return Err(ActiveStateError::ScratchCapacityInsufficient);
+        };
+
+        for (source, target) in self.slots.iter().zip(prepared_slots.iter_mut()) {
+            *target = source.as_ref().map(Job::prepare_unchanged);
+        }
+
+        Ok(PreparedActiveState {
+            slots: prepared_slots,
+        })
+    }
+
+    /// Replaces committed active state from one exact-length prepared transaction.
+    ///
+    /// The prepared slice was capacity-validated by prepare_snapshot, so this
+    /// commit contains no fallible arithmetic, lookup, or indexing operation.
+    pub(in crate::simulation) fn commit_prepared(&mut self, prepared: PreparedActiveState<'_>) {
+        for (target, source) in self.slots.iter_mut().zip(prepared.slots.iter_mut()) {
+            *target = source.take().map(Job::from_prepared);
+        }
     }
 
     /// Admits one release using only the canonical task parameters bound to this state.
