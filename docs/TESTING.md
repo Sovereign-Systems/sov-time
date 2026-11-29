@@ -42,13 +42,16 @@ The crate-private scheduler/simulation foundation additionally has focused unit 
 - exclusion of completed jobs from selector results;
 - admission-order and task-storage permutation invariance for fixed-priority selectors;
 - caller-borrowed `ActiveState` scratch capacity, canonical task/job coherence, duplicate/unknown release behavior, execution failure atomicity, and one-live-job-per-task semantics;
+- canonical exact utilization, including reduced-rational boundaries, wide-intermediate arithmetic, task-order invariance, out-of-representation typed failure, and exact comparison with one processor unit;
+- typed analysis-outcome variant separation for schedulable, unschedulable, unsupported-model, and inconclusive states;
+- explicit finite simulation termination payloads and bounded timeline-writer behavior, including contiguous half-open segments, same-state merging, capacity bounds, checked indexing, and failure atomicity;
 - deterministic event ordering and target-specific host/WASM compilation for the exact verified increments.
 
 The current tracked integration test root is:
 
 `crates/domain/tests/integration_tests.rs`
 
-Scheduler selectors and the active-state simulation foundation are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler API integration suite. Schedulability analysis, the complete simulation engine/timeline, browser, and web-application test surfaces remain under construction.
+Scheduler selectors, exact utilization, typed analysis outcomes, finite termination values, timeline writing, and the active-state simulation foundation are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler/analysis/simulation API integration suite. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, the complete simulation engine, browser, and web-application test surfaces remain under construction.
 
 ## Verification layers
 

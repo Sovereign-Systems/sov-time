@@ -9,7 +9,7 @@ PUBLIC_RECONCILIATION_DATE := 2026-11-28
 
 Define the component ownership graph, permitted dependency direction, build-world boundaries, trust boundaries, and non-claims for SOV-TIME as implementation advances.
 
-This record distinguishes implemented domain architecture from still-planned higher layers. The domain now includes validated task/resource/time foundations, canonical active-job state, and bounded EDF/RM/DM selection. Schedulability analysis, the complete simulation engine/timeline, application/contracts implementation, browser behavior, framework admission, complete workspace qualification, and global no-heap/WCET claims remain separately gated.
+This record distinguishes implemented domain architecture from still-planned higher layers. The domain now includes validated task/resource/time foundations, canonical active-job state, bounded EDF/RM/DM selection, crate-private exact utilization, explicit finite simulation termination values, and bounded caller-owned timeline writing. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, the complete simulation engine, application/contracts implementation, browser behavior, framework admission, complete workspace qualification, and global no-heap/WCET claims remain separately gated.
 
 ## 2. Current physical workspace
 
@@ -291,7 +291,7 @@ This architecture record establishes component/trust/dependency ownership and re
 This record does not claim:
 - production readiness;
 - complete schedulability analysis;
-- complete simulation-engine behavior beyond the currently implemented foundation and selectors;
+- complete simulation-engine orchestration beyond the currently implemented active-state, termination, timeline, and selector foundations;
 - hardware WCET;
 - no-heap proof;
 - framework admission;

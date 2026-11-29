@@ -9,7 +9,7 @@
 
 SOV-TIME is an engineering-focused Rust project for modeling periodic real-time workloads, evaluating schedulability, and producing deterministic scheduling simulations under explicit mathematical and resource bounds. A browser-based WebAssembly interface is planned as a separate hosted layer.
 
-> **Project status:** active development. The low-level domain foundation, bounded periodic task-value model, deterministic EDF/RM/DM ordering, all three bounded scheduler selectors, and the caller-borrowed active-job simulation foundation are implemented and increment-qualified. Schedulability analysis, the complete simulation engine/timeline, application/contracts layers, and the browser application are still under construction. There is no production release, hardware real-time guarantee, WCET claim, safety certification, or security certification.
+> **Project status:** active development. The low-level domain foundation, bounded periodic task-value model, deterministic EDF/RM/DM ordering, all three bounded scheduler selectors, the caller-borrowed active-job simulation foundation, crate-private exact utilization, explicit finite simulation termination values, and bounded caller-owned timeline writing are implemented and increment-qualified. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, the complete simulation engine, application/contracts layers, and the browser application are still under construction. There is no production release, hardware real-time guarantee, WCET claim, safety certification, or security certification.
 
 The public API is pre-release and may change before the first versioned release. Current documentation distinguishes implemented behavior from planned architecture so that roadmap items are not presented as available features.
 
@@ -30,6 +30,10 @@ The current `sov-time-domain` foundation includes:
 - crate-private deterministic scheduling-policy vocabulary for **EDF**, **RM**, and **DM**, each using `TaskId` only as the final deterministic tie-break.
 - crate-private bounded **EDF**, **RM**, and **DM** selectors over canonical simulation-owned active jobs, with completed jobs excluded and no duplicate ready queue or stored priority-rank state.
 - a caller-borrowed bounded simulation foundation with canonical `TaskParameters`/`Job` slot mapping, typed release/execution failures, deterministic event ordering, and one live job per admitted task.
+- crate-private exact utilization using canonical reduced rational values, bounded fixed-width intermediate arithmetic, and typed representational failure without floating point or heap allocation.
+- crate-private typed analysis outcomes that keep schedulable, unschedulable, unsupported-model, and inconclusive states distinct without treating arithmetic/execution failure as an analysis outcome.
+- crate-private finite simulation termination values for completed horizon, first deadline miss, step-budget exhaustion, and timeline-capacity exhaustion.
+- a crate-private bounded caller-owned timeline writer for nonempty contiguous half-open processor-state segments, including same-state merging and atomic capacity/interval failure semantics.
 - public zero-payload domain error enums support `Debug` and equality comparison without adding `Copy`/`Clone` commitments.
 - `#![no_std]` domain source with no external crate dependencies in the current foundation manifest.
 - typed failure paths with no ordinary `unwrap()`, `expect()`, panic fallback, wrapping arithmetic, saturation, or magic sentinels.
@@ -221,9 +225,11 @@ The implementation sequence is dependency-driven:
 - [x] deterministic EDF / RM / DM policy ordering vocabulary;
 - [x] bounded EDF / RM / DM active-job selectors;
 - [x] bounded caller-borrowed `Job` / event / `ActiveState` simulation foundation;
-- [ ] exact utilization and fixed-priority response-time analysis;
+- [x] crate-private exact utilization and typed analysis-outcome foundation;
+- [ ] fixed-priority response-time analysis;
 - [ ] constrained-deadline EDF demand-bound analysis;
-- [ ] deterministic bounded simulation engine, termination, and timeline generation;
+- [x] explicit finite simulation termination values and bounded caller-owned timeline writing;
+- [ ] deterministic bounded simulation engine;
 - [ ] application and versioned contract layers;
 - [ ] browser interop and Rust/WASM UI;
 - [ ] end-to-end release verification and public release.
