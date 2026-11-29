@@ -3,13 +3,13 @@
 STATUS := ACTIVE_DEVELOPMENT_ARCHITECTURE_RECORD
 TARGET := docs/ARCHITECTURE.md
 PROJECT := SOV-TIME
-PUBLIC_RECONCILIATION_DATE := 2026-11-28
+PUBLIC_RECONCILIATION_DATE := 2026-11-29
 
 ## 1. Purpose
 
 Define the component ownership graph, permitted dependency direction, build-world boundaries, trust boundaries, and non-claims for SOV-TIME as implementation advances.
 
-This record distinguishes implemented domain architecture from still-planned higher layers. The domain now includes validated task/resource/time foundations, canonical active-job state, bounded EDF/RM/DM selection, crate-private exact utilization, explicit finite simulation termination values, and bounded caller-owned timeline writing. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, the complete simulation engine, application/contracts implementation, browser behavior, framework admission, complete workspace qualification, and global no-heap/WCET claims remain separately gated.
+This record distinguishes implemented domain architecture from still-planned higher layers. The domain now includes validated task/resource/time foundations, canonical active-job state, bounded EDF/RM/DM selection, crate-private exact utilization, explicit finite simulation termination values, bounded caller-owned timeline writing, and the crate-private transactional bounded simulation engine. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, application/contracts implementation, browser behavior, framework admission, complete workspace qualification, and global no-heap/WCET claims remain separately gated.
 
 ## 2. Current physical workspace
 
@@ -291,7 +291,7 @@ This architecture record establishes component/trust/dependency ownership and re
 This record does not claim:
 - production readiness;
 - complete schedulability analysis;
-- complete simulation-engine orchestration beyond the currently implemented active-state, termination, timeline, and selector foundations;
+- a stable public simulation API or browser simulation experience beyond the currently implemented crate-private domain engine;
 - hardware WCET;
 - no-heap proof;
 - framework admission;

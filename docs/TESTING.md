@@ -45,13 +45,16 @@ The crate-private scheduler/simulation foundation additionally has focused unit 
 - canonical exact utilization, including reduced-rational boundaries, wide-intermediate arithmetic, task-order invariance, out-of-representation typed failure, and exact comparison with one processor unit;
 - typed analysis-outcome variant separation for schedulable, unschedulable, unsupported-model, and inconclusive states;
 - explicit finite simulation termination payloads and bounded timeline-writer behavior, including contiguous half-open segments, same-state merging, capacity bounds, checked indexing, and failure atomicity;
+- transactional bounded simulation-engine traces across EDF/RM/DM, exact deadline/horizon endpoints, budget and timeline-capacity termination, release-arithmetic failure atomicity, 32-task synchronous release bounds, repeatability, and task-storage permutation invariance;
 - deterministic event ordering and target-specific host/WASM compilation for the exact verified increments.
 
 The current tracked integration test root is:
 
 `crates/domain/tests/integration_tests.rs`
 
-Scheduler selectors, exact utilization, typed analysis outcomes, finite termination values, timeline writing, and the active-state simulation foundation are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler/analysis/simulation API integration suite. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, the complete simulation engine, browser, and web-application test surfaces remain under construction.
+Scheduler selectors, exact utilization, typed analysis outcomes, finite termination values, timeline writing, active-state semantics, and the transactional simulation engine are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler/analysis/simulation API integration suite. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, browser, and web-application test surfaces remain under construction.
+
+For the published D16 qualification snapshot, the owner-controlled verification executed 98 crate unit tests and 38 integration tests with zero failures, alongside formatting, compilation, Clippy, build, and direct `wasm32-unknown-unknown` compilation plus allocator/std IR scanning for the exact verified increment.
 
 ## Verification layers
 
