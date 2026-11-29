@@ -3,12 +3,14 @@
 //! Internal deterministic simulation foundations.
 //!
 //! D14 owns released-job execution state, event ordering, and bounded active-job
-//! membership. Engine orchestration, timeline output, and termination are later
-//! increments.
+//! membership. D15 adds explicit finite termination values and caller-owned
+//! bounded timeline writing. Engine orchestration remains a later increment.
 
 mod event;
 mod job;
 mod state;
+mod termination;
+mod timeline;
 
 pub(crate) use job::Job;
 pub(crate) use state::ActiveState;
