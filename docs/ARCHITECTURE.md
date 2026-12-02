@@ -234,14 +234,14 @@ the build matrix remain separately subject to target-specific checks.
 
 ## 7. Framework boundary
 
-The public project direction plans a Rust/WASM browser interface. The current Fullstack/WASM primary profile is `BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API`. Dioxus 0.7.10 has been researched as a technically plausible framework candidate, but no UI framework dependency is admitted merely from that profile selection.
+The public project direction plans a Rust/WASM browser interface. The current Fullstack/WASM primary profile is `BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API`. The browser client uses Dioxus 0.7.10 with minimal UI features and WASM-only launch features. The version and dependency tree are recorded in Cargo.lock.
 
 Architecture does not make a framework version or framework choice normative.
 
 Framework admission remains F07-owned and requires current evidence for requirement fit, exact version/pin, rendering model, interop model, maintenance posture, security/advisory state, supply-chain profile, performance/bundle budget, and migration cost.
 
 Until F07 framework admission is completed:
-- Dioxus remains a candidate, not an admitted dependency;
+- Dioxus stays confined to the UI and browser entry packages;
 - no framework dependency is permitted in DOMAIN, CONTRACTS, or APPLICATION;
 - member manifests remain unmodified.
 

@@ -1,0 +1,39 @@
+:root {
+  color-scheme: light;
+  font-family: "Instrument Sans", system-ui, sans-serif;
+  color: #172523;
+  background: #eef3ef;
+  --surface: #fff;
+  --border: #cbd8d2;
+  --accent: #16554b;
+  --muted: #475e58;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 4rem); }
+header { margin-bottom: 2rem; border-bottom: 1px solid var(--border); padding-bottom: 1.5rem; }
+.brand { color: var(--accent); font: 700 .85rem ui-monospace, monospace; letter-spacing: .12em; }
+h1 { font-size: clamp(2rem, 5vw, 3.75rem); margin: .5rem 0 0; letter-spacing: -.06em; }
+h2 { margin-top: 0; font-size: 1.35rem; }
+h3 { margin-bottom: .25rem; }
+p { color: var(--muted); line-height: 1.5; margin: .35rem 0 .75rem; }
+.workbench { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; align-items: start; }
+form, section { background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; padding: clamp(1rem, 3vw, 1.75rem); }
+label { display: block; font-weight: 600; }
+textarea, input, select { width: 100%; padding: .6rem .65rem; border: 1px solid #869d95; border-radius: .375rem; background: #fafcfb; color: inherit; font: inherit; }
+textarea { resize: vertical; font-family: ui-monospace, monospace; margin-bottom: 1rem; }
+.bounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 1rem 0; }
+.bounds input, select { margin-top: .35rem; }
+button { border: 1px solid var(--accent); background: var(--accent); color: white; padding: .65rem 1rem; border-radius: .375rem; font: inherit; font-weight: 650; cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 3px solid #2765aa; outline-offset: 3px; }
+.error { color: #8a261d; }
+table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--muted); margin: .75rem 0 .4rem; }
+th, td { padding: .55rem .4rem; border-bottom: 1px solid var(--border); overflow-wrap: anywhere; }
+th { color: var(--accent); }
+nav { display: flex; gap: .5rem; margin-top: 1rem; }
+
+@media (max-width: 52rem) { .workbench { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 24rem) { .bounds { grid-template-columns: minmax(0, 1fr); } }
