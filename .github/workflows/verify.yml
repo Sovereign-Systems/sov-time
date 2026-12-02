@@ -1,0 +1,86 @@
+name: Verify and package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24"
+      - name: Install pinned Rust targets and tools
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy
+          rustup target add wasm32-unknown-unknown --toolchain 1.99.1
+          cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
+          cargo install --locked --version 0.23.0 cargo-audit
+      - name: Check native workspace
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked --workspace
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+          cargo doc --locked --workspace --no-deps
+          cargo audit
+      - name: Build WASM release
+        run: |
+          cargo clippy --locked --target wasm32-unknown-unknown -p sov-time-web -- -D warnings
+          scripts/build-web.sh
+      - name: Package and test the delivery image
+        env:
+          CHROMIUM: google-chrome
+          CHROMIUM_NO_SANDBOX: "1"
+        run: |
+          docker build -t sov-time-release:test .
+          scripts/smoke-container.sh sov-time-release:test
+      - name: Verify Kubernetes manifests
+        run: |
+          tools_dir="$(mktemp -d)"
+          curl -fsSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.7.1/kustomize_v5.7.1_linux_amd64.tar.gz | tar -xz -C "$tools_dir"
+          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar -xz -C "$tools_dir"
+          "$tools_dir/kustomize" build deploy/kubernetes > .local/kubernetes-rendered.yaml
+          "$tools_dir/kubeconform" -strict -summary .local/kubernetes-rendered.yaml
+      - name: Save the tested image for release
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: docker save sov-time-release:test | gzip -n > .local/release-image.tar.gz
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sov-time-verified
+          path: |
+            .local/web-dist
+            .local/kubernetes-rendered.yaml
+            .local/release-image.tar.gz
+          include-hidden-files: true
+
+  publish-image:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: verify
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sov-time-verified
+          path: artifact
+      - name: Publish tested image to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          docker load --input artifact/release-image.tar.gz
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker tag sov-time-release:test "$image:$GITHUB_REF_NAME"
+          docker push "$image:$GITHUB_REF_NAME"
+          docker image inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
