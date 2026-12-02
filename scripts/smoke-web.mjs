@@ -89,7 +89,8 @@ try {
     return result.result.value;
   };
   await command("Runtime.enable");
-  await command("Page.navigate", { url: `http://127.0.0.1:${server.address().port}/` });
+  const url = process.env.SOV_TIME_URL ?? `http://127.0.0.1:${server.address().port}/`;
+  await command("Page.navigate", { url });
   await until(() => inspect("Boolean(document.querySelector('button[type=submit]'))"));
   await inspect("document.querySelector('button[type=submit]').click()");
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Schedulable')"));

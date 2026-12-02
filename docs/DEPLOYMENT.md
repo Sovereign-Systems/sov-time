@@ -1,0 +1,41 @@
+# Build and deploy the browser workbench
+
+The workbench runs in the browser. The delivery image serves the verified static release files.
+
+## Local release build
+
+Install Rust from the pinned toolchain file and add its WebAssembly target:
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
+scripts/build-web.sh
+python3 -m http.server --bind 127.0.0.1 --directory .local/web-dist 3000
+```
+
+Open `http://127.0.0.1:3000/`. The browser smoke test requires Node.js 24 and Chromium. Run `node scripts/smoke-web.mjs` after building the assets, or set `CHROMIUM` to the executable path.
+
+## Container
+
+```sh
+docker build -t sov-time:local .
+scripts/smoke-container.sh sov-time:local
+docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL -p 127.0.0.1:3000:8080 sov-time:local
+```
+
+The image uses a digest-pinned unprivileged NGINX runtime. Its readiness page is `/`, and `/healthz` reports server liveness.
+
+## Release and deployment
+
+CI verifies the workspace, builds the WASM artifact, packages it, runs Chromium against that image, and checks the Kubernetes manifests. A `v*` Git tag publishes the exact image that passed the checks. The publishing job records the image digest in its summary.
+
+Render the deployment and service with `kubectl kustomize deploy/kubernetes`. In the environment's deployment configuration, replace the placeholder image with the verified GHCR image digest before applying the manifest:
+
+```yaml
+images:
+  - name: ghcr.io/sovereign-systems/sov-time
+    newName: ghcr.io/sovereign-systems/sov-time
+    digest: sha256:<verified digest>
+```
+
+A private registry package requires a pull credential provisioned in the deployment namespace. After applying, run `kubectl rollout status deployment/sov-time` and exercise the browser workflow through the service. To roll back, restore the previous known-good digest in the environment configuration and apply it again.

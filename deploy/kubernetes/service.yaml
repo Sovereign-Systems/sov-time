@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: sov-time
+spec:
+  selector:
+    app: sov-time
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
