@@ -15,6 +15,25 @@ python3 -m http.server --bind 127.0.0.1 --directory .local/web-dist 3000
 
 Open `http://127.0.0.1:3000/`. The browser smoke test requires Node.js 24 and Chromium. Run `node scripts/smoke-web.mjs` after building the assets, or set `CHROMIUM` to the executable path.
 
+## Scenario files
+
+The workbench imports and downloads UTF-8 `.sov-time` files. Version 1 starts
+with `SOV-TIME,1`, followed by a line with policy, horizon, analysis budget,
+step budget, and timeline capacity. Subsequent lines have task ID, execution,
+period, and deadline. For example:
+
+```text
+SOV-TIME,1
+edf,20,4096,4096,1024
+1,1,4,2
+2,1,5,5
+```
+
+Policy values are `edf`, `rm`, and `dm`. Time fields are decimal integer ticks.
+The browser rejects files larger than 65,536 bytes before reading them and
+accepts at most 32 unique tasks. The application validates domain constraints
+such as positive execution and `C <= D <= T` when running a scenario.
+
 ## Container
 
 ```sh

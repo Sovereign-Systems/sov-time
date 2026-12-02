@@ -96,6 +96,33 @@ try {
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Schedulable')"));
   assert.ok(await inspect("document.querySelectorAll('tbody tr').length > 0"));
 
+  const downloadDirectory = join(profile, "downloads");
+  await command("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloadDirectory });
+  await inspect("document.querySelector('a[download]').click()");
+  const downloaded = await until(async () => {
+    try {
+      return await readFile(join(downloadDirectory, "scenario.sov-time"), "utf8");
+    } catch {
+      return "";
+    }
+  });
+  assert.equal(downloaded, "SOV-TIME,1\nedf,20,4096,4096,1024\n1,1,4,2\n2,1,5,5\n");
+
+  const loadFile = async (text) => inspect(`(() => {
+    const scenario = document.querySelector('#scenario-file');
+    const files = new DataTransfer();
+    files.items.add(new File([${JSON.stringify(text)}], 'input.sov-time'));
+    scenario.files = files.files;
+    scenario.dispatchEvent(new Event('change', { bubbles: true }));
+  })()`);
+  await loadFile("SOV-TIME,1\ndm,5,32,16,8\n7,2,5,4\n");
+  await until(() => inspect("document.querySelector('#policy').value === 'dm' && document.querySelector('#tasks').value === '7,2,5,4\\n'"));
+  await inspect("document.querySelector('button[type=submit]').click()");
+  await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Completed through tick 5.')"));
+  await loadFile(" ".repeat(65_537));
+  await until(() => inspect("document.body.textContent.includes('Scenario file exceeds 65,536 bytes.')"));
+  assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
+
   await inspect(`(() => {
     const rows = document.querySelector('#tasks');
     rows.value = 'not a task';
@@ -109,7 +136,7 @@ try {
   });
   assert.ok(await inspect("document.documentElement.scrollWidth <= innerWidth"));
   assert.deepEqual(runtimeErrors, []);
-  process.stdout.write("Browser smoke passed: WASM launch, schedule, timeline, invalid input, mobile layout.\n");
+  process.stdout.write("Browser smoke passed: WASM launch, schedule, timeline, scenario download/import, oversized and invalid input, mobile layout.\n");
 } finally {
   socket?.close();
   chrome.kill();

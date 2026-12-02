@@ -9,7 +9,7 @@
 
 SOV-TIME is an engineering-focused Rust project for modeling periodic real-time workloads, evaluating schedulability, and producing deterministic scheduling simulations under explicit mathematical and resource bounds. A Dioxus/WebAssembly workbench runs scenarios in a separate browser layer.
 
-> **Project status:** active development. The low-level domain foundation, bounded periodic task-value model, deterministic EDF/RM/DM ordering, all three bounded scheduler selectors, the caller-borrowed active-job simulation foundation, crate-private exact utilization, explicit finite simulation termination values, bounded caller-owned timeline writing, and the crate-private transactional bounded simulation engine are implemented and increment-qualified. The domain exposes bounded fixed-priority response-time analysis and constrained-deadline EDF demand-bound analysis through `analyze`. The application and contracts crates support typed scheduling scenarios. The browser workbench exposes scenario editing, analysis, simulation, and paginated timeline output. File import and export are still under construction. There is no production release, hardware real-time guarantee, WCET claim, safety certification, or security certification.
+> **Project status:** active development. The low-level domain foundation, bounded periodic task-value model, deterministic EDF/RM/DM ordering, all three bounded scheduler selectors, the caller-borrowed active-job simulation foundation, crate-private exact utilization, explicit finite simulation termination values, bounded caller-owned timeline writing, and the crate-private transactional bounded simulation engine are implemented and increment-qualified. The domain exposes bounded fixed-priority response-time analysis and constrained-deadline EDF demand-bound analysis through `analyze`. The application and contracts crates support typed scheduling scenarios. The browser workbench supports scenario editing, versioned scenario files, analysis, simulation, and paginated timeline output. There is no production release, hardware real-time guarantee, WCET claim, safety certification, or security certification.
 
 The public API is pre-release and may change before the first versioned release. Current documentation distinguishes implemented behavior from planned architecture so that roadmap items are not presented as available features.
 
@@ -231,8 +231,8 @@ The implementation sequence is dependency-driven:
 - [x] constrained-deadline EDF demand-bound analysis;
 - [x] explicit finite simulation termination values and bounded caller-owned timeline writing;
 - [x] deterministic bounded simulation engine;
-- [ ] application and versioned contract layers;
-- [ ] browser interop and Rust/WASM UI;
+- [x] application and versioned contract layers;
+- [x] browser interop and Rust/WASM UI;
 - [ ] end-to-end release verification and public release.
 
 `TaskId` is now owner-bound to fixed-width `u32`. Its numeric value is identity only; it does not itself encode scheduling priority.
@@ -247,6 +247,8 @@ The implementation sequence is dependency-driven:
 The complete six-member workspace is **not yet release-qualified** because several higher layers remain scaffold/in-progress. Build instructions will be promoted here when the complete workspace graph is compile-ready and its target/profile gates are satisfied.
 
 ## Documentation
+
+See [Build and deploy the browser workbench](docs/DEPLOYMENT.md) for the runnable browser build, container, and Kubernetes deployment.
 
 - [API guide](docs/API_GUIDE.md)
 - [Testing guide](docs/TESTING.md)

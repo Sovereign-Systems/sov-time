@@ -5,7 +5,7 @@
 
 # SOV-TIME API Guide
 
-SOV-TIME is under active development. This guide documents only the public API that is implemented in the current `sov-time-domain` foundation. It does not document planned browser or serialization APIs as if they already existed.
+SOV-TIME is under active development. This guide documents only the public API that is implemented in the current `sov-time-domain` foundation. The browser scenario format is documented separately in the deployment guide.
 
 The API is pre-release and may change before the first versioned release.
 

@@ -37,3 +37,6 @@ nav { display: flex; gap: .5rem; margin-top: 1rem; }
 
 @media (max-width: 52rem) { .workbench { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 24rem) { .bounds { grid-template-columns: minmax(0, 1fr); } }
+
+.scenario-file { margin: .35rem 0 .9rem; }
+.download { display: inline-block; color: var(--accent); font-weight: 600; margin-bottom: .5rem; }

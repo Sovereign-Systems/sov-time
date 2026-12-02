@@ -5,13 +5,17 @@ use sov_time_application::{
     AnalysisOutcome, AnalysisWitness, ProcessorState, SimulationReport, SimulationTermination,
     analyze_scenario, simulate_scenario,
 };
-use sov_time_browser_interop::{TaskTextError, parse_task_text};
+use sov_time_browser_interop::{
+    MAX_SCENARIO_BYTES, TaskTextError, decode_scenario_file, format_task_rows, parse_task_text,
+    scenario_download_url,
+};
 use sov_time_contracts::{Policy, SCHEMA_VERSION, Scenario, ScenarioOptions};
 
 const PAGE_SIZE: usize = 50;
 
 struct Run {
     analysis: String,
+    download: String,
     simulation: Result<SimulationReport, String>,
 }
 
@@ -33,7 +37,8 @@ fn execute(
     let policy = match policy {
         "rm" => Policy::RateMonotonic,
         "dm" => Policy::DeadlineMonotonic,
-        _ => Policy::EarliestDeadlineFirst,
+        "edf" => Policy::EarliestDeadlineFirst,
+        _ => return Err("Choose a scheduling policy.".into()),
     };
     let options = ScenarioOptions {
         policy,
@@ -75,6 +80,7 @@ fn execute(
         simulate_scenario(&scenario).map_err(|error| format!("Simulation failed: {error:?}"));
     Ok(Run {
         analysis,
+        download: scenario_download_url(&scenario),
         simulation,
     })
 }
@@ -116,6 +122,8 @@ pub fn app() -> Element {
     let mut slots = use_signal(|| String::from("1024"));
     let mut run = use_signal(|| None::<Result<Run, String>>);
     let mut offset = use_signal(|| 0_usize);
+    let mut loading = use_signal(|| false);
+    let mut file_status = use_signal(String::new);
 
     rsx! {
         main {
@@ -128,6 +136,51 @@ pub fn app() -> Element {
                         run.set(Some(execute(&tasks.read(), &policy.read(), &horizon.read(), &proof.read(), &steps.read(), &slots.read())));
                     },
                     h2 { "Scenario" }
+                    label { r#for: "scenario-file", "Import scenario" }
+                    input {
+                        id: "scenario-file",
+                        class: "scenario-file",
+                        r#type: "file",
+                        accept: ".sov-time,text/plain",
+                        disabled: loading(),
+                        onchange: move |event: FormEvent| async move {
+                            let files = event.files();
+                            let Some(file) = files.first() else { return };
+                            if loading() { return; }
+                            if usize::try_from(file.size()).map_or(true, |size| size > MAX_SCENARIO_BYTES) {
+                                file_status.set("Scenario file exceeds 65,536 bytes.".into());
+                                return;
+                            }
+                            loading.set(true);
+                            file_status.set("Reading scenario…".into());
+                            let imported = file.read_bytes().await
+                                .map_err(|_| "Could not read the scenario file.".to_string())
+                                .and_then(|bytes| decode_scenario_file(&bytes)
+                                    .map_err(|error| format!("Invalid scenario file: {error:?}")));
+                            loading.set(false);
+                            match imported {
+                                Err(error) => file_status.set(error),
+                                Ok(scenario) => {
+                                    let options = scenario.options;
+                                    tasks.set(format_task_rows(&scenario.tasks));
+                                    policy.set(match options.policy {
+                                        Policy::EarliestDeadlineFirst => "edf",
+                                        Policy::RateMonotonic => "rm",
+                                        Policy::DeadlineMonotonic => "dm",
+                                    }.into());
+                                    horizon.set(options.horizon.to_string());
+                                    proof.set(options.analysis_budget.to_string());
+                                    steps.set(options.step_budget.to_string());
+                                    slots.set(options.timeline_capacity.to_string());
+                                    run.set(None);
+                                    file_status.set("Scenario imported.".into());
+                                }
+                            }
+                        },
+                    }
+                    if !file_status.read().is_empty() {
+                        p { aria_live: "polite", "{file_status}" }
+                    }
                     label { r#for: "tasks", "Task rows" }
                     p { id: "task-help", "One row per task: ID, execution, period, deadline. All times are ticks." }
                     textarea { id: "tasks", aria_describedby: "task-help", rows: 8, maxlength: 65536, value: "{tasks}", oninput: move |e| tasks.set(e.value()) }
@@ -143,7 +196,7 @@ pub fn app() -> Element {
                         label { "Step budget" input { inputmode: "numeric", required: true, maxlength: 5, value: "{steps}", oninput: move |e| steps.set(e.value()) } }
                         label { "Timeline capacity" input { inputmode: "numeric", required: true, maxlength: 5, value: "{slots}", oninput: move |e| slots.set(e.value()) } }
                     }
-                    button { r#type: "submit", "Analyze and simulate" }
+                    button { r#type: "submit", disabled: loading(), "Analyze and simulate" }
                 }
                 section { aria_label: "Results",
                     h2 { "Results" }
@@ -152,6 +205,7 @@ pub fn app() -> Element {
                             None => rsx! { p { "Run the scenario to inspect results." } },
                             Some(Err(error)) => rsx! { p { class: "error", "{error}" } },
                             Some(Ok(result)) => rsx! {
+                                a { class: "download", href: "{result.download}", download: "scenario.sov-time", "Download scenario" }
                                 h3 { "Analysis" }
                                 p { "{result.analysis}" }
                                 h3 { "Simulation" }

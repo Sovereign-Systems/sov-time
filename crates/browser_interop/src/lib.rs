@@ -81,3 +81,10 @@ mod tests {
         Ok(())
     }
 }
+
+mod scenario_file;
+
+pub use scenario_file::{
+    MAX_SCENARIO_BYTES, ScenarioFile, ScenarioFileError, decode_scenario_file,
+    encode_scenario_file, format_task_rows, scenario_download_url,
+};
