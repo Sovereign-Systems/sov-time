@@ -270,3 +270,112 @@ fn cross_001_analysis_agrees_with_finite_simulation() -> core::result::Result<()
     }
     Ok(())
 }
+
+#[test]
+fn recomputed_witnesses_are_exact_and_input_order_independent()
+-> core::result::Result<(), &'static str> {
+    let model = (1..=4_u64).flat_map(|period| {
+        (1..=period).flat_map(move |deadline| {
+            (1..=deadline).map(move |execution| (execution, period, deadline))
+        })
+    });
+    let mut found_response = false;
+    let mut found_demand = false;
+    let mut found_utilization = false;
+    for (a_execution, a_period, a_deadline) in model.clone() {
+        for (b_execution, b_period, b_deadline) in model.clone() {
+            let a = (1, a_execution, a_period, a_deadline);
+            let b = (2, b_execution, b_period, b_deadline);
+            for policy in [RateMonotonic, DeadlineMonotonic, EarliestDeadlineFirst] {
+                let outcome = run(policy, &[a, b], 512)?.map_err(|_| "proof arithmetic")?;
+                assert_eq!(Ok(&outcome), run(policy, &[b, a], 512)?.as_ref());
+                match outcome {
+                    Outcome::Schedulable => (),
+                    Outcome::Unschedulable(Witness::Response {
+                        task,
+                        response,
+                        deadline,
+                    }) => {
+                        found_response = true;
+                        let primary = |entry: (u32, u64, u64, u64)| match policy {
+                            RateMonotonic => entry.2,
+                            DeadlineMonotonic => entry.3,
+                            EarliestDeadlineFirst => 0,
+                        };
+                        assert_ne!(policy, EarliestDeadlineFirst);
+                        let (higher, lower) = if (primary(a), a.0) < (primary(b), b.0) {
+                            (a, b)
+                        } else {
+                            (b, a)
+                        };
+                        assert_eq!(task, TaskId::from_raw(lower.0));
+                        assert_eq!(deadline, lower.3);
+                        let mut previous = lower.1;
+                        let observed = loop {
+                            let mut next = lower.1;
+                            for tick in 0..previous {
+                                if tick.checked_rem(higher.2) == Some(0) {
+                                    next = next.checked_add(higher.1).ok_or("response sum")?;
+                                }
+                            }
+                            if next > deadline {
+                                break next;
+                            }
+                            assert!(next > previous);
+                            previous = next;
+                        };
+                        assert_eq!(response, observed);
+                    }
+                    Outcome::Unschedulable(Witness::Demand { interval, demand }) => {
+                        found_demand = true;
+                        assert_eq!(policy, EarliestDeadlineFirst);
+                        assert!(interval <= 12);
+                        let mut observed = 0_u64;
+                        let mut deadline_point = false;
+                        for (_, execution, period, deadline) in [a, b] {
+                            for tick in deadline..=interval {
+                                let elapsed = tick.checked_sub(deadline).ok_or("elapsed")?;
+                                if elapsed.checked_rem(period) == Some(0) {
+                                    observed =
+                                        observed.checked_add(execution).ok_or("demand sum")?;
+                                    deadline_point |= tick == interval;
+                                }
+                            }
+                        }
+                        assert!(deadline_point);
+                        assert!(observed > interval);
+                        assert_eq!(demand, observed);
+                    }
+                    Outcome::Unschedulable(Witness::Utilization {
+                        numerator,
+                        denominator,
+                    }) => {
+                        found_utilization = true;
+                        assert_eq!(policy, EarliestDeadlineFirst);
+                        assert!(numerator > denominator && denominator > 0);
+                        let a_term = u128::from(a_execution)
+                            .checked_mul(u128::from(b_period))
+                            .ok_or("utilization a")?;
+                        let b_term = u128::from(b_execution)
+                            .checked_mul(u128::from(a_period))
+                            .ok_or("utilization b")?;
+                        let sum = a_term.checked_add(b_term).ok_or("utilization sum")?;
+                        let periods = u128::from(a_period)
+                            .checked_mul(u128::from(b_period))
+                            .ok_or("period product")?;
+                        assert_eq!(numerator.checked_mul(periods), denominator.checked_mul(sum));
+                        assert!(numerator.checked_mul(periods).is_some());
+                    }
+                    other => {
+                        return Err(match other {
+                            Outcome::Inconclusive(_) => "insufficient test budget",
+                            _ => "unexpected outcome",
+                        });
+                    }
+                }
+            }
+        }
+    }
+    assert!(found_response && found_demand && found_utilization);
+    Ok(())
+}
