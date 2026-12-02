@@ -167,7 +167,7 @@ For task i:
 
 All operations are checked.
 
-Synchronous busy-period recurrence:
+A task set with exact utilization greater than one has an overload witness. For other constrained-deadline sets, use the synchronous busy-period recurrence:
 
     A^0 = SUM_i C_i
 
@@ -273,7 +273,7 @@ Derived relations:
 
 AnalysisWorkUnit meter:
 - RTA: one unit per recurrence-update attempt plus one unit per higher-priority interference contribution.
-- EDF busy period: one unit per task contribution plus one unit per iteration terminal/fixed-point comparison.
+- EDF busy period: one unit per task contribution, including initialization, plus one unit per iteration terminal/fixed-point comparison.
 - EDF DBF: one unit per task demand contribution plus one unit per candidate-point aggregate comparison/advance.
 
 A full all-task RTA recurrence pass is therefore bounded by:

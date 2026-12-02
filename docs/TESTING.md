@@ -52,7 +52,7 @@ The current tracked integration test root is:
 
 `crates/domain/tests/integration_tests.rs`
 
-Scheduler selectors, exact utilization, typed analysis outcomes, finite termination values, timeline writing, active-state semantics, and the transactional simulation engine are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler/analysis/simulation API integration suite. Fixed-priority response-time analysis, constrained-deadline EDF demand-bound analysis, browser, and web-application test surfaces remain under construction.
+Scheduler selectors, exact utilization, typed analysis outcomes, finite termination values, timeline writing, active-state semantics, and the transactional simulation engine are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler/analysis/simulation API integration suite. Crate-private fixed-priority and EDF analysis tests cover reference decisions and witnesses, proof-budget exhaustion, arithmetic failure, and the exact maximum accepted budget. Browser and web-application tests remain under construction.
 
 For the published D16 qualification snapshot, the owner-controlled verification executed 98 crate unit tests and 38 integration tests with zero failures, alongside formatting, compilation, Clippy, build, and direct `wasm32-unknown-unknown` compilation plus allocator/std IR scanning for the exact verified increment.
 
