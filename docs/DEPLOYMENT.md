@@ -46,7 +46,7 @@ The image uses a digest-pinned unprivileged NGINX runtime. Its readiness page is
 
 ## Release and deployment
 
-CI verifies the workspace, builds the WASM artifact, packages it, runs Chromium against that image, and checks the Kubernetes manifests. A `v*` Git tag publishes the exact image that passed the checks. The publishing job records the image digest in its summary.
+CI verifies the workspace, builds the WASM artifact, packages it, runs Chromium against that image, validates the manifests, and tests rollout and the browser workflow on a temporary Kubernetes cluster. A `v*` Git tag publishes the exact image that passed the checks. The publishing job records the image digest in its summary.
 
 Render the deployment and service with `kubectl kustomize deploy/kubernetes`. In the environment's deployment configuration, replace the placeholder image with the verified GHCR image digest before applying the manifest:
 

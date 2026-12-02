@@ -50,6 +50,17 @@ jobs:
           curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar -xz -C "$tools_dir"
           "$tools_dir/kustomize" build deploy/kubernetes > .local/kubernetes-rendered.yaml
           "$tools_dir/kubeconform" -strict -summary .local/kubernetes-rendered.yaml
+      - name: Smoke-test the Kubernetes rollout
+        env:
+          CHROMIUM: google-chrome
+          CHROMIUM_NO_SANDBOX: "1"
+        run: |
+          tools_dir="$(mktemp -d)"
+          curl -fsSL https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64 -o "$tools_dir/kind"
+          echo "c72eda46430f065fb45c5f70e7c957cc9209402ef309294821978677c8fb3284  $tools_dir/kind" | sha256sum --check
+          chmod +x "$tools_dir/kind"
+          command -v kubectl
+          PATH="$tools_dir:$PATH" scripts/smoke-kubernetes.sh sov-time-release:test
       - name: Save the tested image for release
         if: startsWith(github.ref, 'refs/tags/v')
         run: docker save sov-time-release:test | gzip -n > .local/release-image.tar.gz
