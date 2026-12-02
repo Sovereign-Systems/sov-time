@@ -217,6 +217,21 @@ Initial product candidate:
 
 These are architecture candidates, not permanent claims. If product requirements introduce server-side authority, persistence, SSR/hydration, or network APIs, F01 must be revised before those capabilities are implemented.
 
+### Fullstack/WASM execution profile
+
+The initial product uses the Fullstack/WASM 1.1.0 primary profile
+`BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API`. Its requirements are a browser UI
+and a client runtime. SSR, hydration, native desktop or mobile UI, a separate
+backend API, a backend-only service, a library-only product, and server
+rendering are outside the current product requirements. This requirement
+vector matches exactly one profile.
+
+The production runtime build world is `CLIENT_BROWSER_WASM`, with CSR and no
+secondary runtime build worlds. Host checks, tests and tooling run in the
+verification environment. Delivery hosts serve static artifacts and perform
+no scheduling or application computation. The five verification tuples in
+the build matrix remain separately subject to target-specific checks.
+
 ## 7. Framework boundary
 
 The public project direction plans a Rust/WASM browser interface. The current Fullstack/WASM primary profile is `BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API`. Dioxus 0.7.10 has been researched as a technically plausible framework candidate, but no UI framework dependency is admitted merely from that profile selection.
