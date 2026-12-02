@@ -4,7 +4,7 @@
 
 /// The semantically distinct result of an applicable bounded analysis attempt.
 #[derive(Debug, Eq, PartialEq)]
-pub(crate) enum AnalysisOutcome<W, U, I> {
+pub enum AnalysisOutcome<W, U, I> {
     /// The complete applicable proof established schedulability.
     Schedulable,
     /// A concrete violated condition established unschedulability.

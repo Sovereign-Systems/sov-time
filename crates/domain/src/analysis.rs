@@ -6,7 +6,7 @@ mod outcome;
 mod proof;
 mod utilization;
 
-pub(crate) use crate::scheduler::SchedulingPolicy;
-
-const _: fn(&crate::TaskSet<'_>, SchedulingPolicy, &mut crate::Budget) -> proof::Result =
-    proof::analyze;
+pub use proof::{
+    Error as AnalysisError, Inconclusive as AnalysisInconclusive, Outcome as AnalysisOutcome,
+    Result as AnalysisResult, Witness as AnalysisWitness, analyze,
+};

@@ -9,7 +9,7 @@
 
 SOV-TIME is an engineering-focused Rust project for modeling periodic real-time workloads, evaluating schedulability, and producing deterministic scheduling simulations under explicit mathematical and resource bounds. A browser-based WebAssembly interface is planned as a separate hosted layer.
 
-> **Project status:** active development. The low-level domain foundation, bounded periodic task-value model, deterministic EDF/RM/DM ordering, all three bounded scheduler selectors, the caller-borrowed active-job simulation foundation, crate-private exact utilization, explicit finite simulation termination values, bounded caller-owned timeline writing, and the crate-private transactional bounded simulation engine are implemented and increment-qualified. Fixed-priority response-time analysis and constrained-deadline EDF demand-bound analysis are implemented internally and exercised by domain tests. The application/contracts layers and browser application are still under construction. There is no production release, hardware real-time guarantee, WCET claim, safety certification, or security certification.
+> **Project status:** active development. The low-level domain foundation, bounded periodic task-value model, deterministic EDF/RM/DM ordering, all three bounded scheduler selectors, the caller-borrowed active-job simulation foundation, crate-private exact utilization, explicit finite simulation termination values, bounded caller-owned timeline writing, and the crate-private transactional bounded simulation engine are implemented and increment-qualified. The domain exposes bounded fixed-priority response-time analysis and constrained-deadline EDF demand-bound analysis through `analyze`. The application/contracts layers and browser application are still under construction. There is no production release, hardware real-time guarantee, WCET claim, safety certification, or security certification.
 
 The public API is pre-release and may change before the first versioned release. Current documentation distinguishes implemented behavior from planned architecture so that roadmap items are not presented as available features.
 
@@ -120,7 +120,7 @@ fn main() {
 }
 ```
 
-The task set borrows the caller-owned task array. The owner-bound v0.1 task maximum is 32. Deterministic scheduler ordering and crate-private EDF/RM/DM selectors are implemented, while a public high-level scheduling/analysis API is intentionally deferred until its consumer contract is closed.
+The task set borrows the caller-owned task array. The owner-bound v0.1 task maximum is 32. The public `analyze` operation accepts this task set, an EDF/RM/DM policy, and a caller-supplied proof budget.
 
 ## Target model: v0.1
 

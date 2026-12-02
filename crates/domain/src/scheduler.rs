@@ -14,6 +14,6 @@ mod rate_monotonic;
 
 pub(crate) use deadline_monotonic::select_deadline_monotonic;
 pub(crate) use edf::select_earliest_deadline;
-pub(crate) use policy::SchedulingPolicy;
+pub use policy::SchedulingPolicy;
 pub(crate) use policy::{compare_deadline_monotonic, compare_rate_monotonic};
 pub(crate) use rate_monotonic::select_rate_monotonic;

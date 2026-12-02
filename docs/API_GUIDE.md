@@ -5,7 +5,7 @@
 
 # SOV-TIME API Guide
 
-SOV-TIME is under active development. This guide documents only the public API that is implemented in the current `sov-time-domain` foundation. It does not document planned scheduler, schedulability-analysis, simulation, browser, or serialization APIs as if they already existed.
+SOV-TIME is under active development. This guide documents only the public API that is implemented in the current `sov-time-domain` foundation. It does not document planned scheduler, simulation, browser, or serialization APIs as if they already existed.
 
 The API is pre-release and may change before the first versioned release.
 
@@ -14,6 +14,10 @@ The complete six-member Cargo workspace is also still under staged construction.
 ## Current crate surface
 
 The current public domain facade exports:
+
+- `analyze`, `SchedulingPolicy`, `AnalysisResult`, `AnalysisOutcome`, `AnalysisWitness`, `AnalysisInconclusive`, and `AnalysisError`.
+
+Call `analyze` with a validated `TaskSet`, an EDF/RM/DM policy, and a mutable `Budget`. The return value distinguishes a schedulable task set, an unschedulable set with an exact witness, and an inconclusive proof when the budget runs out. Arithmetic errors are returned separately. A remaining budget above 1,048,576 is rejected before work.
 
 ```text
 Limit
@@ -274,7 +278,6 @@ The following are not part of the current public API:
 
 - EDF, RM, or DM scheduler APIs;
 - ready queues;
-- schedulability-analysis APIs;
 - deterministic simulation APIs;
 - import/export contract codecs;
 - browser interoperability;

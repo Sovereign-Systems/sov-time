@@ -11,8 +11,8 @@
 //! The current public surface is limited to validated finite limits, abstract
 //! checked time primitives, bounded resource-accounting state, stable task
 //! identity, validated periodic task parameters, a bounded borrowed task-set
-//! view, and a validated relative-deadline scalar. Scheduling, analysis, and
-//! simulation APIs are not yet exposed. No no-heap, timing, WCET, or release
+//! view, a validated relative-deadline scalar, and bounded schedulability analysis.
+//! Simulation APIs are not yet exposed. No no-heap, timing, WCET, or release
 //! claim is established by source syntax alone.
 //!
 //! # Construct a validated periodic task set
@@ -61,7 +61,7 @@
 //! }
 //! ```
 //!
-//! Analysis and simulation internals are private while their consumer API is defined.
+//! The crate root exposes supported operations. Their implementation modules are private.
 //!
 //! ```compile_fail,E0603
 //! use sov_time_domain::analysis;
@@ -80,9 +80,13 @@ mod simulation;
 mod task;
 mod time;
 
+pub use analysis::{
+    AnalysisError, AnalysisInconclusive, AnalysisOutcome, AnalysisResult, AnalysisWitness, analyze,
+};
 pub use error::LimitError;
 pub use limits::Limit;
 pub use resource::{Budget, BudgetError, CapacityError, CapacityState};
+pub use scheduler::SchedulingPolicy;
 pub use task::{
     DeadlineError, RelativeDeadline, TaskId, TaskParameterError, TaskParameters, TaskSet,
     TaskSetError,

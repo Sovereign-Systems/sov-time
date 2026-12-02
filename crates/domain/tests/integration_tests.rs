@@ -655,3 +655,23 @@ fn task_parameter_and_task_set_errors_support_diagnostic_equality() {
     assert!(TaskSetError::CapacityExceeded != TaskSetError::TaskCapacityExceeded);
     assert!(TaskSetError::TaskCapacityExceeded != TaskSetError::IndexConversionFailure);
 }
+
+#[test]
+fn analysis_facade_preserves_typed_results() -> Result<(), &'static str> {
+    use sov_time_domain::{AnalysisError, AnalysisOutcome, SchedulingPolicy, analyze};
+
+    let task_limit = Limit::new(1).map_err(|_| "task limit")?;
+    let tasks = TaskSet::new(&[], task_limit).map_err(|_| "task set")?;
+    let mut budget = Budget::new(Limit::new(1).map_err(|_| "budget limit")?);
+    assert_eq!(
+        analyze(&tasks, SchedulingPolicy::EarliestDeadlineFirst, &mut budget),
+        Ok(AnalysisOutcome::Schedulable)
+    );
+    let mut over = Budget::new(Limit::new(1_048_577).map_err(|_| "budget limit")?);
+    assert_eq!(
+        analyze(&tasks, SchedulingPolicy::RateMonotonic, &mut over),
+        Err(AnalysisError::BudgetLimitExceeded)
+    );
+    assert_eq!(over.remaining(), 1_048_577);
+    Ok(())
+}

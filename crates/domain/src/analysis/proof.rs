@@ -7,36 +7,54 @@ use super::utilization::ExactUtilization;
 use crate::scheduler::{SchedulingPolicy, compare_deadline_monotonic, compare_rate_monotonic};
 use crate::{Budget, TaskId, TaskParameters, TaskSet};
 
+/// Exact evidence that a supported task set is unschedulable.
 #[derive(Debug, Eq, PartialEq)]
-pub(super) enum Witness {
+pub enum Witness {
+    /// A fixed-priority response iterate exceeds the relative deadline.
     Response {
+        /// Identity of the task whose response violates its deadline.
         task: TaskId,
+        /// First response iterate exceeding the deadline, in ticks.
         response: u64,
+        /// Relative deadline in ticks.
         deadline: u64,
     },
+    /// Exact processor utilization exceeds one.
     Utilization {
+        /// Reduced utilization numerator.
         numerator: u128,
+        /// Reduced positive utilization denominator.
         denominator: u128,
     },
+    /// Processor demand exceeds the capacity of a deadline interval.
     Demand {
+        /// Interval length and available capacity, in ticks.
         interval: u64,
+        /// Exact demand of all jobs due in the interval, in ticks.
         demand: u64,
     },
 }
 
+/// Reason the analysis did not reach a verdict.
 #[derive(Debug, Eq, PartialEq)]
-pub(super) enum Inconclusive {
+pub enum Inconclusive {
+    /// The proof exhausted its work budget.
     BudgetExhausted,
 }
 
+/// An analysis could not run to a typed verdict.
 #[derive(Debug, Eq, PartialEq)]
-pub(super) enum Error {
+pub enum Error {
+    /// Exact checked arithmetic or representation failed.
     Arithmetic,
+    /// The supplied budget exceeds 1,048,576 remaining units.
     BudgetLimitExceeded,
 }
 
-type Outcome = AnalysisOutcome<Witness, Infallible, Inconclusive>;
-pub(super) type Result = core::result::Result<Outcome, Error>;
+/// Verdict for a task set validated against the supported constrained-deadline model.
+pub type Outcome = AnalysisOutcome<Witness, Infallible, Inconclusive>;
+/// Verdict or execution failure.
+pub type Result = core::result::Result<Outcome, Error>;
 
 #[derive(Debug)]
 enum ProofFailure {
@@ -49,11 +67,17 @@ type Comparator = fn(&TaskParameters, &TaskParameters) -> Ordering;
 
 const MAX_ANALYSIS_WORK_UNITS: u32 = 1_048_576;
 
-pub(super) fn analyze(
-    tasks: &TaskSet<'_>,
-    policy: SchedulingPolicy,
-    budget: &mut Budget,
-) -> Result {
+/// Analyzes a validated task set under the selected policy.
+///
+/// Proof attempts may consume the supplied budget. Exhaustion returns an
+/// inconclusive verdict. The implicit-deadline EDF utilization check requires
+/// no recurrence work units.
+///
+/// # Errors
+///
+/// Returns an error for unrepresentable arithmetic or when the remaining
+/// work budget exceeds 1,048,576 units. An oversized budget is left intact.
+pub fn analyze(tasks: &TaskSet<'_>, policy: SchedulingPolicy, budget: &mut Budget) -> Result {
     if budget.remaining() > MAX_ANALYSIS_WORK_UNITS {
         return Err(Error::BudgetLimitExceeded);
     }

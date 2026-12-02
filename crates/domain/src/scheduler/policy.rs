@@ -11,7 +11,7 @@ use crate::{Duration, Instant, RelativeDeadline, TaskId};
 
 /// The exact scheduling-policy identities admitted for the SOV-TIME v0.1 domain.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
-pub(crate) enum SchedulingPolicy {
+pub enum SchedulingPolicy {
     /// Dynamic priority by earliest absolute deadline.
     EarliestDeadlineFirst,
     /// Fixed priority by shortest period.
