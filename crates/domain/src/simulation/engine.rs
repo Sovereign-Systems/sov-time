@@ -404,6 +404,7 @@ mod tests {
     enum FixtureError {
         Budget,
         Deadline,
+        PropertyArithmetic,
         Simulation,
         Task,
         TaskSet,
@@ -1223,6 +1224,315 @@ mod tests {
 
         assert_eq!(first, second);
         assert_eq!(first_timeline, second_timeline);
+        Ok(())
+    }
+
+    #[derive(Clone, Copy, Debug)]
+    struct D17Case {
+        period: u64,
+        horizon: u64,
+        releases_per_task: u64,
+        step_limit: u32,
+        segment_limit: usize,
+        termination: SimulationTermination,
+    }
+
+    impl D17Case {
+        fn completed(period: u64, horizon: u64, releases_per_task: u64) -> Self {
+            Self {
+                period,
+                horizon,
+                releases_per_task,
+                step_limit: 16,
+                segment_limit: 12,
+                termination: SimulationTermination::CompletedHorizon {
+                    covered_until: Instant::from_ticks(horizon),
+                },
+            }
+        }
+    }
+
+    struct D17Run {
+        termination: SimulationTermination,
+        active: [Option<Job>; 3],
+        timeline: [Option<TimelineSegment>; 12],
+    }
+
+    fn run_d17_case(
+        quantum: u64,
+        case: D17Case,
+        policy: SchedulingPolicy,
+        [a, b, c]: [u32; 3],
+    ) -> Result<D17Run, FixtureError> {
+        let listed = [
+            task(a, quantum, case.period, case.period)?,
+            task(b, quantum, case.period, case.period)?,
+            task(c, quantum, case.period, case.period)?,
+        ];
+        let mut active = [const { None }; 3];
+        let mut timeline = [None; 12];
+        let slots = timeline
+            .get_mut(..case.segment_limit)
+            .ok_or(FixtureError::Timeline)?;
+        let termination = run_simulation(
+            &task_set(&listed)?,
+            policy,
+            Instant::from_ticks(case.horizon),
+            budget(case.step_limit)?,
+            &mut active,
+            slots,
+        )
+        .map_err(|_| FixtureError::Simulation)?;
+        Ok(D17Run {
+            termination,
+            active,
+            timeline,
+        })
+    }
+
+    fn assert_d17_partition(
+        quantum: u64,
+        covered: Instant,
+        case: D17Case,
+        timeline: &[Option<TimelineSegment>],
+    ) -> Result<(), FixtureError> {
+        let mut cursor = Instant::ZERO;
+        let mut previous = None;
+        let mut seen_empty = false;
+        for slot in timeline {
+            let Some(segment) = slot else {
+                seen_empty = true;
+                continue;
+            };
+            assert!(!seen_empty, "{case:?}");
+            assert_eq!(segment.start(), cursor, "{case:?}");
+            assert!(segment.start() < segment.end(), "{case:?}");
+            assert!(segment.end() <= covered, "{case:?}");
+            assert_ne!(Some(segment.state()), previous, "{case:?}");
+            // Equal-key jobs run in TaskId order for one quantum each until
+            // the deadline stops the run or all work finishes.
+            for tick in segment.start().ticks()..segment.end().ticks() {
+                let rank = tick
+                    .checked_rem(case.period)
+                    .and_then(|offset| offset.checked_div(quantum))
+                    .ok_or(FixtureError::PropertyArithmetic)?;
+                let expected = match rank {
+                    0 => ProcessorState::Running(TaskId::from_raw(1)),
+                    1 => ProcessorState::Running(TaskId::from_raw(5)),
+                    2 => ProcessorState::Running(TaskId::from_raw(9)),
+                    _ => ProcessorState::Idle,
+                };
+                assert_eq!(segment.state(), expected, "{case:?}, tick {tick}");
+            }
+            cursor = segment.end();
+            previous = Some(segment.state());
+        }
+        assert_eq!(cursor, covered, "{case:?}");
+        Ok(())
+    }
+
+    fn assert_d17_conservation(
+        quantum: u64,
+        case: D17Case,
+        run: &D17Run,
+    ) -> Result<(), FixtureError> {
+        let released_work = quantum
+            .checked_mul(case.releases_per_task)
+            .ok_or(FixtureError::PropertyArithmetic)?;
+        assert!(
+            run.active
+                .iter()
+                .flatten()
+                .all(|job| matches!(job.task_id().get(), 1 | 5 | 9)),
+            "{case:?}"
+        );
+        for id in [1, 5, 9].map(TaskId::from_raw) {
+            let executed = run
+                .timeline
+                .iter()
+                .flatten()
+                .filter(|segment| segment.state() == ProcessorState::Running(id))
+                .try_fold(0_u64, |total, segment| {
+                    total.checked_add(segment.end().ticks().checked_sub(segment.start().ticks())?)
+                })
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let remaining = released_work
+                .checked_sub(executed)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let mut jobs = run
+                .active
+                .iter()
+                .flatten()
+                .filter(|job| job.task_id() == id);
+            let job = jobs.next();
+            assert!(jobs.next().is_none(), "{case:?}, {id:?}");
+            assert_eq!(job.is_some(), remaining != 0, "{case:?}, {id:?}");
+            if let Some(job) = job {
+                let release = if case.releases_per_task == 2 {
+                    case.period
+                } else {
+                    0
+                };
+                let deadline = release
+                    .checked_add(case.period)
+                    .ok_or(FixtureError::PropertyArithmetic)?;
+                assert_eq!(job.release().ticks(), release, "{case:?}, {id:?}");
+                assert_eq!(
+                    job.absolute_deadline().ticks(),
+                    deadline,
+                    "{case:?}, {id:?}"
+                );
+                assert_eq!(
+                    job.remaining_execution().ticks(),
+                    remaining,
+                    "{case:?}, {id:?}"
+                );
+            }
+        }
+        Ok(())
+    }
+
+    fn check_d17_case(quantum: u64, case: D17Case) -> Result<(), FixtureError> {
+        let covered = match case.termination {
+            SimulationTermination::CompletedHorizon { covered_until }
+            | SimulationTermination::StepBudgetExhausted { covered_until, .. }
+            | SimulationTermination::TimelineCapacityExhausted { covered_until, .. } => {
+                covered_until
+            }
+            SimulationTermination::DeadlineMiss { deadline, .. } => deadline,
+        };
+        for policy in [
+            SchedulingPolicy::EarliestDeadlineFirst,
+            SchedulingPolicy::RateMonotonic,
+            SchedulingPolicy::DeadlineMonotonic,
+        ] {
+            let reference = run_d17_case(quantum, case, policy, [1, 5, 9])?;
+            assert_eq!(
+                reference.termination, case.termination,
+                "{policy:?}, {case:?}"
+            );
+            assert_d17_partition(quantum, covered, case, &reference.timeline)?;
+            assert_d17_conservation(quantum, case, &reference)?;
+
+            for order in [
+                [1, 5, 9],
+                [1, 9, 5],
+                [5, 1, 9],
+                [5, 9, 1],
+                [9, 1, 5],
+                [9, 5, 1],
+            ] {
+                let run = run_d17_case(quantum, case, policy, order)?;
+                let context = (policy, quantum, case, order);
+                assert_eq!(run.termination, reference.termination, "{context:?}");
+                assert_eq!(run.timeline, reference.timeline, "{context:?}");
+                assert_eq!(
+                    run.active.iter().flatten().count(),
+                    reference.active.iter().flatten().count(),
+                    "{context:?}"
+                );
+                for job in reference.active.iter().flatten() {
+                    let same_task = run
+                        .active
+                        .iter()
+                        .flatten()
+                        .find(|candidate| candidate.task_id() == job.task_id());
+                    assert_eq!(same_task, Some(job), "{context:?}");
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn t_d17_generated_horizon_partition_and_conservation() -> Result<(), FixtureError> {
+        for quantum in 2_u64..=4 {
+            let saturated_period = quantum
+                .checked_mul(3)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let slack_period = quantum
+                .checked_mul(4)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let before = saturated_period
+                .checked_sub(1)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let after = saturated_period
+                .checked_add(1)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let two_periods = slack_period
+                .checked_mul(2)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+
+            for case in [
+                D17Case::completed(saturated_period, 0, 0),
+                D17Case::completed(saturated_period, before, 1),
+                D17Case::completed(saturated_period, saturated_period, 1),
+                D17Case::completed(saturated_period, after, 2),
+                D17Case::completed(slack_period, two_periods, 2),
+            ] {
+                check_d17_case(quantum, case)?;
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn t_d17_generated_deadline_and_resource_termination() -> Result<(), FixtureError> {
+        for quantum in 2_u64..=4 {
+            let period = quantum
+                .checked_mul(2)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let before = period
+                .checked_sub(1)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let after = period
+                .checked_add(1)
+                .ok_or(FixtureError::PropertyArithmetic)?;
+            let miss = SimulationTermination::DeadlineMiss {
+                task_id: TaskId::from_raw(9),
+                deadline: Instant::from_ticks(period),
+            };
+            let at_deadline = D17Case::completed(period, period, 1);
+            let beyond = D17Case::completed(period, after, 1);
+
+            for case in [
+                D17Case::completed(period, before, 1),
+                D17Case {
+                    termination: miss,
+                    ..at_deadline
+                },
+                D17Case {
+                    termination: miss,
+                    ..beyond
+                },
+                D17Case {
+                    step_limit: 1,
+                    termination: SimulationTermination::StepBudgetExhausted {
+                        covered_until: Instant::ZERO,
+                        steps_completed: 1,
+                    },
+                    ..beyond
+                },
+                D17Case {
+                    step_limit: 2,
+                    termination: SimulationTermination::StepBudgetExhausted {
+                        covered_until: Instant::from_ticks(quantum),
+                        steps_completed: 2,
+                    },
+                    ..beyond
+                },
+                D17Case {
+                    segment_limit: 1,
+                    termination: SimulationTermination::TimelineCapacityExhausted {
+                        covered_until: Instant::from_ticks(quantum),
+                        segments_written: 1,
+                    },
+                    ..beyond
+                },
+            ] {
+                check_d17_case(quantum, case)?;
+            }
+        }
         Ok(())
     }
 }
