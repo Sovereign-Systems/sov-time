@@ -14,8 +14,12 @@ mod state;
 mod termination;
 mod timeline;
 
+#[cfg(test)]
+pub(crate) use engine::run_simulation;
 pub(crate) use job::Job;
 pub(crate) use state::ActiveState;
+#[cfg(test)]
+pub(crate) use termination::SimulationTermination;
 
 fn bind_active_state_contract<'scratch, 'tasks>(
     scratch: &'scratch mut [Option<Job>],
