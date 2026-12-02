@@ -44,50 +44,70 @@ async function until(operation) {
 const profile = await mkdtemp(join(tmpdir(), "sov-time-chromium-"));
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const flags = ["--headless", "--disable-dev-shm-usage", "--no-first-run",
-  "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"];
+  "--remote-debugging-pipe", `--user-data-dir=${profile}`, "about:blank"];
 if (process.env.CHROMIUM_NO_SANDBOX === "1") flags.unshift("--no-sandbox");
-const chrome = spawn(process.env.CHROMIUM ?? "chromium", flags, { stdio: "ignore" });
-let socket;
-try {
-  const port = await until(async () => {
-    try {
-      return (await readFile(join(profile, "DevToolsActivePort"), "utf8")).split("\n")[0];
-    } catch {
-      return "";
-    }
-  });
-  const targets = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
-  const page = targets.find((target) => target.type === "page");
-  socket = new WebSocket(page.webSocketDebuggerUrl);
-  await new Promise((resolve, reject) => {
-    socket.addEventListener("open", resolve, { once: true });
-    socket.addEventListener("error", reject, { once: true });
-  });
-
-  let sequence = 0;
-  const pending = new Map();
-  const runtimeErrors = [];
-  socket.addEventListener("message", ({ data }) => {
-    const message = JSON.parse(data);
+const chrome = spawn(process.env.CHROMIUM ?? "chromium", flags, {
+  stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"],
+  env: { ...process.env, XDG_CACHE_HOME: join(profile, "cache") },
+});
+let browserLog = "";
+chrome.stderr.setEncoding("utf8").on("data", (data) => {
+  browserLog = (browserLog + data).slice(-8_000);
+});
+const requests = chrome.stdio[3];
+const responses = chrome.stdio[4];
+const pending = new Map();
+const runtimeErrors = [];
+let sequence = 0;
+let responseBuffer = "";
+let sessionId;
+const failTransport = (error) => {
+  for (const callbacks of pending.values()) callbacks.reject(error);
+  pending.clear();
+};
+chrome.on("error", failTransport);
+chrome.on("exit", (code) => failTransport(new Error(`Chromium exited with status ${code}`)));
+requests.on("error", failTransport);
+responses.on("error", failTransport);
+responses.setEncoding("utf8").on("data", (chunk) => {
+  responseBuffer += chunk;
+  let boundary = responseBuffer.indexOf("\0");
+  while (boundary >= 0) {
+    const message = JSON.parse(responseBuffer.slice(0, boundary));
+    responseBuffer = responseBuffer.slice(boundary + 1);
+    boundary = responseBuffer.indexOf("\0");
     if (message.method === "Runtime.exceptionThrown") {
       runtimeErrors.push(message.params.exceptionDetails.text);
     }
     const callbacks = pending.get(message.id);
-    if (!callbacks) return;
+    if (!callbacks) continue;
     pending.delete(message.id);
     if (message.error) callbacks.reject(new Error(message.error.message));
     else callbacks.resolve(message.result);
+  }
+});
+const send = (method, params, target) => new Promise((resolve, reject) => {
+  const id = ++sequence;
+  const timeout = setTimeout(() => {
+    pending.delete(id);
+    reject(new Error(`DevTools command timed out: ${method}`));
+  }, 15_000);
+  pending.set(id, {
+    resolve: (value) => { clearTimeout(timeout); resolve(value); },
+    reject: (error) => { clearTimeout(timeout); reject(error); },
   });
-  const command = (method, params) => new Promise((resolve, reject) => {
-    sequence += 1;
-    pending.set(sequence, { resolve, reject });
-    socket.send(JSON.stringify({ id: sequence, method, params }));
-  });
+  requests.write(JSON.stringify({ id, method, params, sessionId: target }) + "\0");
+});
+try {
+  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  ({ sessionId } = await send("Target.attachToTarget", { targetId, flatten: true }));
+  const command = (method, params) => send(method, params, sessionId);
   const inspect = async (expression) => {
     const result = await command("Runtime.evaluate", { expression, returnByValue: true });
     assert.equal(result.exceptionDetails, undefined);
     return result.result.value;
   };
+  await command("Page.bringToFront");
   await command("Runtime.enable");
   const url = process.env.SOV_TIME_URL ?? `http://127.0.0.1:${server.address().port}/`;
   await command("Page.navigate", { url });
@@ -97,7 +117,7 @@ try {
   assert.ok(await inspect("document.querySelectorAll('tbody tr').length > 0"));
 
   const downloadDirectory = join(profile, "downloads");
-  await command("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloadDirectory });
+  await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloadDirectory });
   await inspect("document.querySelector('a[download]').click()");
   const downloaded = await until(async () => {
     try {
@@ -123,6 +143,27 @@ try {
   await until(() => inspect("document.body.textContent.includes('Scenario file exceeds 65,536 bytes.')"));
   assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
 
+  const submitByKeyboard = async () => {
+    await inspect("document.querySelector('button[type=submit]').focus()");
+    await command("Input.dispatchKeyEvent", {
+      type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r",
+    });
+    await command("Input.dispatchKeyEvent", {
+      type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13,
+    });
+  };
+  await loadFile("SOV-TIME,1\nrm,20,64,32,8\n1,2,3,3\n2,2,5,5\n");
+  await until(() => inspect("document.querySelector('#policy').value === 'rm'"));
+  await submitByKeyboard();
+  await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Task 2 missed its deadline at tick 5.')"));
+  assert.ok(await inspect("document.querySelector('[role=status]').textContent.includes('Unschedulable')"));
+
+  await loadFile("SOV-TIME,1\nrm,20,1,1,8\n1,2,3,3\n2,2,5,5\n");
+  await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Run the scenario')"));
+  await submitByKeyboard();
+  await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Step budget exhausted')"));
+  assert.ok(await inspect("document.querySelector('[role=status]').textContent.includes('Inconclusive')"));
+
   await inspect(`(() => {
     const rows = document.querySelector('#tasks');
     rows.value = 'not a task';
@@ -136,9 +177,13 @@ try {
   });
   assert.ok(await inspect("document.documentElement.scrollWidth <= innerWidth"));
   assert.deepEqual(runtimeErrors, []);
-  process.stdout.write("Browser smoke passed: WASM launch, schedule, timeline, scenario download/import, oversized and invalid input, mobile layout.\n");
+  process.stdout.write("Browser smoke passed: WASM launch, schedule, timeline, scenario download/import, bounded failures, invalid input, keyboard and mobile.\n");
+} catch (error) {
+  if (browserLog) process.stderr.write(browserLog + "\n");
+  throw error;
 } finally {
-  socket?.close();
+  requests.destroy();
+  responses.destroy();
   chrome.kill();
   await new Promise((resolve) => server.close(resolve));
   await rm(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
