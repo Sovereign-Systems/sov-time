@@ -15,7 +15,7 @@ use crate::scheduler::{
 };
 use crate::{Budget, Duration, Instant, TaskId, TaskParameters, TaskSet, TimeArithmeticError};
 
-const MAX_ACTIVE_JOBS: usize = 32;
+pub(super) const MAX_ACTIVE_JOBS: usize = 32;
 const MAX_SIMULATION_SEMANTIC_STEPS: u32 = 65_536;
 
 /// Typed execution failure that is not a semantic simulation termination.

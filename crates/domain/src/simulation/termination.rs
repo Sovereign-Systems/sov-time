@@ -6,7 +6,7 @@ use crate::{Instant, TaskId};
 
 /// Explicit finite reason a bounded simulation stopped.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
-pub(crate) enum SimulationTermination {
+pub enum SimulationTermination {
     /// Every required transition and deadline obligation through the horizon completed.
     CompletedHorizon {
         /// Exact committed coverage endpoint.

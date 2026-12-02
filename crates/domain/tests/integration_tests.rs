@@ -675,3 +675,93 @@ fn analysis_facade_preserves_typed_results() -> Result<(), &'static str> {
     assert_eq!(over.remaining(), 1_048_577);
     Ok(())
 }
+
+#[test]
+fn simulation_facade_reports_only_committed_timeline() -> Result<(), &'static str> {
+    use sov_time_domain::{ProcessorState, SchedulingPolicy, SimulationTermination, simulate};
+
+    let id = TaskId::from_raw(7);
+    let deadline = RelativeDeadline::new(Duration::from_ticks(4)).map_err(|_| "deadline")?;
+    let listed = [TaskParameters::new(
+        id,
+        Duration::from_ticks(2),
+        Duration::from_ticks(5),
+        deadline,
+    )
+    .map_err(|_| "task")?];
+    let tasks =
+        TaskSet::new(&listed, Limit::new(1).map_err(|_| "task limit")?).map_err(|_| "task set")?;
+    let mut timeline = [None; 2];
+    let run = |timeline: &mut [_]| {
+        let budget = Budget::new(Limit::new(16).map_err(|_| "budget")?);
+        simulate(
+            &tasks,
+            SchedulingPolicy::EarliestDeadlineFirst,
+            Instant::from_ticks(5),
+            budget,
+            timeline,
+        )
+        .map_err(|_| "simulation")
+    };
+    assert_eq!(
+        run(&mut timeline)?,
+        SimulationTermination::CompletedHorizon {
+            covered_until: Instant::from_ticks(5)
+        }
+    );
+    let [Some(running), Some(idle)] = timeline else {
+        return Err("timeline incomplete");
+    };
+    assert_eq!(
+        (running.start(), running.end(), running.state()),
+        (
+            Instant::ZERO,
+            Instant::from_ticks(2),
+            ProcessorState::Running(id)
+        )
+    );
+    assert_eq!(
+        (idle.start(), idle.end(), idle.state()),
+        (
+            Instant::from_ticks(2),
+            Instant::from_ticks(5),
+            ProcessorState::Idle
+        )
+    );
+
+    let mut limited = [None; 1];
+    assert_eq!(
+        run(&mut limited)?,
+        SimulationTermination::TimelineCapacityExhausted {
+            covered_until: Instant::from_ticks(2),
+            segments_written: 1
+        }
+    );
+    assert_eq!(limited, [Some(running)]);
+    let step_budget = Budget::new(Limit::new(65_537).map_err(|_| "budget")?);
+    let mut empty = [None; 1];
+    let error = simulate(
+        &tasks,
+        SchedulingPolicy::EarliestDeadlineFirst,
+        Instant::from_ticks(5),
+        step_budget,
+        &mut empty,
+    )
+    .err()
+    .ok_or("oversized budget was accepted")?;
+    assert_eq!(error.rejected_step_budget(), Some(65_537));
+    assert_eq!(empty, [None]);
+    let step_budget = Budget::new(Limit::new(16).map_err(|_| "budget")?);
+    let error = simulate(
+        &tasks,
+        SchedulingPolicy::EarliestDeadlineFirst,
+        Instant::from_ticks(5),
+        step_budget,
+        &mut limited,
+    )
+    .err()
+    .ok_or("stale timeline was accepted")?;
+    assert!(error.timeline_not_empty());
+    assert_eq!(limited, [Some(running)]);
+    Ok(())
+}

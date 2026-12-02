@@ -10,7 +10,7 @@ const MAX_TIMELINE_SEGMENTS: u32 = 16_384;
 
 /// Processor occupancy represented by one timeline segment.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
-pub(crate) enum ProcessorState {
+pub enum ProcessorState {
     /// No task executes during the interval.
     Idle,
     /// The identified task executes during the interval.
@@ -19,7 +19,7 @@ pub(crate) enum ProcessorState {
 
 /// One nonempty half-open processor-occupancy interval.
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
-pub(crate) struct TimelineSegment {
+pub struct TimelineSegment {
     start: Instant,
     end: Instant,
     state: ProcessorState,
@@ -27,17 +27,17 @@ pub(crate) struct TimelineSegment {
 
 impl TimelineSegment {
     /// Returns the inclusive segment start instant.
-    pub(crate) const fn start(self) -> Instant {
+    pub const fn start(self) -> Instant {
         self.start
     }
 
     /// Returns the exclusive segment end instant.
-    pub(crate) const fn end(self) -> Instant {
+    pub const fn end(self) -> Instant {
         self.end
     }
 
     /// Returns the exact processor state represented by this segment.
-    pub(crate) const fn state(self) -> ProcessorState {
+    pub const fn state(self) -> ProcessorState {
         self.state
     }
 }

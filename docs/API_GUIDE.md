@@ -5,7 +5,7 @@
 
 # SOV-TIME API Guide
 
-SOV-TIME is under active development. This guide documents only the public API that is implemented in the current `sov-time-domain` foundation. It does not document planned scheduler, simulation, browser, or serialization APIs as if they already existed.
+SOV-TIME is under active development. This guide documents only the public API that is implemented in the current `sov-time-domain` foundation. It does not document planned browser or serialization APIs as if they already existed.
 
 The API is pre-release and may change before the first versioned release.
 
@@ -276,7 +276,6 @@ For mutable accounting types, a failed transition leaves the observable state un
 
 The following are not part of the current public API:
 
-- EDF, RM, or DM scheduler APIs;
 - ready queues;
 - deterministic simulation APIs;
 - import/export contract codecs;
@@ -297,3 +296,10 @@ Do not infer these APIs from scaffold paths, design documents, or roadmap text.
 - [Security policy](../SECURITY.md)
 - [Contributing](../CONTRIBUTING.md)
 
+
+
+## Finite simulation
+
+Call `simulate` with a validated `TaskSet`, a `SchedulingPolicy`, a horizon, a step `Budget`, and a mutable slice of 1 to 16,384 empty `Option<TimelineSegment>` slots. The step budget may contain up to 65,536 units. Callers can clear an earlier timeline before reusing its storage.
+
+Committed segments form a prefix of the timeline. Each segment gives its inclusive start, exclusive end, and either idle occupancy or the running task's identity. `SimulationTermination` distinguishes a completed horizon, a deadline miss, step-budget exhaustion, and timeline exhaustion. Execution failures are returned separately as `SimulationError` and may leave the prefix committed before the failed step.

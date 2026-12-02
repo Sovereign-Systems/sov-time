@@ -12,7 +12,7 @@
 //! checked time primitives, bounded resource-accounting state, stable task
 //! identity, validated periodic task parameters, a bounded borrowed task-set
 //! view, a validated relative-deadline scalar, and bounded schedulability analysis.
-//! Simulation APIs are not yet exposed. No no-heap, timing, WCET, or release
+//! The finite simulation API returns a caller-owned occupancy timeline. No no-heap, timing, WCET, or release
 //! claim is established by source syntax alone.
 //!
 //! # Construct a validated periodic task set
@@ -87,6 +87,9 @@ pub use error::LimitError;
 pub use limits::Limit;
 pub use resource::{Budget, BudgetError, CapacityError, CapacityState};
 pub use scheduler::SchedulingPolicy;
+pub use simulation::{
+    ProcessorState, SimulationError, SimulationTermination, TimelineSegment, simulate,
+};
 pub use task::{
     DeadlineError, RelativeDeadline, TaskId, TaskParameterError, TaskParameters, TaskSet,
     TaskSetError,
