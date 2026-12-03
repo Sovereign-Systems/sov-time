@@ -38,9 +38,14 @@ These are Chromium captures of the working browser application. The interactive 
 | View | Capture |
 | --- | --- |
 | Product home | [Interactive processor, dark theme](assets/3d-home.webp) |
+| Homepage comparison | [Live RM deadline miss](assets/home-live.webp) |
 | Workbench | [Desktop comparison with a live timeline](assets/workbench.webp) |
 | 3D scheduling explorer | [Committed DM trace](assets/3d-workbench.webp) |
+| Algorithms | [Worked EDF, RM and DM examples](assets/algorithms.webp) |
+| Examples | [Reproducible scenario library](assets/examples.webp) |
+| Documentation | [Browser quick start and replay guide](assets/docs.webp) |
 | Architecture | [Interactive component map](assets/3d-architecture.webp) |
+| About | [Engineering practice and collaboration](assets/about.webp) |
 | Mobile | [Task editor at 360 pixels](assets/workbench-mobile.webp) |
 
 ## Accessibility checks

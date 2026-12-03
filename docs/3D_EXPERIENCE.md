@@ -27,9 +27,9 @@ The scene has one lane. Colored blocks identify tasks, low gray blocks identify 
 
 ![Architecture explorer with Domain selected and its responsibilities displayed](assets/3d-architecture.webp)
 
-## Verification on the December 3, 2026 build
+## Verification of the initial 3D implementation
 
-Local Chromium 156 ran against the release container with `--disable-gpu`. It exercised projection, camera reset, the static homepage fallback, policy switching, a recorded deadline miss, exact seeking above JavaScript's safe integer limit, pause, restart, speed, and window size. It also checked page overflow at 360, 768, 1280 and 1920 pixels. The axe-core audit reported zero automated violations in the tested states, including the open explorer at 360 pixels, and left some contrast checks incomplete. This is a browser smoke test, with the remaining accessibility coverage recorded in the product guide. [Product verification](PRODUCT_EXPERIENCE.md)
+Local Chromium 156 ran against the initial release container with `--disable-gpu`. It exercised projection, camera reset, the static homepage fallback, policy switching, a recorded deadline miss, exact seeking above JavaScript's safe integer limit, pause, restart, speed, and window size. Measurements in the table apply to the initial implementation at `64afe70`. [Current deployment candidate verification](HARDENING_VERIFICATION.md)
 
 | Chromium and release build observation | Local result |
 | --- | ---: |

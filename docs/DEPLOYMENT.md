@@ -20,6 +20,8 @@ Generic directory servers such as `python3 -m http.server` serve `index.html` at
 
 Publish the contents of `.local/web-dist` at the origin root. Configure an internal rewrite to `/index.html` for `/workbench`, `/algorithms`, `/examples`, `/docs`, `/architecture` and `/about`, including the optional trailing slash. Preserve query parameters. Serve the generated files directly and return a real 404 for missing scripts, styles, WASM and images. For other page URLs, deliver the shell with HTTP 404 so the application can display its not-found page. Keep these rules ahead of any provider's general SPA rewrite. Use `application/wasm` for the binary and carry over the security headers from the verified NGINX configuration.
 
+After the final HTTPS hostname is verified, use absolute URLs for the social image and canonical references, and generate a sitemap listing the seven canonical routes without example queries. Point the production site's indexing configuration at that sitemap and verify the generated URLs against the live route contract.
+
 ## Browser workflow
 
 - Load an example or edit the task table. Immediate validation highlights duplicate IDs, invalid integer input, and violations of `0 < C ≤ D ≤ T`.

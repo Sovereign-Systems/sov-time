@@ -267,8 +267,15 @@ try {
   await auditAccessibility("home, dark");
   await inspect("document.querySelector('.scene-parts button:last-child').click()");
   await until(() => inspect("document.querySelector('.processor-showcase .scene-detail').textContent.includes('Trace output')"));
-  await inspect("document.querySelector('#run-demo').click()");
+  await viewport(360);
+  await command("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  const demoButton = await inspect("(() => { const button = document.querySelector('#run-demo'); button.scrollIntoView({block:'center'}); const rect = button.getBoundingClientRect(); return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2}; })()");
+  await command("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [demoButton] });
+  await command("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await until(() => inspect("document.querySelectorAll('.demo-results [aria-label=\"Policy comparison\"] tbody tr').length === 3"));
+  await assertNoOverflow(360);
+  await command("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await viewport(1440);
   await inspect("Array.from(document.querySelectorAll('.demo-results [aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'RM').click()");
   await until(() => inspect("document.querySelector('.demo-results [role=status]')?.textContent.includes('Task 2 missed its deadline at tick 1.')"));
   await screenshot("home-live.webp", ".product-demo");
@@ -461,6 +468,12 @@ try {
     }
     console.log("Browser fullscreen result:", fullscreenState);
     await viewport(1440, 1420);
+    if (fullscreenState === "unavailable") {
+      await inspect("document.querySelector('#spatial-toggle').click()");
+      await until(() => inspect("document.querySelector('.trace-explorer') === null"));
+      await inspect("document.querySelector('#spatial-toggle').click()");
+      await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
+    }
   }
   await setInput("trace-exact", "1");
   await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Go to tick').click()");
@@ -476,6 +489,7 @@ try {
   await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Restart').click()");
   await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
   await viewport(1440, 950);
+  await setInput("trace-exact", "");
   await screenshot("workbench-3d.webp", ".trace-explorer");
   if (demo) {
     await inspect("document.querySelector('#trace-play').click()");
@@ -572,6 +586,18 @@ try {
   await selectValue('[aria-label="Task color, row 1"]', "5");
   await inspect("document.querySelector('button[type=submit]').click()");
   await until(() => inspect("document.querySelector('.plot-segment')?.getAttribute('fill') === '#818cf8'"));
+
+  for (const [example, analysis, simulation] of [
+    ["proof-budget", "Inconclusive", "Completed through tick 20."],
+    ["trace-capacity", "Schedulable", "Timeline filled after 1 segments at tick 1."],
+    ["maximum", "Schedulable", "Completed through tick 64."],
+  ]) {
+    await selectValue("#example-picker", example);
+    await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Run the scenario')"));
+    await submitByKeyboard();
+    await until(() => inspect("document.querySelector('.run-summary')?.textContent.includes(" + JSON.stringify(simulation) + ")"));
+    assert.equal(await inspect("document.querySelector('.verdict').textContent"), analysis);
+  }
 
   assert.deepEqual(runtimeErrors, []);
   process.stdout.write("Browser smoke passed: routes, themes, task editing, exact files, policies, comparison, timeline, keyboard and four viewport widths.\n");

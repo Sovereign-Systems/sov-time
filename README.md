@@ -15,9 +15,9 @@ SOV-TIME is an engineering workbench for embedded systems engineers, researchers
 
 - Edit up to 32 tasks with exact decimal ticks and explicit proof, step, and timeline limits.
 - Compare EDF, RM, and DM on identical task sets and resource settings.
-- Inspect an interactive processor timeline, the covered horizon, and separate mathematical and simulation outcomes.
+- Inspect mathematical witnesses, finite simulation coverage, idle time and the exact timeline.
 - Replay the committed trace in an optional single-processor 3D explorer with exact tick seeking.
-- Explore the illustrative processor and inspect the software boundaries interactively.
+- Run the homepage demonstration and inspect the processor illustration and software boundaries interactively.
 - Load reference scenarios with independently calculated expected results.
 
 [![Workbench with a task editor, policy comparison, and interactive processor timeline](docs/assets/workbench.webp)](docs/PRODUCT_EXPERIENCE.md)
@@ -282,6 +282,8 @@ See [Build and deploy the browser workbench](docs/DEPLOYMENT.md) for the runnabl
 - [Architecture](docs/ARCHITECTURE.md)
 - [3D experience and browser verification](docs/3D_EXPERIENCE.md)
 - [Product walkthrough](docs/PRODUCT_EXPERIENCE.md)
+- [Deployment candidate evidence and browser measurements](docs/HARDENING_VERIFICATION.md)
+- [Project presentation drafts](docs/PROJECT_PRESENTATION.md)
 - [Design record](docs/DESIGN.md)
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md)
 - [Memory and resource model](docs/MEMORY_MODEL.md)

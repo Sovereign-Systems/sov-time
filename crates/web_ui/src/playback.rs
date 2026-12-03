@@ -304,7 +304,7 @@ pub(crate) fn Playback(
             if seek_error() { p { class: "error", role: "status", "Enter an integer tick from 0 through {end}." } }
             p { class: "trace-readout mono", "Current tick " strong { id: "trace-current", "{tick}" } " · {active_name}" }
             if let Some(task) = active_task {
-                p { class: "note", "Execution {task.execution} · Period {task.period} · Relative deadline {task.deadline} ticks" }
+                p { class: "note", "Task timing in ticks · Execution {task.execution} · Period {task.period} · Relative deadline {task.deadline}" }
             }
             if let Some((id, deadline)) = trace.missed {
                 p { class: "error", "Task {id} missed its deadline at tick {deadline}."
