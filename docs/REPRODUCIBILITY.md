@@ -7,7 +7,7 @@
 
 SOV-TIME distinguishes deterministic domain semantics from reproducible software builds.
 
-The current domain foundation is designed for explicit-input deterministic behavior. The complete repository is not yet a reproducible release build: the workspace is still under staged construction, the final dependency graphs are unresolved, and no `Cargo.lock` exists yet.
+The Rust domain is designed for explicit-input deterministic behavior. The workspace commits `Cargo.lock` and uses pinned Rust and wasm-bindgen versions for the static client.
 
 ## Reproducibility categories
 
@@ -47,20 +47,9 @@ A result from one source snapshot or target must not be silently reused for a ma
 
 ### Build reproducibility
 
-Complete build reproducibility requires the complete build input set to be frozen and available.
+Use `scripts/build-web.sh` with the pinned Rust compiler and wasm-bindgen binding tool from the [deployment guide](DEPLOYMENT.md). The script builds using the committed dependency lockfile and emits browser assets into `.local/web-dist`.
 
-That state is not established yet for SOV-TIME.
-
-Current blockers include:
-
-- no `Cargo.lock`;
-- unpopulated web UI and web entry manifests;
-- unresolved final framework selection;
-- unresolved complete dependency and feature graphs;
-- unresolved final production build/link configuration;
-- incomplete browser-runtime qualification.
-
-Accordingly, SOV-TIME does not currently claim bit-for-bit reproducible builds or a fully frozen release source set.
+For a local reproducibility check, set two distinct `CARGO_TARGET_DIR` values, build into two new output directories, and compare the directories recursively and the WASM digests. Record the source revision and toolchain along with the result. Cross-machine reproducibility and final release provenance require their own evidence.
 
 ## Bound Rust toolchain
 

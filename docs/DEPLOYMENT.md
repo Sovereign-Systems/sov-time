@@ -10,10 +10,18 @@ Install Rust from the pinned toolchain file and add its WebAssembly target:
 rustup target add wasm32-unknown-unknown
 cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
 scripts/build-web.sh
-python3 -m http.server --bind 127.0.0.1 --directory .local/web-dist 3000
+node scripts/serve-web.mjs
 ```
 
-Open `http://127.0.0.1:3000/`. The browser smoke test requires Node.js 24 and Chromium. Run `node scripts/smoke-web.mjs` after building the assets, or set `CHROMIUM` to the executable path.
+Open `http://127.0.0.1:3000/`. The development server requires Node.js 24 and supports direct navigation to every product route. The browser smoke test also requires Chromium. Run `node scripts/smoke-web.mjs` after building the assets, or set `CHROMIUM` to the executable path.
+
+## Browser workflow
+
+- Load an example or edit the task table. Immediate validation highlights duplicate IDs, invalid integer input, and violations of `0 < C ≤ D ≤ T`.
+- Choose EDF, RM, or DM and enter a horizon. Expand **Advanced resource bounds** to change the three work bounds.
+- Run one policy or compare all three under the same inputs. Pick a policy in the comparison matrix to inspect its evidence and timeline.
+- Focus a timeline segment to read its exact start, end, and duration. Use the zoom, scrolling, or the segment table to navigate. Each page contains at most 50 segments.
+- Import a scenario to preview its task rows before applying it. **Download scenario** exports current valid input. Theme selection saves one visual preference. Task colors are presentation choices outside schema version 1.
 
 ## Scenario files
 
@@ -42,7 +50,7 @@ scripts/smoke-container.sh sov-time:local
 docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL -p 127.0.0.1:3000:8080 sov-time:local
 ```
 
-The image uses a digest-pinned unprivileged NGINX runtime. Its readiness page is `/`, and `/healthz` reports server liveness.
+The image uses a digest-pinned unprivileged NGINX runtime. Serve the site at the origin root so static resources and direct links resolve correctly. Its readiness page is `/`, and `/healthz` reports server liveness.
 
 ## Release and deployment
 

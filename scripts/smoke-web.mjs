@@ -1,42 +1,13 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createStaticServer } from "./serve-web.mjs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 
 const dist = resolve(process.argv[2] ?? ".local/web-dist");
-const assets = new Map([
-  ["/", ["index.html", "text/html"]],
-  ["/brand/mark.svg", ["brand/mark.svg", "image/svg+xml"]],
-  ["/brand/schedule.svg", ["brand/schedule.svg", "image/svg+xml"]],
-  ["/brand/social.png", ["brand/social.png", "image/png"]],
-  ["/manifest.webmanifest", ["manifest.webmanifest", "application/manifest+json"]],
-  ["/bootstrap.js", ["bootstrap.js", "text/javascript"]],
-  ["/workbench.css", ["workbench.css", "text/css"]],
-  ["/wasm/sov_time_web.js", ["wasm/sov_time_web.js", "text/javascript"]],
-  ["/wasm/sov_time_web_bg.wasm", ["wasm/sov_time_web_bg.wasm", "application/wasm"]],
-]);
-const server = createServer(async (request, response) => {
-  const resource = new URL(request.url, "http://localhost").pathname;
-  const route = /^\/(?:workbench|algorithms|examples|docs|architecture|about)\/?$/.test(resource);
-  const snippet = /^\/wasm\/snippets\/(?:[\w-]+\/)+[\w-]+\.js$/.test(resource)
-    ? [resource.slice(1), "text/javascript"]
-    : undefined;
-  const fallback = route || !resource.includes(".");
-  const asset = assets.get(resource) ?? snippet ?? (fallback ? assets.get("/") : undefined);
-  if (!asset) {
-    response.writeHead(404).end();
-    return;
-  }
-  try {
-    const body = await readFile(join(dist, asset[0]));
-    response.writeHead(assets.has(resource) || snippet || route ? 200 : 404, { "content-type": asset[1] }).end(body);
-  } catch {
-    response.writeHead(500).end();
-  }
-});
+const server = createStaticServer(dist);
 
 async function until(operation) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
@@ -160,6 +131,12 @@ try {
   await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   assert.ok(await inspect("document.activeElement.classList.contains('skip')"));
   await until(() => inspect("document.querySelector('.hero-preview img')?.naturalWidth > 0"));
+  const initial = await inspect(`({
+    visible: performance.now(),
+    wasm: performance.getEntriesByType("resource").find(entry => entry.name.endsWith(".wasm"))?.decodedBodySize
+  })`);
+  console.log(`Initial browser load: ${initial.visible.toFixed(1)} ms to visible home and diagram, WASM ${initial.wasm} bytes`);
+
   await chooseTheme("dark");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
   for (const width of [360, 768, 1280, 1920]) await assertNoOverflow(width);
@@ -242,6 +219,10 @@ try {
   await until(() => inspect("document.querySelector('#policy').value === 'dm' && document.querySelector('#task-0-0').value === '7'"));
   await inspect("document.querySelector('button[type=submit]').click()");
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Completed through tick 5.')"));
+  await loadFile("SOV-TIME,1\ndm,9,32,16,8\n4294967295,1,18446744073709551615,9007199254740993\n");
+  assert.equal(await inspect("document.querySelector('#task-0-2').value"), "18446744073709551615");
+  assert.equal(await inspect("document.querySelector('#task-0-3').value"), "9007199254740993");
+  assert.ok(await inspect("decodeURIComponent(document.querySelector('a[download]').getAttribute('href')).includes('4294967295,1,18446744073709551615,9007199254740993')"));
   await sendFile(" ".repeat(65_537));
   await until(() => inspect("document.body.textContent.includes('Scenario file exceeds 65,536 bytes.')"));
   assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
@@ -313,6 +294,30 @@ try {
   await submitByKeyboard();
   await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Inconclusive')"));
   console.log(`Maximum-budget example, keyboard submit to bounded verdict: ${(performance.now() - boundedStart).toFixed(1)} ms`);
+
+  const clickNamed = (name) => inspect(`Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(name)}).click()`);
+  const selectValue = (selector, value) => inspect(`(() => {
+    const field = document.querySelector(${JSON.stringify(selector)});
+    field.value = ${JSON.stringify(value)};
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
+  await clickNamed("Clear tasks");
+  await until(() => inspect("Boolean(document.querySelector('[aria-label=\"Confirm clearing tasks\"]'))"));
+  assert.equal(await inspect("document.querySelectorAll('.task-row').length"), 2);
+  await clickNamed("Keep tasks");
+  await until(() => inspect("!document.querySelector('[aria-label=\"Confirm clearing tasks\"]')"));
+  assert.equal(await inspect("document.querySelectorAll('.task-row').length"), 2);
+  await clickNamed("Clear tasks");
+  await until(() => inspect("Boolean(document.querySelector('[aria-label=\"Confirm clearing tasks\"]'))"));
+  await clickNamed("Clear all tasks");
+  await until(() => inspect("document.querySelectorAll('.task-row').length === 0"));
+  await clickNamed("Reset");
+  await until(() => inspect("document.querySelectorAll('.task-row').length === 2"));
+  await selectValue("#example-picker", "exact");
+  await until(() => inspect("document.querySelector('#horizon').value === '2'"));
+  await selectValue('[aria-label="Task color, row 1"]', "5");
+  await inspect("document.querySelector('button[type=submit]').click()");
+  await until(() => inspect("document.querySelector('.plot-segment')?.getAttribute('fill') === '#818cf8'"));
 
   assert.deepEqual(runtimeErrors, []);
   process.stdout.write("Browser smoke passed: routes, themes, task editing, exact files, policies, comparison, timeline, keyboard and four viewport widths.\n");

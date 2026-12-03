@@ -7,7 +7,7 @@
 
 SOV-TIME uses verification evidence that is scoped to the exact component, source snapshot, target, and claim being evaluated. A passing check in one context is not treated as proof for a different target or for the complete repository.
 
-The project is still under staged construction. This document describes the testing posture that exists today without presenting the incomplete six-member workspace as a released build.
+The six-member workspace has native verification and browser-target validation. The relevant GitHub Actions run records each tested build and delivery target.
 
 ## Toolchain
 
@@ -52,7 +52,7 @@ The current tracked integration test root is:
 
 `crates/domain/tests/integration_tests.rs`
 
-Scheduler selectors, exact utilization, typed analysis outcomes, finite termination values, timeline writing, active-state semantics, and the transactional simulation engine are currently verified through crate-private unit/compile-time tests rather than a stable public scheduler/analysis/simulation API integration suite. Crate-private fixed-priority and EDF analysis tests cover reference decisions and witnesses, proof-budget exhaustion, arithmetic failure, and the exact maximum accepted budget. The Chromium smoke test runs the published WASM artifact, checks analysis and timeline output, imports and downloads a scenario, rejects oversized and malformed input, and checks layout at a 390-pixel viewport. Run it with `node scripts/smoke-web.mjs` after `scripts/build-web.sh`, or through the container with `scripts/smoke-container.sh`.
+Native tests cover reference analysis, exact witnesses, budget boundaries, and finite simulation. Public API tests exercise policy analysis and committed timeline output. Browser-side unit tests verify example outcomes, exact integer editing beyond JavaScript's safe integer range, and time-axis scaling. Chromium verifies routes, reload, history, themes, import/export, field validation, policy comparison, keyboard interactions, chart paging and zoom, and checks for page overflow at 360, 768, 1280 and 1920 pixels. It also exercises maximum-cardinality and maximum-budget cases.
 
 For the published D16 qualification snapshot, the owner-controlled verification executed 98 crate unit tests and 38 integration tests with zero failures, alongside formatting, compilation, Clippy, build, and direct `wasm32-unknown-unknown` compilation plus allocator/std IR scanning for the exact verified increment.
 
@@ -112,13 +112,18 @@ A valid correction cycle should show:
 
 A test that accepts both success and failure does not establish the required behavior.
 
-## Current public reproducibility limitation
+## Running browser and delivery checks
 
-The complete root Cargo workspace is not yet a supported public verification entry point because higher-layer members remain under staged construction, including unpopulated web UI and web entry manifests.
+```sh
+cargo test --locked --workspace
+cargo clippy --locked --target wasm32-unknown-unknown -p sov-time-web -- -D warnings
+scripts/build-web.sh
+node scripts/smoke-web.mjs
+docker build -t sov-time:local .
+scripts/smoke-container.sh sov-time:local
+```
 
-Therefore this document does not advertise a root-level `cargo test`, `cargo build`, CI badge, or release-verification command as a currently supported public contract.
-
-This limitation is about the incomplete repository-wide build surface. It does not convert unimplemented higher-layer scaffolds into failures of the already implemented domain semantics.
+Use `CHROMIUM` to select the Chromium executable. For an optional axe-core 4.11.1 check, point `SOV_TIME_AXE` at a local copy of its `axe.min.js`. Use `SOV_TIME_SCREENSHOTS` to write browser captures to a chosen directory. CI renders and checks the Kubernetes configuration and exercises the browser through a temporary cluster service.
 
 ## Contribution evidence
 

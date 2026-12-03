@@ -7,7 +7,7 @@
 
 ## Supported versions
 
-SOV-TIME is in early development and has no supported production release. No security audit or certification is claimed.
+SOV-TIME is in early development and has no supported production release. The CI pipeline runs a dependency advisory check. Security certification is outside the current claim.
 
 ## Reporting vulnerabilities
 
@@ -19,7 +19,7 @@ A useful report identifies the affected revision, target, configuration, expecte
 
 ## Security boundaries
 
-The implemented domain foundation uses explicit validated values, checked arithmetic, typed failures, and bounded resource-accounting primitives. Future externally supplied task parameters and scenarios remain untrusted inputs; their validation, capacity, analysis-termination, and deterministic failure requirements must be enforced before those higher-level workflows are advertised as implemented.
+The implemented domain foundation uses explicit validated values, checked arithmetic, typed failures, and bounded resource-accounting primitives. The browser workbench treats task rows and scenario files as untrusted input. It checks byte, schema, task, and work limits before executing validated scenarios.
 
 Browser-specific effects belong outside the strict domain foundation. Imported data must be validated before it reaches domain computations. Browser storage, file import, and export are separate trust boundaries. No source-text statement in this policy establishes a global no-heap, WCET, or target-security guarantee.
 

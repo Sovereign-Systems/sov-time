@@ -1,6 +1,6 @@
 # SOV-TIME delivery plan
 
-## Starting point
+## Original starting point
 
 This plan starts from published main at `d884ae8a0097fcd94989690e40fa294d64fc7a9e`. Keep the existing domain, public value types, deterministic ordering, checked arithmetic, and test suites. The supported model is one preemptive processor, independent synchronous periodic tasks, abstract integer ticks, and constrained deadlines (`C <= D <= T`). EDF, RM, and DM have bounded simulation selectors. The D16 simulation engine, exact utilization, and timeline are implemented internally. D17 adds deterministic simulation properties. The full workspace does not currently load because listed web members are missing. Application, contracts, and browser interop currently have manifests and structure records without Rust entry source.
 
@@ -16,7 +16,7 @@ This plan starts from published main at `d884ae8a0097fcd94989690e40fa294d64fc7a9
 | W01–W10 | Implement the Dioxus browser workflow for editing tasks, selecting EDF/RM/DM, choosing the horizon and work bounds, importing/exporting scenarios, and running analysis and simulation. Render typed outcomes and a bounded timeline with keyboard-accessible controls and a readable event/segment view. Keep the web entry thin. | Browser tests cover a valid scenario, invalid input, exact import/export, deadline misses, incomplete runs, policy selection, timeline output, and mobile and keyboard use. Browser responsiveness is checked at the supported maximum workload. |
 | V01–V06 | Close assurance, security, documentation, and delivery. Put checked commands into CI, package the WASM assets, and validate Docker and Kubernetes delivery using the same release artifact. | Evidence covers format/check/Clippy/build/test/rustdoc, WASM browser execution, dependency audits, image smoke tests, manifest validation, and deployment smoke tests. Public documentation matches observed capabilities. |
 
-The repository currently records holds on D12 and D13. D17 final qualification and D18 closure depend on them. Application implementation follows domain closure. Framework and browser implementation depend on specialized source and build-world reconciliation. Resolve each dependency with its recorded evidence before advancing affected implementation.
+The delivered baseline implements D12/D13 analysis, D17 analysis-to-simulation checks and D18 public operation boundaries. Contracts, application, browser interop and the Dioxus client now build together using the recorded browser-only profile. The current product experience adds structured editing, a comparison matrix, interactive timelines, and a routed educational site. Source-bound evidence and publication status remain recorded per increment.
 
 ## Verification and release
 

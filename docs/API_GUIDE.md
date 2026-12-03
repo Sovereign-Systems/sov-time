@@ -9,7 +9,7 @@ SOV-TIME is under active development. This guide documents only the public API t
 
 The API is pre-release and may change before the first versioned release.
 
-The complete six-member Cargo workspace is also still under staged construction. In particular, the web UI and web entry manifests are not yet populated, so this guide intentionally does not present a root-workspace build, `cargo install`, or crates.io installation command as a supported public workflow. The implemented domain foundation is documented here without implying that the complete repository is release-buildable.
+The workspace builds and tests from its root. For browser usage, setup, and local development, see the [deployment guide](DEPLOYMENT.md). Domain operations and error types below describe the pre-release Rust interface.
 
 ## Current crate surface
 

@@ -31,7 +31,18 @@ Keep domain logic independent of hosted application and browser dependencies. Ma
 
 ## Verification
 
-The repository is under staged construction. Several higher-layer workspace members remain scaffold/in-progress, so a complete root-workspace build is not yet advertised as a supported release path. Verify the exact component and target affected by your contribution, and report any broader workspace limitation separately instead of treating an unrelated scaffold as evidence about the changed component.
+Run the locked workspace suite before submitting Rust changes. Browser contributors can exercise the built site locally through the static server or the same protected container used by CI.
+
+```sh
+cargo fmt --all -- --check
+cargo test --locked --workspace
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo doc --locked --workspace --no-deps
+scripts/build-web.sh
+node scripts/smoke-web.mjs
+```
+
+See the [deployment guide](docs/DEPLOYMENT.md) for setup and the [testing guide](docs/TESTING.md) for verification scope.
 
 For each behavioral change:
 

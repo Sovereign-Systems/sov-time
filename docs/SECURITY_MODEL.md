@@ -5,9 +5,9 @@
 
 # SOV-TIME Security Model
 
-SOV-TIME is under active development and has no supported production release, security certification, or security audit.
+SOV-TIME is under active development. Current checks include RustSec advisory review and defensive regression tests for the browser and container.
 
-This document separates controls that exist in the current domain foundation from trust boundaries that belong to later application, contract, browser, and UI work. Planned architecture is not presented as implemented security behavior.
+This document describes the active client application trust boundaries and the scope of its security checks.
 
 ## Security objectives
 
@@ -114,23 +114,19 @@ A future higher layer may reject bad data earlier, but that does not replace dom
 
 ### External representation boundary
 
-The planned contracts layer owns bounded external/import/export representations and schema/version validity.
-
-That layer is not yet an implemented public codec surface. No serializer, parser, or transport format should be treated as security-reviewed merely because contract scaffolding exists.
+The contracts layer admits versioned scenarios, unique task IDs, and bounded resources. Application conversion calls the domain constructors so numeric and cross-field invariants remain owned by the domain.
 
 ### Browser-effect boundary
 
-The planned browser-interoperability layer owns browser-specific acquisition and export effects.
-
-Future form values, imported files, and browser-storage data are untrusted inputs. Raw external input must be bounded before expensive parsing or conversion, then validated before reaching domain computations.
-
-The browser-interoperability implementation is not yet part of the current public feature set.
+The file picker checks the raw file size before reading and the decoder checks the resulting byte length again before UTF-8 parsing. A preview precedes scenario replacement. Failed imports preserve the active scenario. Schema v1 encodes ticks as decimal integers through Rust rather than JavaScript numeric values. The application stores one enumerated visual theme preference; task inputs remain in active page state unless the user downloads a file.
 
 ### UI boundary
 
-The planned UI layer owns rendering and presentation state.
+User-provided values enter text, form controls and validated SVG properties through Dioxus. The download URL contains only a fixed MIME prefix and percent-encoded scenario data. Navigation and external project links use explicit paths. User-facing execution messages retain the analysis and simulation failure categories without displaying backend or process diagnostics.
 
-Presentation may explain a typed failure, but it must not redefine domain truth. In particular, unsupported, inconclusive, invalid, and unschedulable states must not be silently collapsed into one another once those higher-level outcomes are implemented.
+### Delivery boundary
+
+NGINX serves static files with a same-origin CSP permitting compiled WASM, styles and images. The container runs under a non-root user. The Kubernetes deployment uses a read-only root filesystem, drops Linux capabilities, disables service account token mounting, and defines resource requests and limits.
 
 ## Threat classes considered by the architecture
 
@@ -152,21 +148,7 @@ Some of these are future obligations rather than implemented attack surfaces tod
 
 ## Current non-surfaces
 
-The current public product does not yet expose:
-
-- a backend API;
-- server-side privileged resources;
-- authentication or authorization;
-- a database;
-- SSR or server functions;
-- network synchronization;
-- telemetry or remote error reporting;
-- a public import/export codec;
-- browser storage behavior;
-- a complete browser UI;
-- implemented scheduler, schedulability-analysis, or simulation APIs.
-
-Security requirements for those capabilities must be evaluated when and if the architecture admits them. Their absence today is not evidence that such controls are permanently unnecessary.
+Scheduling, input validation, and result rendering run in a static browser client. The current product scope excludes remote data synchronization, privileged server resources, accounts, network APIs, telemetry, and remote error reporting.
 
 ## Resource and denial-of-service posture
 
@@ -180,9 +162,7 @@ A bounded count does not prove bounded CPU time, stack use, allocation behavior,
 
 The current `sov-time-domain` manifest has no external crate dependencies.
 
-This is a narrow fact about the current domain foundation. It does not establish the dependency security of the future complete application, and it does not substitute for dependency-source, lockfile, advisory, license, or build-input review when external dependencies are admitted.
-
-The UI framework remains unadmitted while the applicable framework/profile gate is unresolved.
+Dioxus is pinned in the UI and browser entry. The browser adapter directly uses the workspace-locked web-sys version for navigation and theme access. GitHub Actions checks the lockfile with RustSec. The deployment image pins its unprivileged NGINX base by digest.
 
 ## Failure safety
 

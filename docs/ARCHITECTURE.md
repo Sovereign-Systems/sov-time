@@ -306,7 +306,7 @@ This architecture record establishes component/trust/dependency ownership and re
 This record does not claim:
 - production readiness;
 - complete schedulability analysis;
-- a stable public simulation API or browser simulation experience beyond the currently implemented crate-private domain engine;
+- long-term stability of the pre-release public simulation API;
 - hardware WCET;
 - no-heap proof;
 - framework admission;
