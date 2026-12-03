@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630">
+  <title>SOV-TIME — Deterministic real-time scheduling</title>
+  <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0v40" fill="none" stroke="#21364a" stroke-width="1"/></pattern></defs>
+  <rect width="1200" height="630" fill="#0a1220"/>
+  <rect x="677" y="0" width="523" height="630" fill="url(#grid)"/>
+  <path d="M680 467h104V270h166v98h143" fill="none" stroke="#46c9f0" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="1093" cy="368" r="12" fill="#55e3b3"/>
+  <path d="M84 166h450" stroke="#31526c"/>
+  <text x="83" y="135" fill="#55e3b3" font-family="monospace" font-size="24" letter-spacing="5">RUST · WEBASSEMBLY</text>
+  <text x="76" y="295" fill="#edf5ff" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="103">SOV-TIME</text>
+  <text x="84" y="374" fill="#b4c7d9" font-family="DejaVu Sans, sans-serif" font-size="32">Deterministic real-time scheduling</text>
+  <text x="84" y="438" fill="#46c9f0" font-family="monospace" font-size="21">EDF / RM / DM</text>
+</svg>

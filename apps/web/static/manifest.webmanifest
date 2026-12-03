@@ -1,0 +1,9 @@
+{
+  "name": "SOV-TIME Scheduling Workbench",
+  "short_name": "SOV-TIME",
+  "start_url": "/workbench",
+  "display": "standalone",
+  "background_color": "#0a1220",
+  "theme_color": "#0a1220",
+  "icons": [{ "src": "/brand/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

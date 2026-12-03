@@ -113,20 +113,47 @@ fn stop_message(reason: SimulationTermination) -> String {
 }
 
 /// Main browser workbench.
-pub fn app() -> Element {
-    let mut tasks = use_signal(|| String::from("1,1,4,2\n2,1,5,5"));
-    let mut policy = use_signal(|| String::from("edf"));
-    let mut horizon = use_signal(|| String::from("20"));
-    let mut proof = use_signal(|| String::from("4096"));
-    let mut steps = use_signal(|| String::from("4096"));
-    let mut slots = use_signal(|| String::from("1024"));
+#[component]
+pub(crate) fn Workbench(example: String) -> Element {
+    let preset = crate::examples::load(&example).or_else(|| crate::examples::load("basic"));
+    let initial = preset.as_ref().map(|file| file.options);
+    let initial_tasks = preset
+        .as_ref()
+        .map(|file| format_task_rows(&file.tasks))
+        .unwrap_or_default();
+    let mut tasks = use_signal(|| initial_tasks);
+    let mut policy = use_signal(|| -> String {
+        initial
+            .map_or("edf", |options| match options.policy {
+                Policy::EarliestDeadlineFirst => "edf",
+                Policy::RateMonotonic => "rm",
+                Policy::DeadlineMonotonic => "dm",
+            })
+            .into()
+    });
+    let mut horizon = use_signal(|| initial.map_or(20, |options| options.horizon).to_string());
+    let mut proof = use_signal(|| {
+        initial
+            .map_or(4096, |options| options.analysis_budget)
+            .to_string()
+    });
+    let mut steps = use_signal(|| {
+        initial
+            .map_or(4096, |options| options.step_budget)
+            .to_string()
+    });
+    let mut slots = use_signal(|| {
+        initial
+            .map_or(1024, |options| options.timeline_capacity)
+            .to_string()
+    });
     let mut run = use_signal(|| None::<Result<Run, String>>);
     let mut offset = use_signal(|| 0_usize);
     let mut loading = use_signal(|| false);
     let mut file_status = use_signal(String::new);
 
     rsx! {
-        main {
+        div { class: "page workbench-page",
             header { div { class: "brand", "SOV-TIME" } h1 { "Scheduling workbench" } }
             div { class: "workbench",
                 form {

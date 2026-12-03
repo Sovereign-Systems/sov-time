@@ -9,4 +9,4 @@ target_dir="$(cargo metadata --locked --no-deps --format-version 1 |
 mkdir -p "$output/wasm"
 wasm-bindgen --target web --out-name sov_time_web --no-typescript --out-dir "$output/wasm" \
   "$target_dir/wasm32-unknown-unknown/release/sov-time-web.wasm"
-cp apps/web/static/index.html apps/web/static/bootstrap.js apps/web/static/workbench.css "$output/"
+cp -R apps/web/static/. "$output/"

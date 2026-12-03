@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>SOV-TIME mark</title>
+  <rect width="64" height="64" rx="14" fill="#0b1626"/>
+  <path d="M12 19h40M12 32h40M12 45h40M19 12v40M32 12v40M45 12v40" stroke="#223c4f" stroke-width="1"/>
+  <path d="M14 43h10V24h15v12h11" fill="none" stroke="#46c9f0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="50" cy="36" r="4" fill="#55e3b3"/>
+</svg>

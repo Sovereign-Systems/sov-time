@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 236">
+  <title>Illustrative EDF processor timeline</title>
+  <defs>
+    <pattern id="grid" width="54" height="38" patternUnits="userSpaceOnUse">
+      <path d="M54 0H0v38" fill="none" stroke="#1e3447" stroke-width="1"/>
+    </pattern>
+  </defs>
+  <rect width="600" height="236" fill="#0b1626"/>
+  <rect x="72" y="34" width="432" height="152" fill="url(#grid)" stroke="#20374c"/>
+  <g stroke="#304c61" stroke-width="1"><path d="M72 187h433M72 186v7m54-7v7m54-7v7m54-7v7m54-7v7m54-7v7m54-7v7m54-7v7m54-7v7"/></g>
+  <g fill="#a7bcd0" font-family="monospace" font-size="13" text-anchor="middle">
+    <text x="72" y="211">0</text><text x="126" y="211">1</text><text x="180" y="211">2</text><text x="234" y="211">3</text><text x="288" y="211">4</text><text x="342" y="211">5</text><text x="396" y="211">6</text><text x="450" y="211">7</text><text x="504" y="211">8</text>
+  </g>
+  <g fill="#a7bcd0" font-family="monospace" font-size="12"><text x="17" y="74">T1</text><text x="17" y="113">T2</text><text x="17" y="151">IDLE</text><text x="529" y="210">ticks</text></g>
+  <g fill="#45c9ef"><rect x="72" y="54" width="108" height="25" rx="3"/><rect x="342" y="54" width="108" height="25" rx="3"/></g>
+  <rect x="180" y="92" width="54" height="25" rx="3" fill="#56e2b1"/>
+  <g fill="#293e52"><rect x="234" y="131" width="108" height="25" rx="3"/><rect x="450" y="131" width="54" height="25" rx="3"/></g>
+  <path d="M342 35v151" fill="none" stroke="#5aa9cc" stroke-dasharray="4 5"/>
+</svg>
