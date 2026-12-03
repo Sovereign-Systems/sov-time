@@ -8,8 +8,8 @@ SOV-TIME presents exact scheduling decisions and finite traces for the same admi
 | --- | --- |
 | Task editor | Edit IDs, execution, period, deadline, and display color. Duplicate creates a unique ID. Clear asks for confirmation. |
 | Settings | Choose EDF, RM, or DM and configure the horizon and three resource bounds. |
-| Analysis | Read the typed verdict, explanation, and any exact demand, response, or utilization witness. |
-| Simulation | Inspect committed processor occupancy and the actual termination and coverage. |
+| Analysis | Read the typed verdict, requested resource limits, and any exact demand, response, or utilization witness. |
+| Simulation | Inspect the termination, requested and covered ticks, committed segment count, and total idle ticks in those segments. |
 | 3D playback | Open the 3D explorer from the processor timeline. Play, pause, select an interval, or enter an exact tick from the selected policy's committed trace. |
 | Comparison | Run all three policies under identical task rows and resource settings. Select a policy to inspect its results and timeline. |
 | Scenario files | Preview imports, export current valid input, or load reference examples. |

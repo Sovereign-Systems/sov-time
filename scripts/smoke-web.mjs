@@ -230,6 +230,14 @@ try {
     await command("Page.bringToFront");
     await inspect(`document.querySelector(${JSON.stringify(homeLink(path))}).click()`);
     await until(() => inspect(current));
+    assert.ok(await inspect("document.querySelector('meta[name=description]').content.length > 36"));
+    assert.ok(await inspect("document.querySelector('meta[property=\"og:title\"]').content === document.title"));
+    for (const theme of ["dark", "light"]) {
+      await chooseTheme(theme);
+      await until(() => inspect("document.querySelector('.site').dataset.theme === " + JSON.stringify(theme)));
+      for (const width of [360, 768, 1280, 1920]) await assertNoOverflow(width);
+      await auditAccessibility(path + ", " + theme + ", 1920px");
+    }
   }
   await verifyResponse("/wasm/sov_time_web_bg.wasm", 200, /^application\/wasm\b/);
   await verifyResponse("/bootstrap.js", 200, /^(?:text|application)\/javascript\b/);
@@ -257,6 +265,13 @@ try {
     }
   }
   await auditAccessibility("home, dark");
+  await inspect("document.querySelector('.scene-parts button:last-child').click()");
+  await until(() => inspect("document.querySelector('.processor-showcase .scene-detail').textContent.includes('Trace output')"));
+  await inspect("document.querySelector('#run-demo').click()");
+  await until(() => inspect("document.querySelectorAll('.demo-results [aria-label=\"Policy comparison\"] tbody tr').length === 3"));
+  await inspect("Array.from(document.querySelectorAll('.demo-results [aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'RM').click()");
+  await until(() => inspect("document.querySelector('.demo-results [role=status]')?.textContent.includes('Task 2 missed its deadline at tick 1.')"));
+  await screenshot("home-live.webp", ".product-demo");
   await open("/examples", "Learn from a workload");
   await assertNoOverflow(360);
   await auditAccessibility("/examples");
@@ -264,6 +279,8 @@ try {
   assert.ok(await inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
   await chooseTheme("light");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'light'"));
+  assert.ok(await inspect("Boolean(document.querySelector('a[href=\"/workbench?example=maximum\"]'))"));
+  await screenshot("examples.webp");
   await inspect("document.querySelector('a[href=\"/workbench?example=compare\"]').click()");
   await until(() => inspect("location.pathname === '/workbench' && document.querySelector('#policy')?.value === 'rm'"));
   await command("Page.reload");
@@ -285,9 +302,12 @@ try {
       const minimum = await inspect("Math.min(...Array.from(document.querySelectorAll('.prose li a'), link => link.getBoundingClientRect().height))");
       assert.ok(minimum >= 44, "Documentation quick links have at least 44-pixel targets");
     }
+    if (path === "/algorithms") assert.ok(await inspect("['edf','rm','dm'].every(id => document.getElementById(id))"));
+    if (path === "/about") assert.ok(await inspect("Boolean(document.querySelector('#collaboration a[href=\"https://github.com/Sovereign-Systems/sov-time/issues\"]'))"));
     await auditAccessibility(path);
     await viewport(1440);
     if (path === "/architecture") await screenshot("architecture-3d.webp");
+    if (["/algorithms", "/docs", "/about"].includes(path)) await screenshot(path.slice(1) + ".webp");
   }
   await chooseTheme("system");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'system'"));
@@ -399,6 +419,12 @@ try {
   await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Go to tick').click()");
   await until(() => inspect("document.querySelector('#trace-current').textContent === '1'"));
   assert.ok(await inspect("document.querySelector('.trace-readout').textContent.includes('End of committed trace')"));
+  assert.ok(await inspect("document.querySelector('#trace-next').disabled"));
+  await inspect("document.querySelector('#trace-back').click()");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '0'"));
+  assert.ok(await inspect("document.querySelector('#trace-back').disabled"));
+  await inspect("document.querySelector('#trace-next').click()");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '1'"));
   await setInput("trace-exact", "2");
   await clickNamed("Go to tick");
   await until(() => inspect("document.querySelector('.trace-explorer [role=status]')?.textContent.includes('0 through 1')"));
@@ -417,6 +443,25 @@ try {
   await inspect("document.querySelector('#spatial-toggle').click()");
   await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
   assert.ok(await inspect("document.querySelector('.trace-explorer .note').textContent.startsWith('DM')"));
+  const fullscreen = async () => {
+    assert.ok(await inspect("document.fullscreenEnabled"));
+    await inspect("document.querySelector('#trace-fullscreen').focus()");
+    await command("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
+    await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
+  };
+  if (await inspect("document.fullscreenEnabled")) {
+    await command("Emulation.clearDeviceMetricsOverride");
+    await fullscreen();
+    const fullscreenState = await until(() => inspect("document.fullscreenElement?.id === 'trace-explorer' ? 'native' : document.querySelector('.trace-explorer [role=status]')?.textContent.includes('fullscreen') ? 'unavailable' : ''"));
+    if (fullscreenState === "native") {
+      await fullscreen();
+      await until(() => inspect("document.fullscreenElement === null"));
+    } else {
+      assert.ok(await inspect("Boolean(document.querySelector('#trace-exact') && document.querySelector('.plot-segment'))"));
+    }
+    console.log("Browser fullscreen result:", fullscreenState);
+    await viewport(1440, 1420);
+  }
   await setInput("trace-exact", "1");
   await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Go to tick').click()");
   await until(() => inspect("document.querySelector('#trace-current')?.textContent === '1'"));
@@ -503,6 +548,11 @@ try {
   await clickNamed("Go to tick");
   await until(() => inspect("document.querySelector('#trace-current').textContent === '9007199254740993'"));
   assert.ok(await inspect("document.querySelector('.trace-readout').textContent.includes('Idle')"));
+  await inspect("document.querySelector('#trace-next').click()");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '9007199254740994'"));
+  await inspect("document.querySelector('#trace-back').click()");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '9007199254740993'"));
+  assert.ok(await inspect("document.querySelector('.result-facts').textContent.includes('18446744073709551614')"));
 
   await loadFile("SOV-TIME,1\ndm,5,32,16,8\n7,2,5,4\n8,1,7,7\n");
   await clickNamed("Clear tasks");

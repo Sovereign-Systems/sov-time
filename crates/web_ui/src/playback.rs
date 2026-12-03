@@ -4,7 +4,7 @@ use std::{cell::RefCell, rc::Rc};
 
 use dioxus::prelude::*;
 use sov_time_application::{ProcessorState, SimulationTermination, TimelineSegment};
-use sov_time_browser_interop::PlaybackClock;
+use sov_time_browser_interop::{PlaybackClock, fullscreen_available, toggle_fullscreen};
 use sov_time_contracts::Policy;
 
 use crate::editor::policy_name;
@@ -13,6 +13,7 @@ use crate::scene::{Block, Scene};
 use crate::timeline::{PAGE, segment_color, segment_name};
 
 const SEEK_UNITS: u128 = 1_000;
+const EXPLORER_ID: &str = "trace-explorer";
 
 #[derive(PartialEq)]
 struct Trace {
@@ -41,6 +42,14 @@ fn advance(phase: u128, end: u64, speed: u8) -> u128 {
     phase
         .saturating_add(u128::from(end).saturating_mul(u128::from(speed)))
         .min(limit(end))
+}
+
+fn step_tick(tick: u64, end: u64, forward: bool) -> u64 {
+    if forward {
+        tick.saturating_add(1).min(end)
+    } else {
+        tick.saturating_sub(1)
+    }
 }
 
 fn seek_phase(selection: u16, end: u64) -> u128 {
@@ -143,6 +152,8 @@ pub(crate) fn Playback(
     let mut seek = use_signal(String::new);
     let mut seek_error = use_signal(|| false);
     let mut clock_error = use_signal(|| false);
+    let mut fullscreen_error = use_signal(|| false);
+    let mut fullscreen_pending = use_signal(|| false);
     let clock = use_hook(|| Rc::new(RefCell::new(None::<PlaybackClock>)));
     let on_unmount = Rc::clone(&clock);
     use_drop(move || {
@@ -217,15 +228,20 @@ pub(crate) fn Playback(
         start,
         page_end,
     );
-    let active_name = trace.segments.get(active).map_or_else(
+    let active_segment = trace.segments.get(active);
+    let active_name = active_segment.map_or_else(
         || "End of committed trace".into(),
         |segment| segment_name(segment.state()),
     );
     let at_end = tick == end;
     let policy_label = policy_name(policy);
+    let active_task = active_segment.and_then(|segment| match segment.state() {
+        ProcessorState::Idle => None,
+        ProcessorState::Running(id) => snapshot.read().as_ref()?.as_ref().ok()?.task(id.get()),
+    });
 
     rsx! {
-        section { class: "trace-explorer", aria_label: "Spatial trace playback",
+        section { id: EXPLORER_ID, class: "trace-explorer", aria_label: "Spatial trace playback",
             h3 { "3D scheduling explorer" }
             p { class: "note", "{policy_label} · One processor · Committed coverage through tick {end}" }
             div { class: "trace-controls",
@@ -238,6 +254,12 @@ pub(crate) fn Playback(
                     if running() { "Pause" } else { "Play" }
                 }
                 button { r#type: "button", class: "secondary", onclick: move |_| { running.set(false); phase.set(0); }, "Restart" }
+                button { r#type: "button", id: "trace-back", class: "secondary", disabled: tick == 0, onclick: move |_| {
+                    running.set(false); phase.set(phase_for_tick(step_tick(tick, end, false)));
+                }, "Back one tick" }
+                button { r#type: "button", id: "trace-next", class: "secondary", disabled: at_end, onclick: move |_| {
+                    running.set(false); phase.set(phase_for_tick(step_tick(tick, end, true)));
+                }, "Forward one tick" }
                 label { "Speed"
                     select { aria_label: "Playback speed", value: "{rate}", onchange: move |event| {
                         if let Ok(value @ (2 | 5 | 10 | 20)) = event.value().parse::<u8>() { rate.set(value); }
@@ -248,8 +270,18 @@ pub(crate) fn Playback(
                         option { value: "20", "4×" }
                     }
                 }
+                if fullscreen_available() {
+                    button { r#type: "button", id: "trace-fullscreen", class: "secondary", aria_disabled: "{fullscreen_pending}", onclick: move |_| async move {
+                        if fullscreen_pending() { return; }
+                        fullscreen_pending.set(true);
+                        fullscreen_error.set(false);
+                        fullscreen_error.set(!toggle_fullscreen(EXPLORER_ID).await);
+                        fullscreen_pending.set(false);
+                    }, span { class: "enter-fullscreen", "Fullscreen" } span { class: "exit-fullscreen", "Exit fullscreen" } }
+                }
             }
             if clock_error() { p { role: "status", "Playback clock is unavailable. The seek and segment controls remain active." } }
+            if fullscreen_error() { p { role: "status", "The browser could not switch fullscreen mode." } }
             label { class: "trace-seek", "Seek through trace"
                 input { id: "trace-range", r#type: "range", min: "0", max: "1000", step: "1", value: "{progress}", aria_valuetext: "Tick {tick} of {end}",
                     oninput: move |event| {
@@ -271,6 +303,9 @@ pub(crate) fn Playback(
             }
             if seek_error() { p { class: "error", role: "status", "Enter an integer tick from 0 through {end}." } }
             p { class: "trace-readout mono", "Current tick " strong { id: "trace-current", "{tick}" } " · {active_name}" }
+            if let Some(task) = active_task {
+                p { class: "note", "Execution {task.execution} · Period {task.period} · Relative deadline {task.deadline} ticks" }
+            }
             if let Some((id, deadline)) = trace.missed {
                 p { class: "error", "Task {id} missed its deadline at tick {deadline}."
                     if at_end { " End of committed trace." }
@@ -331,7 +366,7 @@ fn trace_signal_read(
 
 #[cfg(test)]
 mod tests {
-    use super::{advance, coordinate, limit, phase_for_tick, seek_phase, tick_at};
+    use super::{advance, coordinate, limit, phase_for_tick, seek_phase, step_tick, tick_at};
 
     #[test]
     fn playback_preserves_exact_seek_and_bounds() {
@@ -342,6 +377,12 @@ mod tests {
         assert_eq!(tick_at(seek_phase(1000, u64::MAX)), u64::MAX);
         assert_eq!(advance(limit(42), 42, 20), limit(42));
         assert!(advance(0, 42, 20) > advance(0, 42, 5));
+        assert_eq!(step_tick(0, u64::MAX, false), 0);
+        assert_eq!(
+            step_tick(9_007_199_254_740_993, u64::MAX, true),
+            9_007_199_254_740_994
+        );
+        assert_eq!(step_tick(u64::MAX, u64::MAX, true), u64::MAX);
         assert_eq!(
             coordinate(u64::MAX, u64::MAX.saturating_sub(1), u64::MAX),
             6.0

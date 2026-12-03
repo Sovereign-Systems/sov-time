@@ -76,6 +76,27 @@ pub(crate) const EXAMPLES: &[Example] = &[
         file: "SOV-TIME,1\nrm,20,1,1,8\n1,2,3,3\n2,2,5,5\n",
     },
     Example {
+        id: "proof-budget",
+        title: "Proof budget without a trace failure",
+        purpose: "Give RM one proof unit and enough simulation resources for the requested window.",
+        expected: "The proof is inconclusive. The finite trace covers tick 20.",
+        file: "SOV-TIME,1\nrm,20,1,128,64\n1,1,4,4\n2,1,5,5\n",
+    },
+    Example {
+        id: "trace-capacity",
+        title: "Timeline storage fills",
+        purpose: "Request a feasible workload and allow storage for only the first segment.",
+        expected: "Analysis is schedulable. [0, 1) is committed and the timeline fills before the idle segment.",
+        file: "SOV-TIME,1\nedf,4,64,64,1\n1,1,4,4\n",
+    },
+    Example {
+        id: "maximum",
+        title: "Thirty-two simultaneous releases",
+        purpose: "Run the maximum supported task count and inspect how EDF breaks a 32-way tie.",
+        expected: "U = 32/64 = 1/2. Tasks 1 to 32 execute in ID order on [0, 32), then the processor is idle through tick 64.",
+        file: include_str!("fixtures/maximum.sov-time"),
+    },
+    Example {
         id: "invalid",
         title: "Invalid execution demand",
         purpose: "Check that task invariants reject execution greater than the deadline.",
@@ -194,6 +215,30 @@ mod tests {
                             SimulationTermination::StepBudgetExhausted { .. }
                         )
                 ),
+                "proof-budget" => assert!(
+                    matches!(report.outcome(), AnalysisOutcome::Inconclusive(_))
+                        && matches!(trace.termination(), SimulationTermination::CompletedHorizon { covered_until } if covered_until.ticks() == 20)
+                ),
+                "trace-capacity" => assert!(
+                    report.is_schedulable()
+                        && matches!(trace.termination(), SimulationTermination::TimelineCapacityExhausted { covered_until, segments_written: 1 } if covered_until.ticks() == 1)
+                ),
+                "maximum" => {
+                    assert!(report.is_schedulable() && file.tasks.len() == 32);
+                    let mut segments = trace.segments();
+                    for tick in 0_u32..32 {
+                        let segment = segments.next().ok_or("task interval")?;
+                        assert_eq!(segment.start().ticks(), u64::from(tick));
+                        assert_eq!(segment.end().ticks(), u64::from(tick).saturating_add(1));
+                        assert!(
+                            matches!(segment.state(), ProcessorState::Running(id) if id.get() == tick.saturating_add(1))
+                        );
+                    }
+                    let idle = segments.next().ok_or("idle interval")?;
+                    assert_eq!(idle.state(), ProcessorState::Idle);
+                    assert_eq!((idle.start().ticks(), idle.end().ticks()), (32, 64));
+                    assert!(segments.next().is_none());
+                }
                 _ => return Err("unexpected fixture"),
             }
         }

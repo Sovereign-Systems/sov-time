@@ -233,6 +233,8 @@ input, select, textarea, button.secondary, .button.secondary, button.ghost, .but
 .processor-showcase .preview-head button { margin-left: auto; font-size: .78rem; }
 .processor-showcase .scene-detail { color: #cad8e6; }
 .processor-showcase .scene-canvas { background: radial-gradient(ellipse at 50% 45%, #142942, #0b1626); }
+.processor-showcase .scene-parts .ghost { background: #132339; color: #8ce5fa; border-color: #65869f; }
+.processor-showcase .scene-parts .ghost[aria-pressed="true"] { border-color: #8ce5fa; text-decoration: underline; }
 .component-map { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem),1fr)); gap: .6rem; }
 .component-map button { width: 100%; height: 100%; display: grid; text-align: left; justify-content: start; gap: .45rem; }
 .component-map button span { color: var(--mute); font: .79rem var(--mono); }
@@ -240,6 +242,28 @@ input, select, textarea, button.secondary, .button.secondary, button.ghost, .but
 .component-detail { border-left: 3px solid var(--accent); padding: .6rem .85rem; }
 .trace-explorer { margin-block: .8rem 1.05rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--field); padding: .7rem; }
 .trace-explorer h3 { margin-top: .2rem; }
+.trace-explorer:fullscreen { margin: 0; border: 0; border-radius: 0; padding: clamp(1rem, 4vw, 3rem); overflow: auto; }
+.trace-explorer:fullscreen .scene-canvas { max-height: 52vh; }
+.trace-explorer .exit-fullscreen, .trace-explorer:fullscreen .enter-fullscreen { display: none; }
+.trace-explorer:fullscreen .exit-fullscreen { display: inline; }
+.result-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .55rem; }
+.result-facts div { padding: .65rem; border: 1px solid var(--line); background: var(--field); border-radius: .35rem; }
+.result-facts dt { color: var(--mute); font-size: .85rem; }
+.result-facts dd { margin: .2rem 0 0; font-family: var(--mono); overflow-wrap: anywhere; }
+.product-demo, .architecture-flow { margin-block: 1.5rem; }
+.product-demo { background: var(--surface); }
+.demo-header, .contribution-panel { display: flex; justify-content: space-between; gap: 1rem 2rem; align-items: start; flex-wrap: wrap; }
+.demo-header > div, .contribution-panel > div:first-child { flex: 1 1 25rem; min-width: 0; }
+.demo-header > button { flex: 0 0 auto; max-width: 100%; }
+.demo-tasks, .demo-results { margin-block: 1rem; }
+.home-section > h2, .demo-header h2 { letter-spacing: -.035em; }
+.flow-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem 2rem; padding-inline-start: 1.4rem; }
+.flow-steps ::marker { color: var(--accent); font-family: var(--mono); }
+.flow-steps p { margin-block: .35rem; }
+.processor-showcase .scene-face { transition: stroke .18s ease, stroke-width .18s ease; }
+@media (prefers-reduced-motion: reduce) {
+  .processor-showcase .scene-face { transition: none; }
+}
 .trace-controls { padding: .3rem 0; align-items: flex-end; }
 .trace-controls label { font-size: .84rem; max-width: 100%; }
 .trace-controls input,.trace-controls select { margin: .2rem 0 0; }

@@ -8,7 +8,7 @@ pub(crate) fn ProcessorShowcase() -> Element {
     let mut three_d = use_signal(|| true);
     let mut selected = use_signal(|| 2_usize);
     let blocks = use_hook(|| {
-        vec![
+        let mut scene = vec![
             Block::new(
                 [0.0, 0.0, -0.7],
                 [13.0, 6.1, 0.38],
@@ -86,7 +86,19 @@ pub(crate) fn ProcessorShowcase() -> Element {
                 "Package rail",
                 "Illustrative engineering detail.",
             ),
-        ]
+        ];
+        for x in [-1.8, -1.2, -0.6, 0.0, 0.6, 1.2, 1.8] {
+            for y in [-1.9, 1.9] {
+                scene.push(Block::new(
+                    [x, y, -0.22],
+                    [0.2, 0.62, 0.13],
+                    "#c2ad7c",
+                    "Package contact",
+                    "Illustrative contact connecting the package to its substrate.",
+                ));
+            }
+        }
+        scene
     });
     rsx! {
         figure { class: "hero-preview processor-showcase",
@@ -99,6 +111,9 @@ pub(crate) fn ProcessorShowcase() -> Element {
                     for (index, label) in [(3, "Ready queue"), (2, "Execution"), (8, "Trace output")] {
                         button { key: "{index}", r#type: "button", class: "ghost", aria_pressed: if selected() == index { "true" } else { "false" }, onclick: move |_| selected.set(index), "{label}" }
                     }
+                    button { class: "secondary", r#type: "button", onclick: move |_| {
+                        selected.set(match selected() { 3 => 2, 2 => 8, _ => 3 });
+                    }, "Advance illustration" }
                 }
             } else {
                 img { src: "/brand/schedule.svg", alt: "Illustrative single-processor timeline with two tasks and idle intervals.", width: "600", height: "236" }

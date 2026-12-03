@@ -124,7 +124,7 @@ pub(crate) fn Workbench(example: String) -> Element {
                         h3 { "Task editor" }
                         span { class: "mono note", "{task_count} / {TASK_LIMIT}" }
                     }
-                    p { id: "task-help", class: "note", "Use distinct IDs and exact integer ticks. Each task must satisfy 0 < C ≤ D ≤ T." }
+                    p { id: "task-help", class: "note", "Use distinct IDs and exact integer ticks. Execution (C) is work per job. Period (T) is the time between releases. Deadline (D) is the time allowed after release. Each task must satisfy 0 < C ≤ D ≤ T." }
                     for (index, row) in state.rows.iter().enumerate() {
                         {
                             let number = index.checked_add(1).unwrap_or_default();

@@ -115,6 +115,7 @@ pub(crate) fn Timeline(
             }
             h3 { "Processor timeline" }
             p { class: "note", "Covered through tick {actual}. {count} committed segments. Intervals use [start, end)." }
+            p { class: "mono note", "Visible interval [{start}, {end})" }
             div { class: "timeline-controls",
                 button { r#type: "button", class: "secondary", disabled: !can_zoom_out, aria_label: "Zoom out", onclick: move |_| { if let Some(value) = zoom().checked_div(2).filter(|&value| value >= 1) { zoom.set(value); } }, "−" }
                 span { class: "mono", aria_live: "polite", "{zoom}×" }

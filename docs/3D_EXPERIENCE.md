@@ -10,6 +10,8 @@ The homepage illustrates ready jobs, a single processor and trace output. Use th
 2. Select a policy from the matrix, then choose **Open 3D playback**. The explorer identifies the selected policy and the actual covered horizon.
 3. Press **Play**, choose a speed, drag the seek slider, or enter an exact decimal tick with **Go to tick**. **Restart** pauses at tick zero. Select a block or use the segment list to seek to its start. Use the camera controls and the window buttons to inspect the trace.
 
+**Back one tick** and **Forward one tick** pause playback and move one exact tick within the committed coverage. An active task shows its configured execution, period and relative deadline. On browsers that support the Fullscreen API, use **Fullscreen** to expand the explorer, and **Exit fullscreen** or Escape to return.
+
 The scene has one lane. Colored blocks identify tasks, low gray blocks identify idle intervals, and a red marker and text report the first recorded deadline miss. At the end of a committed trace there is no active interval. The 2D timeline and exact table remain below the explorer. The table also provides the authoritative labels when neighboring short intervals are hard to distinguish in the projection.
 
 ![3D explorer displaying a committed DM trace in the workbench](assets/3d-workbench.webp)

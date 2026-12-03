@@ -90,7 +90,10 @@ pub use scenario_file::{
 };
 
 mod navigation;
-pub use navigation::{location, save_theme, set_title, theme_preference};
+pub use navigation::{
+    fullscreen_available, location, save_theme, set_description, set_title, theme_preference,
+    toggle_fullscreen,
+};
 
 mod clock;
 pub use clock::PlaybackClock;

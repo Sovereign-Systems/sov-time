@@ -1,7 +1,9 @@
 // sovereign-rust/v1 {"id":"web_ui.site","purpose":"Compose the public site, native route destinations and accessible theme control."}
 
 use dioxus::prelude::*;
-use sov_time_browser_interop::{location, save_theme, set_title, theme_preference};
+use sov_time_browser_interop::{
+    location, save_theme, set_description, set_title, theme_preference,
+};
 
 use crate::{examples, pages, workbench};
 
@@ -57,6 +59,33 @@ impl Page {
             Self::About => "/about",
         }
     }
+
+    fn description(self) -> &'static str {
+        match self {
+            Self::Home => {
+                "Analyze, simulate and compare deterministic real-time scheduling in the browser with Rust and WebAssembly."
+            }
+            Self::Workbench => {
+                "Edit exact periodic task scenarios and inspect proofs and committed processor traces under EDF, RM and DM."
+            }
+            Self::Algorithms => {
+                "Work through EDF demand, RM response time and DM priorities for a bounded single-processor model."
+            }
+            Self::Examples => {
+                "Load verified real-time workloads, deadline witnesses, idle intervals and resource-limit examples."
+            }
+            Self::Docs => {
+                "Learn how to run, interpret and reproduce results from the SOV-TIME scheduling workbench."
+            }
+            Self::Architecture => {
+                "Inspect the bounded Rust domain, browser interop, Dioxus UI and WebAssembly delivery."
+            }
+            Self::About => {
+                "Explore the engineering practice behind the open-source SOV-TIME project and where to collaborate."
+            }
+            Self::Missing => "Find your way back to the SOV-TIME workbench and documentation.",
+        }
+    }
 }
 
 pub(crate) fn example_from_query(query: &str) -> Option<&str> {
@@ -75,6 +104,7 @@ pub fn app() -> Element {
         let (path, query) = location();
         let page = Page::from_path(&path);
         set_title(&format!("{} | SOV-TIME", page.label()));
+        set_description(page.description());
         (page, query)
     });
     let page = current.0;

@@ -1,10 +1,50 @@
 // sovereign-rust/v1 {"id":"web_ui.pages","purpose":"Explain the product, algorithms, architecture, documentation, and public project identity."}
 
+use crate::editor::Draft;
+use crate::results::{ResultsPanel, execute};
 use crate::showcase::{ArchitectureExplorer, ProcessorShowcase};
 use dioxus::prelude::*;
 
 const REPO: &str = "https://github.com/Sovereign-Systems/sov-time";
 const SOURCE: &str = "https://github.com/Sovereign-Systems/sov-time/blob/main";
+
+#[component]
+fn SchedulingDemo() -> Element {
+    let mut snapshot = use_signal(|| None);
+    let mut selected = use_signal(|| 0_usize);
+    let workload = crate::examples::load("compare");
+    rsx! {
+        section { class: "panel product-demo", aria_label: "Live scheduling demonstration",
+            div { class: "demo-header",
+                div {
+                    h2 { "Run one workload under three policies." }
+                    p { "Two jobs are released at tick zero. Task 1 has the shorter period, and Task 2 has the earlier deadline. Compare which job runs first." }
+                }
+                button { r#type: "button", id: "run-demo", onclick: move |_| {
+                    selected.set(0);
+                    snapshot.set(Some(execute(&Draft::preset("compare"), true)));
+                }, "Run live comparison" }
+            }
+            div { class: "table-scroll demo-tasks", role: "region", tabindex: "0", aria_label: "Demo workload",
+                table {
+                    caption { "Periodic workload · C, T and D in ticks" }
+                    thead { tr { th { scope: "col", "Task" } th { scope: "col", "Execution" } th { scope: "col", "Period" } th { scope: "col", "Deadline" } } }
+                    tbody {
+                        if let Some(workload) = &workload {
+                            for task in &workload.tasks {
+                                tr { key: "{task.id}", th { scope: "row", "{task.id}" } td { "{task.execution}" } td { "{task.period}" } td { "{task.deadline}" } }
+                            }
+                        }
+                    }
+                }
+            }
+            if snapshot.read().is_some() {
+                div { class: "demo-results", ResultsPanel { snapshot, selected } }
+            }
+            a { class: "button secondary", href: "/workbench?example=compare", "Open this workload in the Workbench" }
+        }
+    }
+}
 
 pub(crate) fn home() -> Element {
     rsx! {
@@ -25,6 +65,9 @@ pub(crate) fn home() -> Element {
                 }
             }
             section { class: "page home-section",
+                SchedulingDemo {}
+            }
+            section { class: "page home-section",
                 p { class: "eyebrow", "One scenario, two kinds of evidence" }
                 h2 { "Prove what you can. Inspect what ran." }
                 div { class: "feature-grid",
@@ -42,6 +85,24 @@ pub(crate) fn home() -> Element {
                     }
                 }
             }
+            section { class: "page home-section",
+                h2 { "Where to use SOV-TIME" }
+                div { class: "feature-grid",
+                    article { class: "panel",
+                        h3 { "Embedded and industrial control" }
+                        p { "Model periodic sampling and control loops on one preemptive processor. Compare priority assignments under the same timing assumptions." }
+                    }
+                    article { class: "panel",
+                        h3 { "Robotics and real-time software" }
+                        p { "Explore which periodic job runs first and where deadlines become tight. Model execution and release timing as explicit inputs." }
+                    }
+                    article { class: "panel",
+                        h3 { "Research and operating systems education" }
+                        p { "Share exact scenarios and reproduce proof witnesses, deadline misses and idle intervals in a classroom or a scheduling study." }
+                    }
+                }
+                p { class: "note", "The model covers independent synchronous periodic tasks with constrained deadlines. Hardware timing, device interactions and safety certification require additional evidence." }
+            }
             section { class: "showcase-band", div { class: "page split-page",
                 div {
                     p { class: "eyebrow", "Engineering evidence" }
@@ -56,6 +117,16 @@ pub(crate) fn home() -> Element {
                     li { a { href: "{REPO}/actions/workflows/verify.yml", "Inspect CI runs ↗" } span { "Software tests and delivery checks. Hardware timing and certification are outside their scope." } }
                 }
             } }
+            section { class: "page home-section contribution-panel",
+                div {
+                    h2 { "Contribute a scenario or an engineering improvement." }
+                    p { "The project keeps deterministic Rust, exact scheduling evidence, browser delivery and defensive verification open for review." }
+                }
+                div { class: "actions",
+                    a { class: "button secondary", href: "{SOURCE}/CONTRIBUTING.md", "Contribution guide" }
+                    a { class: "button secondary", href: "/about#collaboration", "Professional collaboration" }
+                }
+            }
         }
     }
 }
@@ -66,10 +137,31 @@ pub(crate) fn algorithms() -> Element {
             p { class: "eyebrow", "Scheduling algorithms" }
             h1 { "Three policies. One explicit model." }
             p { class: "lede", "Tasks are independent and periodic, all first released at tick zero on one preemptive processor. Each task has execution C, period T, and relative deadline D, with 0 < C ≤ D ≤ T. Lower task ID resolves equal priority." }
+            nav { class: "actions", aria_label: "Algorithm sections",
+                a { class: "button secondary", href: "#edf", "Earliest Deadline First" }
+                a { class: "button secondary", href: "#rm", "Rate Monotonic" }
+                a { class: "button secondary", href: "#dm", "Deadline Monotonic" }
+            }
             div { class: "feature-grid",
-                article { class: "panel", h2 { "EDF" } h3 { "Earliest Deadline First" } p { "Dynamic priority: run the ready job with the smallest absolute deadline. Use it to study deadline-oriented dispatch and processor demand." } p { "With implicit deadlines, utilization U = Σ Cᵢ/Tᵢ ≤ 1 is the exact condition. With constrained deadlines, the engine checks demand against finite candidate windows." } }
-                article { class: "panel", h2 { "RM" } h3 { "Rate Monotonic" } p { "Fixed priority: shorter period first. It is useful when comparing period-driven execution, especially with implicit deadlines." } p { "RM's optimal fixed-priority assignment claim applies to the admitted implicit-deadline model." } }
-                article { class: "panel", h2 { "DM" } h3 { "Deadline Monotonic" } p { "Fixed priority: shorter relative deadline first. It captures tighter relative deadlines even when those tasks have longer periods." } p { "DM's fixed-priority assignment claim applies to the admitted constrained-deadline model." } }
+                article { class: "panel", id: "edf", h2 { "Earliest Deadline First (EDF)" }
+                    p { "Run the ready job with the smallest release tick plus relative deadline. The priority can change as new jobs arrive." }
+                    p { "With implicit deadlines, U = Σ Cᵢ/Tᵢ ≤ 1 is the exact utilization condition. With constrained deadlines, check processor demand at candidate deadlines." }
+                    pre { "At t = 3: dbf₁(3) + dbf₂(3) = 2 + 2 = 4" }
+                    p { "Four ticks of work are due by tick 3 in the worked example." }
+                    a { class: "button secondary", href: "/workbench?example=constrained", "Run the demand witness" }
+                }
+                article { class: "panel", id: "rm", h2 { "Rate Monotonic (RM)" }
+                    p { "Give tasks with shorter periods higher fixed priority. The optimal fixed-priority assignment claim applies to the implicit-deadline model." }
+                    pre { "Task 2 response iterates: 2 → 4 → 6; D₂ = 5" }
+                    p { "For the worked example, task 1 has period 3 and execution 2. Its interference drives task 2 beyond its deadline." }
+                    a { class: "button secondary", href: "/workbench?example=miss", "Run the response witness" }
+                }
+                article { class: "panel", id: "dm", h2 { "Deadline Monotonic (DM)" }
+                    p { "Give tasks with shorter relative deadlines higher fixed priority. This assignment applies to the admitted constrained-deadline model." }
+                    pre { "D₂ = 1 < D₁ = 4; Task 2 runs on [0, 1)" }
+                    p { "In the comparison workload, task 2 has the longer period and the tighter deadline, so it runs first under DM." }
+                    a { class: "button secondary", href: "/workbench?example=compare", "Run the priority comparison" }
+                }
             }
             section { class: "prose panel",
                 h2 { "Analysis and simulation" }
@@ -80,7 +172,7 @@ pub(crate) fn algorithms() -> Element {
                 p { "Simulation reports a finite trace, including its actual stop reason. Proof budgets can yield an inconclusive result. The supported model excludes jitter, blocking, task dependencies, and multiple processors." }
                 a { href: "{SOURCE}/docs/MATHEMATICAL_MODEL.md", "Mathematical model, independent vectors, and references ↗" }
             }
-            a { class: "button", href: "/workbench?example=compare", "Try the policy comparison" }
+            SchedulingDemo {}
         }
     }
 }
@@ -92,6 +184,15 @@ pub(crate) fn architecture() -> Element {
             h1 { "Small boundaries. Traceable decisions." }
             p { class: "lede", "The browser owns interaction. Domain proofs and simulation have no dependency on Dioxus, the DOM, storage, or networking." }
             ArchitectureExplorer {}
+            section { class: "panel architecture-flow",
+                h2 { "From a scenario file to a scheduling result" }
+                ol { class: "flow-steps",
+                    li { strong { "Browser input" } p { "The UI reads a bounded local file or exact decimal form fields. Browser interop handles file format and browser effects." } }
+                    li { strong { "Validated scenario" } p { "Contracts check the schema, identities and resource settings. Application orchestration validates task parameters and owns bounded result storage." } }
+                    li { strong { "Isolated mathematics" } p { "The Rust domain owns admission invariants, analysis and simulation. It consumes validated inputs and caller-provided resources." } }
+                    li { strong { "Typed evidence" } p { "The browser presents proof decisions and committed intervals. Input failures, execution failures and budget exhaustion each retain their own meaning." } }
+                }
+            }
             div { class: "feature-grid",
                 article { class: "panel", h2 { "Contracts + interop" } p { "Decimal-integer scenario input stays exact across the browser boundary. Raw input has byte and task limits. Import errors stay distinct from domain failures." } }
                 article { class: "panel", h2 { "Why Rust" } p { "Checked numeric operations, immutable validated types, and explicit outcomes support this deterministic model. The domain remains no_std and uses caller-owned simulation storage." } }
@@ -137,7 +238,18 @@ pub(crate) fn about() -> Element {
             div { class: "feature-grid",
                 article { class: "panel", h2 { "Engineering philosophy" } p { "Use explicit models, stable ordering, checked arithmetic, and bounded work. Keep mathematical proofs, observed traces, and operational errors distinct." } }
                 article { class: "panel", h2 { "Project direction" } p { "The focus is deeper evidence and better tooling for the present single-processor model, with examples and source that engineers and students can reproduce." } }
-                article { class: "panel", h2 { "Developer and collaboration" } p { "Explore the maintainer's public GitHub profile and implementation history for Rust, deterministic systems, WebAssembly, and defensive delivery. GitHub is the public route for project collaboration and engineering inquiries." } a { href: "https://github.com/Sovereign-Systems", "Sovereign-Systems on GitHub ↗" } }
+                article { class: "panel", h2 { "Engineering demonstrated here" } p { "The repository shows deterministic systems programming, versioned scenario contracts, Rust-to-WASM browser integration, bounded visualization and tests against a restricted container and Kubernetes." } a { href: "/architecture", "Inspect the architecture" } }
+            }
+            section { class: "panel contribution-panel", id: "collaboration",
+                div {
+                    h2 { "Let's build reliable engineering software." }
+                    p { "Areas for collaboration include Rust systems software, embedded tooling, WebAssembly applications, architecture, performance engineering, defensive software security and engineering verification." }
+                    p { "Sovereign-Systems is the public organization behind SOV-TIME. Its repository history, tests and issue tracker show how the project is built and reviewed." }
+                }
+                div { class: "actions",
+                    a { class: "button secondary", href: "https://github.com/Sovereign-Systems", "Sovereign-Systems on GitHub" }
+                    a { class: "button secondary", href: "{REPO}/issues", "Discuss the project on GitHub" }
+                }
             }
             div { class: "actions", a { class: "button", href: REPO, "View the repository" } a { class: "button secondary", href: "{SOURCE}/CONTRIBUTING.md", "Contribute" } }
         }

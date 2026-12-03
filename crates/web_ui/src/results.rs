@@ -2,11 +2,13 @@
 
 use dioxus::prelude::*;
 use sov_time_application::{
-    AnalysisOutcome, AnalysisReport, AnalysisWitness, ApplicationError, SimulationReport,
-    SimulationTermination, analyze_scenario, simulate_scenario,
+    AnalysisOutcome, AnalysisReport, AnalysisWitness, ApplicationError, ProcessorState,
+    SimulationReport, SimulationTermination, analyze_scenario, simulate_scenario,
 };
 use sov_time_browser_interop::scenario_download_url;
-use sov_time_contracts::{ContractError, Policy, SCHEMA_VERSION, Scenario, ScenarioOptions};
+use sov_time_contracts::{
+    ContractError, Policy, SCHEMA_VERSION, Scenario, ScenarioOptions, TaskInput,
+};
 
 use crate::editor::{Draft, policy_code, policy_name};
 use crate::timeline::Timeline;
@@ -15,11 +17,15 @@ struct PolicyRun {
     policy: Policy,
     analysis: Result<AnalysisReport, ApplicationError>,
     simulation: Result<SimulationReport, ApplicationError>,
+    idle_ticks: Option<u64>,
+    segments: Option<usize>,
 }
 
 pub(crate) struct Results {
     runs: Vec<PolicyRun>,
     colors: Vec<(u32, usize)>,
+    tasks: Vec<TaskInput>,
+    options: ScenarioOptions,
 }
 
 fn input_error(error: ContractError) -> String {
@@ -70,13 +76,37 @@ pub(crate) fn execute(draft: &Draft, compare: bool) -> Result<Results, String> {
             ScenarioOptions { policy, ..options },
         )
         .map_err(input_error)?;
+        let simulation = simulate_scenario(&scenario);
+        let segments = simulation
+            .as_ref()
+            .ok()
+            .map(|report| report.segments().count());
+        let idle_ticks = simulation.as_ref().ok().and_then(|report| {
+            report
+                .segments()
+                .filter(|segment| segment.state() == ProcessorState::Idle)
+                .try_fold(0_u64, |ticks, segment| {
+                    ticks.checked_add(segment.end().ticks().checked_sub(segment.start().ticks())?)
+                })
+        });
         runs.push(PolicyRun {
             policy,
             analysis: analyze_scenario(&scenario),
-            simulation: simulate_scenario(&scenario),
+            simulation,
+            idle_ticks,
+            segments,
         });
     }
-    Ok(Results { runs, colors })
+    Ok(Results {
+        runs,
+        colors,
+        tasks,
+        options,
+    })
+}
+
+fn numeric_evidence(value: Option<impl ToString>) -> String {
+    value.map_or_else(|| "Unavailable".into(), |number| number.to_string())
 }
 
 fn decision(outcome: &AnalysisOutcome) -> &'static str {
@@ -195,12 +225,15 @@ pub(crate) fn ResultsPanel(
         return rsx! {};
     };
     let run_policy = policy_code(run.policy);
+    let task_count = results.tasks.len();
+    let options = results.options;
+    let coverage = run.simulation.as_ref().ok().map(covered);
     rsx! {
         if results.runs.len() > 1 {
             div { class: "table-scroll", tabindex: "0", role: "region", aria_label: "Policy comparison",
                 table {
                     caption { "Identical tasks, horizon and budgets" }
-                    thead { tr { th { scope: "col", "Policy" } th { scope: "col", "Analysis" } th { scope: "col", "Simulation" } th { scope: "col", "Covered ticks" } } }
+                    thead { tr { th { scope: "col", "Policy" } th { scope: "col", "Analysis" } th { scope: "col", "Simulation" } th { scope: "col", "Covered ticks" } th { scope: "col", "Idle ticks" } th { scope: "col", "Segments" } } }
                     tbody {
                         for (index, candidate) in results.runs.iter().enumerate() {
                             tr { key: "{index}",
@@ -209,7 +242,9 @@ pub(crate) fn ResultsPanel(
                                 }
                                 td { "{candidate.analysis.as_ref().map_or(\"Execution failure\", |value| decision(value.outcome()))}" }
                                 td { "{candidate.simulation.as_ref().map_or_else(|_| \"Execution failure\".into(), |value| stop_message(value.termination()))}" }
-                                td { "{candidate.simulation.as_ref().map_or_else(|_| \"—\".into(), |value| covered(value).to_string())}" }
+                                td { "{numeric_evidence(candidate.simulation.as_ref().ok().map(covered))}" }
+                                td { "{numeric_evidence(candidate.idle_ticks)}" }
+                                td { "{numeric_evidence(candidate.segments)}" }
                             }
                         }
                     }
@@ -237,6 +272,14 @@ pub(crate) fn ResultsPanel(
                 Err(error) => rsx! { p { class: "error", "Simulation execution failure. {failure(error)}" } },
             }
         }
+        dl { class: "result-facts", aria_label: "Selected policy evidence",
+            div { dt { "Tasks" } dd { "{task_count}" } }
+            div { dt { "Requested ticks" } dd { "{options.horizon}" } }
+            div { dt { "Covered ticks" } dd { "{numeric_evidence(coverage)}" } }
+            div { dt { "Idle ticks" } dd { "{numeric_evidence(run.idle_ticks)}" } }
+            div { dt { "Committed segments" } dd { "{numeric_evidence(run.segments)}" } }
+        }
+        p { class: "note", "Requested limits · {options.analysis_budget} proof units · {options.step_budget} simulation steps · {options.timeline_capacity} segments" }
         if run.simulation.is_ok() {
             Timeline {
                 key: "{run_policy}",
@@ -248,6 +291,10 @@ pub(crate) fn ResultsPanel(
 }
 
 impl Results {
+    pub(crate) fn task(&self, id: u32) -> Option<TaskInput> {
+        self.tasks.iter().find(|task| task.id == id).copied()
+    }
+
     pub(crate) fn timeline(&self, policy: Policy) -> Option<(&SimulationReport, &[(u32, usize)])> {
         let run = self.runs.iter().find(|run| run.policy == policy)?;
         Some((run.simulation.as_ref().ok()?, &self.colors))

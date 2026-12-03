@@ -9,7 +9,15 @@ This file records project changes. Entries under Unreleased describe development
 
 ## Unreleased
 
-### Added
+### Browser workbench
+
+- Added a route-aware local startup command with pinned tool checks, artifact integrity checks, automatic repair and configurable loopback port.
+- Verified direct URLs, in-site links, reloads, browser history, new-tab navigation, query parameters and trailing slashes for all seven destinations.
+- Added a live policy comparison on the homepage, worked EDF, RM and DM examples and three resource-limit or maximum-cardinality workloads.
+- Added exact single-tick trace stepping, task timing details, optional fullscreen playback and a results dashboard with coverage, idle ticks and committed segment counts.
+- Expanded browser verification to exercise all routes at four widths under both themes.
+
+### Foundation history
 
 - Initial project directory and public GitHub repository.
 - Initial reviewed public scaffold published to the `main` branch.
@@ -17,10 +25,10 @@ This file records project changes. Entries under Unreleased describe development
 - Single-branch Git initialization using `main`.
 - Workspace directory scaffold separating the domain, application, contracts, browser interoperability, web interface, and web entry point.
 - Published root virtual Cargo workspace plus project-local Cargo target output configuration under `.local/target`.
-- Public project overview now treats the browser UI framework as pending engineering selection instead of an admitted dependency, and avoids assuming an arbitrary stored task-priority field.
+- The initial overview deferred framework selection. The current browser UI uses Dioxus.
 - Initial project overview, contribution requirements, and security reporting guidance.
-- Exact Rust 1.99.1 toolchain selection in the root configuration, with project-bound verification of rustc, Cargo, rustfmt, Clippy, the host target, and `wasm32-unknown-unknown`; complete member/workspace build verification remains pending.
-- Verified Git ignore behavior for project-local build outputs, local evidence, private source bindings, environment files, and the unpublished internal `plan.md`. Cargo.lock and Cargo manifests remain eligible for tracking.
+- Selected Rust 1.99.1 and verified rustc, Cargo, rustfmt, Clippy, the host target and `wasm32-unknown-unknown`. The full workspace is now checked in CI.
+- Verified Git ignore behavior for project-local build outputs, local session evidence, private source bindings and environment files.
 - Rust 2024 parsing and style edition selection in `rustfmt.toml`; TOML syntax verified.
 - Explicit Clippy configuration excluding `unwrap` and `expect` exemptions; isolated negative fixtures verified effective `unwrap_used` and `expect_used` rejection, followed by a clean Clippy pass after source restoration.
 - Contribution guidance now distinguishes prohibited ordinary panic-shortcut usage from isolated intentionally invalid rejection fixtures used solely to prove checker enforcement.
