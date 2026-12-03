@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -109,7 +109,7 @@ try {
   ({ sessionId } = await send("Target.attachToTarget", { targetId, flatten: true }));
   const command = (method, params) => send(method, params, sessionId);
   const inspect = async (expression) => {
-    const result = await command("Runtime.evaluate", { expression, returnByValue: true });
+    const result = await command("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     assert.equal(result.exceptionDetails, undefined);
     return result.result.value;
   };
@@ -120,6 +120,35 @@ try {
     await command("Page.navigate", { url: new URL(path, url).href });
     await until(() => inspect(`document.querySelector("h1")?.textContent.includes(${JSON.stringify(heading)})`));
   };
+  const auditAccessibility = async (page) => {
+    if (!process.env.SOV_TIME_AXE) return;
+    const code = await readFile(process.env.SOV_TIME_AXE, "utf8");
+    const injected = await command("Runtime.evaluate", { expression: code });
+    assert.equal(injected.exceptionDetails, undefined);
+    const report = await inspect(`(async () => {
+      const report = await axe.run(document, { runOnly: { type: "tag",
+        values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
+      return { passed: report.passes.length, incomplete: report.incomplete.map(rule => [rule.id, rule.nodes.map(node => node.target)]),
+        violations: report.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)]) };
+    })()`);
+    console.log(`Accessibility audit ${page}: ${JSON.stringify(report)}`);
+    assert.deepEqual(report.violations, []);
+  };
+  const screenshot = async (name) => {
+    const folder = process.env.SOV_TIME_SCREENSHOTS;
+    if (!folder) return;
+    await mkdir(folder, { recursive: true });
+    await inspect("window.scrollTo(0, 0)");
+    const { data } = await command("Page.captureScreenshot", { format: "webp", quality: 86 });
+    await writeFile(join(folder, name), Buffer.from(data, "base64"));
+  };
+  const viewport = (width, height = 950) => command("Emulation.setDeviceMetricsOverride", {
+    mobile: width < 600, width, height, deviceScaleFactor: 1,
+  });
+  const assertNoOverflow = async (width) => {
+    await viewport(width);
+    assert.ok(await inspect("document.documentElement.scrollWidth <= innerWidth + 1"), `No page overflow at ${width}px`);
+  };
   const chooseTheme = async (theme) => inspect(`(() => {
     const selector = document.querySelector("#theme");
     selector.value = ${JSON.stringify(theme)};
@@ -127,9 +156,16 @@ try {
   })()`);
 
   await open("/", "Deterministic real-time scheduling");
-  assert.ok(await inspect("document.querySelector('.hero-preview img').complete"));
+  await command("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
+  assert.ok(await inspect("document.activeElement.classList.contains('skip')"));
+  await until(() => inspect("document.querySelector('.hero-preview img')?.naturalWidth > 0"));
   await chooseTheme("dark");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
+  for (const width of [360, 768, 1280, 1920]) await assertNoOverflow(width);
+  await viewport(1440);
+  await screenshot("product-home.webp");
+  await auditAccessibility("home, dark");
   await open("/examples", "Learn from a workload");
   assert.ok(await inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
   await chooseTheme("light");
@@ -147,7 +183,14 @@ try {
   ]) await open(path, heading);
   await chooseTheme("system");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'system'"));
+  await command("Emulation.setEmulatedMedia", { features: [
+    { name: "prefers-color-scheme", value: "dark" },
+    { name: "prefers-reduced-motion", value: "reduce" },
+  ] });
+  await until(() => inspect("getComputedStyle(document.querySelector('.site')).colorScheme === 'dark'"));
+  assert.ok(await inspect("matchMedia('(prefers-reduced-motion: reduce)').matches"));
   await open("/workbench", "Scheduling workbench");
+  assert.equal(await inspect("document.querySelector('[aria-label=\"Task color, row 2\"]').value"), "1");
   await inspect("document.querySelector('button[type=submit]').click()");
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Schedulable')"));
   assert.ok(await inspect("document.querySelectorAll('tbody tr').length > 0"));
@@ -157,25 +200,49 @@ try {
   await inspect("document.querySelector('a[download]').click()");
   const downloaded = await until(async () => {
     try {
-      return await readFile(join(downloadDirectory, "scenario.sov-time"), "utf8");
+      return await readFile(join(downloadDirectory, "sov-time-edf-20ticks.sov-time"), "utf8");
     } catch {
       return "";
     }
   });
   assert.equal(downloaded, "SOV-TIME,1\nedf,20,4096,4096,1024\n1,1,4,2\n2,1,5,5\n");
 
-  const loadFile = async (text) => inspect(`(() => {
+  const sendFile = async (text) => inspect(`(() => {
     const scenario = document.querySelector('#scenario-file');
     const files = new DataTransfer();
     files.items.add(new File([${JSON.stringify(text)}], 'input.sov-time'));
     scenario.files = files.files;
     scenario.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
+  const loadFile = async (text) => {
+    await sendFile(text);
+    await until(() => inspect("Boolean(document.querySelector('#apply-import'))"));
+    await inspect("document.querySelector('#apply-import').click()");
+    await until(() => inspect("document.body.textContent.includes('Scenario imported.')"));
+  };
+  const setInput = (id, value) => inspect(`(() => {
+    const input = document.getElementById(${JSON.stringify(id)});
+    input.value = ${JSON.stringify(value)};
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  })()`);
+  await inspect("document.querySelector('#add-task').click()");
+  await until(() => inspect("document.querySelectorAll('.task-row').length === 3"));
+  await inspect("document.querySelector('[aria-label=\"Duplicate task row 1\"]').click()");
+  await until(() => inspect("document.querySelectorAll('.task-row').length === 4"));
+  assert.equal(await inspect("document.querySelector('#task-3-0').value"), "4");
+  await setInput("task-3-0", "1");
+  await until(() => inspect("document.querySelector('#task-3-0').getAttribute('aria-invalid') === 'true'"));
+  assert.ok(await inspect("document.body.textContent.includes('Task ID must be unique.')"));
+  for (const row of [4, 3]) {
+    await inspect(`document.querySelector('[aria-label="Remove task row ${row}"]').click()`);
+    await until(() => inspect(`document.querySelectorAll('.task-row').length === ${row - 1}`));
+  }
+
   await loadFile("SOV-TIME,1\ndm,5,32,16,8\n7,2,5,4\n");
-  await until(() => inspect("document.querySelector('#policy').value === 'dm' && document.querySelector('#tasks').value === '7,2,5,4\\n'"));
+  await until(() => inspect("document.querySelector('#policy').value === 'dm' && document.querySelector('#task-0-0').value === '7'"));
   await inspect("document.querySelector('button[type=submit]').click()");
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Completed through tick 5.')"));
-  await loadFile(" ".repeat(65_537));
+  await sendFile(" ".repeat(65_537));
   await until(() => inspect("document.body.textContent.includes('Scenario file exceeds 65,536 bytes.')"));
   assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
 
@@ -200,20 +267,55 @@ try {
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Step budget exhausted')"));
   assert.ok(await inspect("document.querySelector('[role=status]').textContent.includes('Inconclusive')"));
 
-  await inspect(`(() => {
-    const rows = document.querySelector('#tasks');
-    rows.value = 'not a task';
-    rows.dispatchEvent(new Event('input', { bubbles: true }));
-  })()`);
-  await inspect("document.querySelector('button[type=submit]').click()");
-  await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Row 1 requires')"));
+  await open("/workbench?example=compare", "Scheduling workbench");
+  await inspect("document.querySelector('#compare').click()");
+  await until(() => inspect("document.querySelectorAll('[aria-label=\"Policy comparison\"] tbody tr').length === 3"));
+  await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'RM').click()");
+  await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Task 2 missed its deadline at tick 1.')"));
+  assert.ok(await inspect("document.querySelector('.plot-miss') !== null"));
+  await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'DM').click()");
+  await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Schedulable')"));
+  await inspect("document.querySelector('[aria-label=\"Zoom in\"]').click()");
+  await until(() => inspect("document.querySelector('.plot-zoom-2') !== null"));
+  await inspect("document.querySelector('.plot-segment').focus()");
+  assert.ok(await inspect("document.querySelector('.selection-details').textContent.includes('tick')"));
+  await chooseTheme("dark");
+  await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
+  await viewport(1440, 1420);
+  await screenshot("workbench.webp");
+  await auditAccessibility("comparison workbench, dark");
+  await viewport(360, 940);
+  await screenshot("workbench-mobile.webp");
+  await chooseTheme("light");
+  await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'light'"));
+  await auditAccessibility("comparison workbench, light mobile");
+  await viewport(1280);
 
-  await command("Emulation.setDeviceMetricsOverride", {
-    mobile: true, width: 390, height: 844, deviceScaleFactor: 1,
-  });
-  assert.ok(await inspect("document.documentElement.scrollWidth <= innerWidth"));
+  const rows = Array.from({ length: 32 }, (_, index) => `${index + 1},1,128,128`).join("\n");
+  await loadFile(`SOV-TIME,1\nedf,1024,1048576,65536,16384\n${rows}\n`);
+  assert.ok(await inspect("document.querySelector('#add-task').disabled"));
+  const started = performance.now();
+  await submitByKeyboard();
+  await until(() => inspect("document.querySelectorAll('.plot-segment').length === 50"));
+  console.log(`Maximum-cardinality scenario, keyboard submit to first plotted page: ${(performance.now() - started).toFixed(1)} ms`);
+  await inspect("Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Next segments').click()");
+  await until(() => inspect("!Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Previous segments').disabled"));
+  for (const width of [360, 768, 1280, 1920]) await assertNoOverflow(width);
+
+  await inspect("document.querySelector('#raw-editor').open = true");
+  await setInput("tasks", "not a task");
+  await inspect("document.querySelector('#apply-raw').click()");
+  await until(() => inspect("document.querySelector('#editor-message').textContent.includes('Row 1 requires')"));
+  assert.equal(await inspect("document.querySelectorAll('.task-row').length"), 32);
+
+  await loadFile("SOV-TIME,1\nedf,10000001,1048576,65536,16384\n1,1,2,2\n2,5000000,10000001,10000000\n");
+  const boundedStart = performance.now();
+  await submitByKeyboard();
+  await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Inconclusive')"));
+  console.log(`Maximum-budget example, keyboard submit to bounded verdict: ${(performance.now() - boundedStart).toFixed(1)} ms`);
+
   assert.deepEqual(runtimeErrors, []);
-  process.stdout.write("Browser smoke passed: WASM launch, schedule, timeline, scenario download/import, bounded failures, invalid input, keyboard and mobile.\n");
+  process.stdout.write("Browser smoke passed: routes, themes, task editing, exact files, policies, comparison, timeline, keyboard and four viewport widths.\n");
 } catch (error) {
   if (browserLog) process.stderr.write(browserLog + "\n");
   throw error;

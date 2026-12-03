@@ -12,10 +12,10 @@ pub(crate) fn home() -> Element {
                 div { class: "hero-inner",
                     div { class: "hero-copy",
                         p { class: "eyebrow", "Real-time systems · Browser workbench" }
-                        h1 { "Deterministic real-time scheduling," span { " engineered in Rust." } }
+                        h1 { "Deterministic " span { class: "nowrap", "real-time" } " scheduling," span { class: "hero-accent", " engineered in Rust." } }
                         p { class: "lede", "Analyze, simulate, and understand periodic real-time workloads with a bounded scheduling engine running directly in your browser." }
                         div { class: "actions",
-                            a { class: "button", href: "/workbench", "Launch Workbench" span { aria_hidden: "true", " ↗" } }
+                            a { class: "button", href: "/workbench", "Launch Workbench" }
                             a { class: "button secondary", href: REPO, "Explore source code" }
                         }
                         ul { class: "hero-facts", li { "EDF / RM / DM" } li { "Single processor" } li { "Exact integer ticks" } }
@@ -127,7 +127,7 @@ pub(crate) fn docs() -> Element {
             p { class: "lede", "Use the browser workbench directly or build the same client from the repository." }
             div { class: "feature-grid",
                 article { class: "panel", h2 { "Use the workbench" } p { "Load an example or enter tasks, then choose the policy and horizon. Analyze and simulate to see the proof outcome and finite trace. You can export the current validated scenario settings." } a { href: "/workbench", "Open Workbench →" } }
-                article { class: "panel", h2 { "Interpret the result" } p { "A failed condition includes its witness. An inconclusive proof ran out of work budget. Execution failures indicate input or arithmetic issues. A complete timeline covers only its stated horizon." } a { href: "/algorithms", "Read the model →" } }
+                article { class: "panel", h2 { "Interpret the result" } p { "A failed condition includes its witness. An inconclusive proof ran out of work budget. Execution failures indicate input or arithmetic issues. A complete timeline covers only its stated horizon. Inputs outside the constrained-deadline model are rejected before the current analysis runs." } a { href: "/algorithms", "Read the model →" } }
                 article { class: "panel", h2 { "Build and verify" } p { "Use the pinned Rust and wasm-bindgen versions from the deployment guide. CI exercises the same static assets inside a container and a temporary cluster." } a { href: "{SOURCE}/docs/DEPLOYMENT.md", "Quick start and delivery ↗" } }
             }
             section { class: "prose panel",
