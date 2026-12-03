@@ -54,6 +54,7 @@ jobs:
         env:
           CHROMIUM: google-chrome
           CHROMIUM_NO_SANDBOX: "1"
+          CHROMIUM_DISABLE_GPU: "1"
         run: |
           tools_dir="$(mktemp -d)"
           curl -fsSL https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64 -o "$tools_dir/kind"

@@ -106,13 +106,24 @@ try {
     console.log(`Accessibility audit ${page}: ${JSON.stringify(report)}`);
     assert.deepEqual(report.violations, []);
   };
-  const screenshot = async (name) => {
+  const screenshot = async (name, selector) => {
     const folder = process.env.SOV_TIME_SCREENSHOTS;
     if (!folder) return;
     await mkdir(folder, { recursive: true });
-    await inspect("window.scrollTo(0, 0)");
+    await inspect("document.activeElement?.blur()");
+    if (selector) await inspect(`document.querySelector(${JSON.stringify(selector)}).scrollIntoView({block:"start"})`);
+    else await inspect("window.scrollTo(0, 0)");
     const { data } = await command("Page.captureScreenshot", { format: "webp", quality: 86 });
     await writeFile(join(folder, name), Buffer.from(data, "base64"));
+  };
+  const demo = process.env.SOV_TIME_DEMO_FRAMES;
+  let frame = 0;
+  const demoFrame = async () => {
+    if (!demo) return;
+    await mkdir(demo, { recursive: true });
+    const { data } = await command("Page.captureScreenshot", { format: "webp", quality: 82 });
+    frame += 1;
+    await writeFile(join(demo, `frame-${String(frame).padStart(3, "0")}.webp`), Buffer.from(data, "base64"));
   };
   const viewport = (width, height = 950) => command("Emulation.setDeviceMetricsOverride", {
     mobile: width < 600, width, height, deviceScaleFactor: 1,
@@ -152,6 +163,12 @@ try {
   for (const width of [360, 768, 1280, 1920]) await assertNoOverflow(width);
   await viewport(1440);
   await screenshot("product-home.webp");
+  if (demo) {
+    for (let index = 0; index < 24; index += 1) {
+      if (index % 6 === 0) await inspect("document.querySelector('[aria-label=\"Orbit left\"]').click()");
+      await demoFrame();
+    }
+  }
   await auditAccessibility("home, dark");
   await open("/examples", "Learn from a workload");
   await assertNoOverflow(360);
@@ -183,6 +200,7 @@ try {
     }
     await auditAccessibility(path);
     await viewport(1440);
+    if (path === "/architecture") await screenshot("architecture-3d.webp");
   }
   await chooseTheme("system");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'system'"));
@@ -262,6 +280,12 @@ try {
       type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13,
     });
   };
+  const clickNamed = (name) => inspect(`Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(name)}).click()`);
+  const selectValue = (selector, value) => inspect(`(() => {
+    const field = document.querySelector(${JSON.stringify(selector)});
+    field.value = ${JSON.stringify(value)};
+    field.dispatchEvent(new Event("change", { bubbles: true }));
+  })()`);
   await loadFile("SOV-TIME,1\nrm,20,64,32,8\n1,2,3,3\n2,2,5,5\n");
   await until(() => inspect("document.querySelector('#policy').value === 'rm'"));
   await submitByKeyboard();
@@ -280,6 +304,19 @@ try {
   await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'RM').click()");
   await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Task 2 missed its deadline at tick 1.')"));
   assert.ok(await inspect("document.querySelector('.plot-miss') !== null"));
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("document.querySelector('.trace-explorer')?.textContent.includes('Task 2 missed its deadline at tick 1.')"));
+  assert.ok(await inspect("document.querySelector('.trace-explorer .note').textContent.startsWith('RM')"));
+  assert.ok(await inspect("document.querySelectorAll('.trace-explorer polygon').length >= 6"));
+  await setInput("trace-exact", "1");
+  await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Go to tick').click()");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '1'"));
+  assert.ok(await inspect("document.querySelector('.trace-readout').textContent.includes('End of committed trace')"));
+  await setInput("trace-exact", "2");
+  await clickNamed("Go to tick");
+  await until(() => inspect("document.querySelector('.trace-explorer [role=status]')?.textContent.includes('0 through 1')"));
+  assert.equal(await inspect("document.querySelector('#trace-current').textContent"), "1");
+
   await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'DM').click()");
   await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Schedulable')"));
   await inspect("document.querySelector('[aria-label=\"Zoom in\"]').click()");
@@ -290,6 +327,46 @@ try {
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
   await viewport(1440, 1420);
   await screenshot("workbench.webp");
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
+  assert.ok(await inspect("document.querySelector('.trace-explorer .note').textContent.startsWith('DM')"));
+  await setInput("trace-exact", "1");
+  await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Go to tick').click()");
+  await until(() => inspect("document.querySelector('#trace-current')?.textContent === '1'"));
+  assert.ok(await inspect("document.querySelector('.trace-readout').textContent.includes('Task 1')"));
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("Number(document.querySelector('#trace-current')?.textContent) > 1"));
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("document.querySelector('#trace-play')?.textContent === 'Play'"));
+  const paused = await inspect("document.querySelector('#trace-current').textContent");
+  await delay(320);
+  assert.equal(await inspect("document.querySelector('#trace-current').textContent"), paused);
+  await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Restart').click()");
+  await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
+  await viewport(1440, 950);
+  await screenshot("workbench-3d.webp", ".trace-explorer");
+  if (demo) {
+    await inspect("document.querySelector('#trace-play').click()");
+    for (let index = 0; index < 36; index += 1) {
+      await demoFrame();
+      await delay(92);
+    }
+  }
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("!document.querySelector('.trace-explorer') && Boolean(document.querySelector('.plot-segment'))"));
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
+  assert.equal(await inspect("document.querySelector('#trace-play').textContent"), "Play");
+  await setInput("trace-range", "500");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '10'"));
+  await selectValue('[aria-label="Playback speed"]', "20");
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("Number(document.querySelector('#trace-current').textContent) >= 12"));
+  await inspect("document.querySelector('#trace-play').click()");
+  await assertNoOverflow(360);
+  await auditAccessibility("3D playback, dark mobile");
+  await inspect("document.querySelector('#spatial-toggle').click()");
+
   await auditAccessibility("comparison workbench, dark");
   await viewport(360, 940);
   await screenshot("workbench-mobile.webp");
@@ -305,6 +382,15 @@ try {
   await submitByKeyboard();
   await until(() => inspect("document.querySelectorAll('.plot-segment').length === 50"));
   console.log(`Maximum-cardinality scenario, keyboard submit to first plotted page: ${(performance.now() - started).toFixed(1)} ms`);
+  const spatialStart = performance.now();
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("document.querySelectorAll('.trace-explorer polygon').length >= 100"));
+  console.log(`Maximum-cardinality scenario, opening the 3D window: ${(performance.now() - spatialStart).toFixed(1)} ms`);
+  assert.ok(await inspect("document.querySelectorAll('.trace-explorer polygon').length <= 162"));
+  await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Next 3D window').click()");
+  await until(() => inspect("Number(document.querySelector('#trace-current')?.textContent) > 0"));
+  await inspect("document.querySelector('#spatial-toggle').click()");
+
   await inspect("Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Next segments').click()");
   await until(() => inspect("!Array.from(document.querySelectorAll('button')).find(button => button.textContent === 'Previous segments').disabled"));
   for (const width of [360, 768, 1280, 1920]) await assertNoOverflow(width);
@@ -321,12 +407,17 @@ try {
   await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Inconclusive')"));
   console.log(`Maximum-budget example, keyboard submit to bounded verdict: ${(performance.now() - boundedStart).toFixed(1)} ms`);
 
-  const clickNamed = (name) => inspect(`Array.from(document.querySelectorAll('button')).find(button => button.textContent.trim() === ${JSON.stringify(name)}).click()`);
-  const selectValue = (selector, value) => inspect(`(() => {
-    const field = document.querySelector(${JSON.stringify(selector)});
-    field.value = ${JSON.stringify(value)};
-    field.dispatchEvent(new Event("change", { bubbles: true }));
-  })()`);
+  await loadFile("SOV-TIME,1\nedf,18446744073709551615,16,16,16\n1,1,18446744073709551615,18446744073709551615\n");
+  await submitByKeyboard();
+  await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Completed through tick 18446744073709551615.')"));
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("document.querySelector('#trace-exact') !== null"));
+  await setInput("trace-exact", "9007199254740993");
+  await clickNamed("Go to tick");
+  await until(() => inspect("document.querySelector('#trace-current').textContent === '9007199254740993'"));
+  assert.ok(await inspect("document.querySelector('.trace-readout').textContent.includes('Idle')"));
+
+  await loadFile("SOV-TIME,1\ndm,5,32,16,8\n7,2,5,4\n8,1,7,7\n");
   await clickNamed("Clear tasks");
   await until(() => inspect("Boolean(document.querySelector('[aria-label=\"Confirm clearing tasks\"]'))"));
   assert.equal(await inspect("document.querySelectorAll('.task-row').length"), 2);

@@ -3,6 +3,7 @@
 mod editor;
 mod examples;
 mod pages;
+mod playback;
 mod results;
 mod scene;
 mod showcase;

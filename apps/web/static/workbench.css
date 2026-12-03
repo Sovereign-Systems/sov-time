@@ -238,3 +238,12 @@ input, select, textarea, button.secondary, .button.secondary, button.ghost, .but
 .component-map button span { color: var(--mute); font: .79rem var(--mono); }
 .component-map button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
 .component-detail { border-left: 3px solid var(--accent); padding: .6rem .85rem; }
+.trace-explorer { margin-block: .8rem 1.05rem; border: 1px solid var(--line); border-radius: .45rem; background: var(--field); padding: .7rem; }
+.trace-explorer h3 { margin-top: .2rem; }
+.trace-controls { padding: .3rem 0; align-items: flex-end; }
+.trace-controls label { font-size: .84rem; max-width: 100%; }
+.trace-controls input,.trace-controls select { margin: .2rem 0 0; }
+.trace-seek input { min-height: 44px; accent-color: var(--accent); }
+.trace-axis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem; color: var(--mute); font-size: .76rem; overflow-wrap: anywhere; padding: .5rem .75rem; }
+.trace-readout { color: var(--text); overflow-wrap: anywhere; }
+.component-map button[data-connected="true"] { box-shadow: inset 3px 0 var(--positive); }

@@ -2370,6 +2370,7 @@ name = "sov-time-browser-interop"
 version = "0.1.0"
 dependencies = [
  "sov-time-contracts",
+ "wasm-bindgen",
  "web-sys",
 ]
 

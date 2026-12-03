@@ -7,7 +7,7 @@ use sov_time_contracts::Policy;
 use crate::editor::COLORS;
 use crate::results::{Results, covered};
 
-const PAGE: usize = 50;
+pub(crate) const PAGE: usize = 50;
 const PLOT_WIDTH: u128 = 960;
 
 fn plot_x(tick: u64, start: u64, end: u64) -> u128 {
@@ -33,7 +33,7 @@ fn axis_ticks(start: u64, end: u64) -> impl Iterator<Item = u64> {
     })
 }
 
-fn segment_name(state: ProcessorState) -> String {
+pub(crate) fn segment_name(state: ProcessorState) -> String {
     match state {
         ProcessorState::Idle => "Idle".into(),
         ProcessorState::Running(id) => format!("Task {}", id.get()),
@@ -47,7 +47,7 @@ fn duration(segment: TimelineSegment) -> u64 {
         .saturating_sub(segment.start().ticks())
 }
 
-fn segment_color(state: ProcessorState, colors: &[(u32, usize)]) -> &'static str {
+pub(crate) fn segment_color(state: ProcessorState, colors: &[(u32, usize)]) -> &'static str {
     match state {
         ProcessorState::Idle => "#64748b",
         ProcessorState::Running(id) => colors
@@ -66,6 +66,7 @@ pub(crate) fn Timeline(
     let mut offset = use_signal(|| 0_usize);
     let mut zoom = use_signal(|| 1_u8);
     let mut detail = use_signal(|| 0_usize);
+    let mut spatial = use_signal(|| false);
     let state = snapshot.read();
     let Some(Ok(results)) = state.as_ref() else {
         return rsx! {};
@@ -105,6 +106,13 @@ pub(crate) fn Timeline(
     let can_zoom_out = zoom() > 1;
     rsx! {
         div { class: "timeline",
+            button { r#type: "button", class: "secondary", id: "spatial-toggle",
+                aria_expanded: "{spatial}", onclick: move |_| spatial.toggle(),
+                if spatial() { "Close 3D playback" } else { "Open 3D playback" }
+            }
+            if spatial() {
+                crate::playback::Playback { snapshot, policy }
+            }
             h3 { "Processor timeline" }
             p { class: "note", "Covered through tick {actual}. {count} committed segments. Intervals use [start, end)." }
             div { class: "timeline-controls",

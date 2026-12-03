@@ -106,7 +106,12 @@ fn project(blocks: &[Block], camera: Camera) -> Vec<Face> {
             });
         }
     }
-    faces.sort_by(|left, right| left.depth.total_cmp(&right.depth));
+    // Draw the foundation first so its large faces cannot hide objects mounted on it.
+    faces.sort_by(|left, right| {
+        (left.object != 0)
+            .cmp(&(right.object != 0))
+            .then_with(|| left.depth.total_cmp(&right.depth))
+    });
     faces
 }
 
@@ -177,7 +182,7 @@ mod tests {
         let after = project(&blocks, camera);
         assert_ne!(Some(points), after.first().map(|face| &face.points));
         assert!(after.windows(2).all(|pair| match pair {
-            [left, right] => left.depth <= right.depth,
+            [left, right] => left.object == 0 || left.depth <= right.depth,
             _ => false,
         }));
         Ok(())

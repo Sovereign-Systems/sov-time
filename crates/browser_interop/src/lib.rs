@@ -91,3 +91,6 @@ pub use scenario_file::{
 
 mod navigation;
 pub use navigation::{location, save_theme, set_title, theme_preference};
+
+mod clock;
+pub use clock::PlaybackClock;

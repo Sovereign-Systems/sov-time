@@ -147,9 +147,12 @@ const COMPONENTS: [(&str, &str, &str); 7] = [
     ),
 ];
 
+const CONNECTIONS: [&[usize]; 7] = [&[1], &[2], &[3, 4, 5], &[5, 6], &[5], &[], &[]];
+
 #[component]
 pub(crate) fn ArchitectureExplorer() -> Element {
     let mut selected = use_signal(|| 2_usize);
+    let connections = CONNECTIONS.get(selected()).copied().unwrap_or_default();
     rsx! {
         section { class: "panel architecture",
             h2 { "Architecture explorer" }
@@ -157,7 +160,7 @@ pub(crate) fn ArchitectureExplorer() -> Element {
             ol { class: "component-map", aria_label: "Component relationships",
                 for (index, (name, _, links)) in COMPONENTS.into_iter().enumerate() {
                     li { key: "{name}",
-                        button { r#type: "button", class: "secondary", aria_pressed: if selected() == index { "true" } else { "false" }, onclick: move |_| selected.set(index),
+                        button { r#type: "button", class: "secondary", aria_pressed: if selected() == index { "true" } else { "false" }, "data-connected": if connections.contains(&index) { "true" } else { "false" }, onclick: move |_| selected.set(index),
                             strong { "{name}" }
                             span { "{links}" }
                         }
