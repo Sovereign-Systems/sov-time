@@ -1,5 +1,6 @@
 // sovereign-rust/v1 {"id":"web_ui.pages","purpose":"Explain the product, algorithms, architecture, documentation, and public project identity."}
 
+use crate::showcase::{ArchitectureExplorer, ProcessorShowcase};
 use dioxus::prelude::*;
 
 const REPO: &str = "https://github.com/Sovereign-Systems/sov-time";
@@ -20,31 +21,22 @@ pub(crate) fn home() -> Element {
                         }
                         ul { class: "hero-facts", li { "EDF / RM / DM" } li { "Single processor" } li { "Exact integer ticks" } }
                     }
-                    figure { class: "hero-preview",
-                        div { class: "preview-head",
-                            span { class: "preview-dot", aria_hidden: "true" }
-                            strong { "Processor occupancy" }
-                            span { class: "preview-policy", "EDF" }
-                        }
-                        img { src: "/brand/schedule.svg", alt: "Illustrative timeline. Task 1 runs from tick 0 to 2, task 2 from 2 to 3, idle from 3 to 5, task 1 from 5 to 7, and idle from 7 to 8.", width: "600", height: "236" }
-                        figcaption { "Illustrative trace · Half-open intervals · Tick axis" }
-                        a { class: "preview-link", href: "/workbench?example=basic", "Run a verified example →" }
-                    }
+                    ProcessorShowcase {}
                 }
             }
             section { class: "page home-section",
                 p { class: "eyebrow", "One scenario, two kinds of evidence" }
                 h2 { "Prove what you can. Inspect what ran." }
                 div { class: "feature-grid",
-                    article { class: "panel", span { class: "mono accent", "01 / ANALYSIS" }
+                    article { class: "panel", span { class: "mono accent", "ANALYSIS" }
                         h3 { "Mathematical decisions" }
                         p { "Run exact EDF demand analysis or fixed-priority response-time analysis. Read the witness for a failed condition, with explicit handling for exhausted proof budgets." }
                     }
-                    article { class: "panel", span { class: "mono accent", "02 / SIMULATION" }
+                    article { class: "panel", span { class: "mono accent", "SIMULATION" }
                         h3 { "Deterministic traces" }
                         p { "Inspect task occupancy, idle intervals, and the first deadline miss over a finite horizon. The same validated scenario and policy produce the same trace." }
                     }
-                    article { class: "panel", span { class: "mono accent", "03 / WORKFLOW" }
+                    article { class: "panel", span { class: "mono accent", "WORKFLOW" }
                         h3 { "Portable scenarios" }
                         p { "Edit bounded task sets and share versioned scenario files. Execution remains in the browser, using WebAssembly and exact decimal input." }
                     }
@@ -99,16 +91,7 @@ pub(crate) fn architecture() -> Element {
             p { class: "eyebrow", "Technical architecture" }
             h1 { "Small boundaries. Traceable decisions." }
             p { class: "lede", "The browser owns interaction. Domain proofs and simulation have no dependency on Dioxus, the DOM, storage, or networking." }
-            figure { class: "panel architecture",
-                figcaption { "Scenario execution and dependency boundaries" }
-                ol { class: "flow",
-                    li { strong { "Web entry" } span { "Thin WASM launch" } }
-                    li { strong { "Web UI" } span { "Dioxus input and reports" } }
-                    li { strong { "Application" } span { "Validate and invoke" } }
-                    li { strong { "Domain" } span { "Checked proofs and simulation" } }
-                }
-                p { "Browser interop reads the file and validates byte bounds. The contracts layer admits versioned tasks and resource limits. Application conversion invokes domain constructors before the engines run." }
-            }
+            ArchitectureExplorer {}
             div { class: "feature-grid",
                 article { class: "panel", h2 { "Contracts + interop" } p { "Decimal-integer scenario input stays exact across the browser boundary. Raw input has byte and task limits. Import errors stay distinct from domain failures." } }
                 article { class: "panel", h2 { "Why Rust" } p { "Checked numeric operations, immutable validated types, and explicit outcomes support this deterministic model. The domain remains no_std and uses caller-owned simulation storage." } }

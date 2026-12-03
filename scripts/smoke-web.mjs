@@ -23,6 +23,7 @@ await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
 const flags = ["--headless", "--disable-dev-shm-usage", "--no-first-run",
   "--remote-debugging-pipe", `--user-data-dir=${profile}`, "about:blank"];
 if (process.env.CHROMIUM_NO_SANDBOX === "1") flags.unshift("--no-sandbox");
+if (process.env.CHROMIUM_DISABLE_GPU === "1") flags.unshift("--disable-gpu");
 const chrome = spawn(process.env.CHROMIUM ?? "chromium", flags, {
   stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"],
   env: { ...process.env, XDG_CACHE_HOME: join(profile, "cache") },
@@ -130,7 +131,16 @@ try {
   await command("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   assert.ok(await inspect("document.activeElement.classList.contains('skip')"));
+  await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
+  const facePoints = await inspect("document.querySelector('.processor-showcase polygon').getAttribute('points')");
+  await inspect("document.querySelector('[aria-label=\"Orbit left\"]').click()");
+  await until(() => inspect(`document.querySelector('.processor-showcase polygon').getAttribute('points') !== ${JSON.stringify(facePoints)}`));
+  await inspect("Array.from(document.querySelectorAll('.scene-toolbar button')).find(button => button.textContent === 'Reset camera').click()");
+  await until(() => inspect(`document.querySelector('.processor-showcase polygon').getAttribute('points') === ${JSON.stringify(facePoints)}`));
+  await inspect("document.querySelector('.processor-showcase .preview-head button').click()");
   await until(() => inspect("document.querySelector('.hero-preview img')?.naturalWidth > 0"));
+  await inspect("document.querySelector('.processor-showcase .preview-head button').click()");
+  await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
   const initial = await inspect(`({
     visible: performance.now(),
     wasm: performance.getEntriesByType("resource").find(entry => entry.name.endsWith(".wasm"))?.decodedBodySize
@@ -163,6 +173,10 @@ try {
   ]) {
     await open(path, heading);
     await assertNoOverflow(360);
+    if (path === "/architecture") {
+      await inspect("Array.from(document.querySelectorAll('.component-map button')).find(button => button.querySelector('strong').textContent === 'Domain').click()");
+      await until(() => inspect("document.querySelector('.component-detail').textContent.includes('Owns scheduling invariants')"));
+    }
     if (path === "/docs") {
       const minimum = await inspect("Math.min(...Array.from(document.querySelectorAll('.prose li a'), link => link.getBoundingClientRect().height))");
       assert.ok(minimum >= 44, "Documentation quick links have at least 44-pixel targets");

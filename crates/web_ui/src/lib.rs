@@ -4,6 +4,8 @@ mod editor;
 mod examples;
 mod pages;
 mod results;
+mod scene;
+mod showcase;
 mod site;
 mod timeline;
 mod workbench;

@@ -215,3 +215,26 @@ summary { min-height: 44px; padding: .65rem .2rem; color: var(--accent); font-we
 }
 
 input, select, textarea, button.secondary, .button.secondary, button.ghost, .button.ghost { border-color: var(--control-line); }
+
+.scene-view { min-width: 0; }
+.scene-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: radial-gradient(ellipse at 50% 45%, var(--raised), var(--field));
+}
+.scene-face { stroke: #0b1827; stroke-width: 1; vector-effect: non-scaling-stroke; cursor: pointer; }
+.scene-face.face-0,.scene-face.face-2 { filter: brightness(.72); }
+.scene-face.face-1,.scene-face.face-3 { filter: brightness(.51); }
+.scene-face[data-selected="true"] { stroke: #f0f8ff; stroke-width: 1.5; }
+.scene-toolbar,.scene-parts,.trace-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .55rem .75rem; }
+.scene-toolbar button,.scene-parts button { min-width: 44px; }
+.scene-detail { margin: 0; padding: .55rem .75rem; overflow-wrap: anywhere; }
+.processor-showcase .preview-head button { margin-left: auto; font-size: .78rem; }
+.processor-showcase .scene-detail { color: #cad8e6; }
+.processor-showcase .scene-canvas { background: radial-gradient(ellipse at 50% 45%, #142942, #0b1626); }
+.component-map { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem),1fr)); gap: .6rem; }
+.component-map button { width: 100%; height: 100%; display: grid; text-align: left; justify-content: start; gap: .45rem; }
+.component-map button span { color: var(--mute); font: .79rem var(--mono); }
+.component-map button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+.component-detail { border-left: 3px solid var(--accent); padding: .6rem .85rem; }
