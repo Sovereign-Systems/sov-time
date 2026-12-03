@@ -4,16 +4,21 @@ The workbench runs in the browser. The delivery image serves the verified static
 
 ## Local release build
 
-Install Rust from the pinned toolchain file and add its WebAssembly target:
+Use Node.js 24, Python 3, Bash and Rustup. Install the project's toolchain and bindgen CLI once from the repository root:
 
 ```sh
-rustup target add wasm32-unknown-unknown
+rustup toolchain install 1.99.1 --profile minimal --target wasm32-unknown-unknown
 cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
-scripts/build-web.sh
-node scripts/serve-web.mjs
+bash scripts/start-web.sh
 ```
 
-Open `http://127.0.0.1:3000/`. The development server requires Node.js 24 and supports direct navigation to every product route. The browser smoke test also requires Chromium. Run `node scripts/smoke-web.mjs` after building the assets, or set `CHROMIUM` to the executable path.
+Open the printed loopback URL, normally `http://127.0.0.1:3000/`. The same server handles direct URLs such as `/workbench?example=compare`, refreshes and in-site navigation. Use `bash scripts/start-web.sh 3001` if the default port is occupied, or pass `0` for an available port. Stop it with Ctrl+C. Startup verifies the pinned tools and checks the generated release files under `.local/web-dist`, rebuilding when files or build inputs changed.
+
+Generic directory servers such as `python3 -m http.server` serve `index.html` at `/` but return 404 for direct product routes. Use the route-aware command above. To build without launching, run `bash scripts/build-web.sh`. The browser smoke test requires Chromium and runs via `node scripts/smoke-web.mjs`; set `CHROMIUM` to the executable path if needed.
+
+## Static hosting route contract
+
+Publish the contents of `.local/web-dist` at the origin root. Configure an internal rewrite to `/index.html` for `/workbench`, `/algorithms`, `/examples`, `/docs`, `/architecture` and `/about`, including the optional trailing slash. Preserve query parameters. Serve the generated files directly and return a real 404 for missing scripts, styles, WASM and images. For other page URLs, deliver the shell with HTTP 404 so the application can display its not-found page. Keep these rules ahead of any provider's general SPA rewrite. Use `application/wasm` for the binary and carry over the security headers from the verified NGINX configuration.
 
 ## Browser workflow
 

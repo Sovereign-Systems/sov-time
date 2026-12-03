@@ -58,8 +58,8 @@ img { display: block; max-width: 100%; }
 .wordmark { color: var(--text); font: 750 1.15rem var(--mono); letter-spacing: -.065em; display: inline-flex; align-items: center; gap: .55rem; text-decoration: none; }
 .site-navigation { display: flex; gap: .25rem .75rem; flex-wrap: wrap; margin-inline-start: auto; }
 .site-navigation a, .site-footer nav a { color: var(--mute); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
-.site-navigation a:hover, .site-navigation a[aria-current="page"], .site-footer a:hover { color: var(--accent); }
-.site-navigation a[aria-current="page"] { text-decoration: underline; }
+.site-navigation a:hover, .site-navigation a[aria-current="page"], .site-footer a:hover, .site-footer a[aria-current="page"] { color: var(--accent); }
+.site-navigation a[aria-current="page"], .site-footer a[aria-current="page"] { text-decoration: underline; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 44px; padding: .58rem .9rem; border: 1px solid var(--button); border-radius: .4rem; background: var(--button); color: var(--button-text); font: 650 .95rem/1.2 system-ui,sans-serif; text-decoration: none; text-align: center; cursor: pointer; }
 button:hover:not(:disabled), .button:hover { filter: brightness(1.07); }
 button:disabled { opacity: .6; cursor: default; }

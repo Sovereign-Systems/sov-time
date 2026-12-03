@@ -31,8 +31,7 @@ From the repository root, with Node.js 24 and the pinned Rust toolchain:
 ```sh
 rustup target add wasm32-unknown-unknown
 cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
-scripts/build-web.sh
-node scripts/serve-web.mjs
+bash scripts/start-web.sh
 ```
 
 Open [the local product site](http://127.0.0.1:3000/), then choose **Launch Workbench**. Try **Same workload, different priorities** in the example picker and use **Compare EDF / RM / DM**. Build and serving instructions for Docker and Kubernetes are in the [deployment guide](docs/DEPLOYMENT.md).

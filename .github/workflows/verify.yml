@@ -36,6 +36,8 @@ jobs:
         run: |
           cargo clippy --locked --target wasm32-unknown-unknown -p sov-time-web -- -D warnings
           scripts/build-web.sh
+      - name: Verify the loopback startup command
+        run: node --test scripts/start-web.test.mjs
       - name: Package and test the delivery image
         env:
           CHROMIUM: google-chrome

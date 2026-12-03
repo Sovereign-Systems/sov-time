@@ -139,8 +139,9 @@ pub fn app() -> Element {
                 div { class: "footer-inner",
                     a { class: "wordmark", href: "/", img { src: "/brand/mark.svg", alt: "", width: "28", height: "28" } "SOV-TIME" }
                     nav { aria_label: "Project",
-                        a { href: "/architecture", "Architecture" }
-                        a { href: "/about", "About" }
+                        for item in [Page::Architecture, Page::About] {
+                            a { href: item.path(), aria_current: if item == page { Some("page") } else { None }, "{item.label()}" }
+                        }
                         a { href: "{REPOSITORY}/blob/main/CONTRIBUTING.md", "Contribute" }
                         a { href: "{REPOSITORY}/security", "Security" }
                         a { href: REPOSITORY, "Source ↗" }

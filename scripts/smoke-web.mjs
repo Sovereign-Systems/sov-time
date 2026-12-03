@@ -95,6 +95,23 @@ try {
     await command("Page.navigate", { url: new URL(path, url).href });
     await until(() => inspect(`document.querySelector("h1")?.textContent.includes(${JSON.stringify(heading)})`));
   };
+  const routes = [
+    ["/", "Product", "Deterministic real-time scheduling"],
+    ["/workbench", "Workbench", "Scheduling workbench"],
+    ["/algorithms", "Algorithms", "Three policies"],
+    ["/examples", "Examples", "Learn from a workload"],
+    ["/docs", "Documentation", "Run it"],
+    ["/architecture", "Architecture", "Small boundaries"],
+    ["/about", "About", "An open engineering"],
+  ];
+  const homeLink = (path) => `nav a[href=${JSON.stringify(path)}]`;
+  const documentMatches = (path, label, heading) => `
+    location.pathname.replace(/\\/$/, '') === ${JSON.stringify(path === "/" ? "" : path)} &&
+    document.title === ${JSON.stringify(`${label} | SOV-TIME`)} &&
+    document.querySelector('h1')?.textContent.includes(${JSON.stringify(heading)}) &&
+    Array.from(document.querySelectorAll('nav [aria-current="page"]'), link => link.getAttribute('href')).join() === ${JSON.stringify(path)} &&
+    performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/wasm/sov_time_web_bg.wasm'))
+  `;
   const auditAccessibility = async (page) => {
     if (!process.env.SOV_TIME_AXE) return;
     const code = await readFile(process.env.SOV_TIME_AXE, "utf8");
@@ -160,6 +177,73 @@ try {
   await until(() => inspect("document.querySelector('.hero-preview img')?.naturalWidth > 0"));
   await inspect("document.querySelector('.processor-showcase .preview-head button').click()");
   await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
+
+  const verifyResponse = async (path, status, mime, shell = false) => {
+    const response = await fetch(new URL(path, url), { redirect: "manual" });
+    assert.equal(response.status, status, path);
+    if (mime) assert.match(response.headers.get("content-type") ?? "", mime, path);
+    assert.equal((await response.text()).includes('id="main"'), shell, path);
+  };
+  for (const [index, [path, label, heading]] of routes.entries()) {
+    const destination = `${path === "/" ? path : `${path}/`}?${path === "/workbench" ? "example=compare" : "route=browser"}`;
+    const current = documentMatches(path, label, heading);
+    await verifyResponse(path, 200, /^text\/html\b/, true);
+    await verifyResponse(destination, 200, /^text\/html\b/, true);
+    await open(destination, heading);
+    await until(() => inspect(current));
+    assert.equal(await inspect("location.search"), new URL(destination, url).search);
+    if (path === "/workbench") assert.equal(await inspect("document.querySelector('#policy').value"), "rm");
+    const beforeReload = await inspect("performance.timeOrigin");
+    await command("Page.reload");
+    await until(() => inspect(`performance.timeOrigin !== ${beforeReload} && (${current})`));
+
+    const [otherPath, otherLabel, otherHeading] = routes[(index + 1) % routes.length];
+    const other = documentMatches(otherPath, otherLabel, otherHeading);
+    await open(otherPath, otherHeading);
+    const start = await command("Page.getNavigationHistory");
+    const back = start.entries[start.currentIndex].id;
+    await inspect(`document.querySelector(${JSON.stringify(homeLink(path))}).click()`);
+    await until(() => inspect(current));
+    const after = await command("Page.getNavigationHistory");
+    const forward = after.entries[after.currentIndex].id;
+    await command("Page.navigateToHistoryEntry", { entryId: back });
+    await until(() => inspect(other));
+    await command("Page.navigateToHistoryEntry", { entryId: forward });
+    await until(() => inspect(current));
+
+    await open("/", routes[0][2]);
+    const point = await inspect(`(() => {
+      const link = document.querySelector(${JSON.stringify(homeLink(path))});
+      link.scrollIntoView({block: 'center'});
+      const rect = link.getBoundingClientRect();
+      return {x: rect.x + rect.width / 2, y: rect.y + rect.height / 2};
+    })()`);
+    await command("Input.dispatchMouseEvent", { type: "mousePressed", button: "middle", buttons: 4, clickCount: 1, ...point });
+    await command("Input.dispatchMouseEvent", { type: "mouseReleased", button: "middle", clickCount: 1, ...point });
+    const nextTab = await until(async () => {
+      const { targetInfos } = await send("Target.getTargets");
+      return targetInfos.find(target => target.targetId !== targetId && target.type === "page" && target.url === new URL(path, url).href);
+    });
+    const tab = await send("Target.attachToTarget", { targetId: nextTab.targetId, flatten: true });
+    await until(async () => (await send("Runtime.evaluate", { expression: current, returnByValue: true }, tab.sessionId)).result.value);
+    await send("Target.closeTarget", { targetId: nextTab.targetId });
+    await command("Page.bringToFront");
+    await inspect(`document.querySelector(${JSON.stringify(homeLink(path))}).click()`);
+    await until(() => inspect(current));
+  }
+  await verifyResponse("/wasm/sov_time_web_bg.wasm", 200, /^application\/wasm\b/);
+  await verifyResponse("/bootstrap.js", 200, /^(?:text|application)\/javascript\b/);
+  const css = await fetch(new URL("/workbench.css", url));
+  assert.equal(css.status, 200);
+  assert.ok(css.headers.get("content-type")?.startsWith("text/css"));
+  await css.body.cancel();
+  await verifyResponse("/healthz", 204);
+  await verifyResponse("/missing-route", 404, /^text\/html\b/, true);
+  for (const path of ["/wasm/absent.wasm", "/wasm/absent", "/brand/absent.svg", "/absent.js", "/absent.css"]) {
+    await verifyResponse(path, 404);
+  }
+  console.log("Route matrix passed: seven routes, reload, Back/Forward, new tabs, queries, and missing assets.");
+  await open("/", routes[0][2]);
 
   await chooseTheme("dark");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
