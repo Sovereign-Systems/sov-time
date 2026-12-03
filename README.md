@@ -16,11 +16,13 @@ SOV-TIME is an engineering workbench for embedded systems engineers, researchers
 - Edit up to 32 tasks with exact decimal ticks and explicit proof, step, and timeline limits.
 - Compare EDF, RM, and DM on identical task sets and resource settings.
 - Inspect an interactive processor timeline, the covered horizon, and separate mathematical and simulation outcomes.
+- Replay the committed trace in an optional single-processor 3D explorer with exact tick seeking.
+- Explore the illustrative processor and inspect the software boundaries interactively.
 - Load reference scenarios with independently calculated expected results.
 
 [![Workbench with a task editor, policy comparison, and interactive processor timeline](docs/assets/workbench.webp)](docs/PRODUCT_EXPERIENCE.md)
 
-[Homepage screenshot](docs/assets/product-home.webp) · [Mobile screenshot](docs/assets/workbench-mobile.webp) · [Product walkthrough and verification evidence](docs/PRODUCT_EXPERIENCE.md)
+[3D homepage](docs/assets/3d-home.webp) · [3D scheduling explorer](docs/assets/3d-workbench.webp) · [10-second browser demonstration](docs/assets/sov-time-3d-demo.mp4) · [Mobile screenshot](docs/assets/workbench-mobile.webp)
 
 ## Quick start
 
@@ -279,6 +281,8 @@ See [Build and deploy the browser workbench](docs/DEPLOYMENT.md) for the runnabl
 - [Testing guide](docs/TESTING.md)
 - [Reproducibility](docs/REPRODUCIBILITY.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [3D experience and browser verification](docs/3D_EXPERIENCE.md)
+- [Product walkthrough](docs/PRODUCT_EXPERIENCE.md)
 - [Design record](docs/DESIGN.md)
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md)
 - [Memory and resource model](docs/MEMORY_MODEL.md)

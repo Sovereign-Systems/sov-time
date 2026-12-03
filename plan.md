@@ -18,6 +18,10 @@ This plan starts from published main at `d884ae8a0097fcd94989690e40fa294d64fc7a9
 
 The delivered baseline implements D12/D13 analysis, D17 analysis-to-simulation checks and D18 public operation boundaries. Contracts, application, browser interop and the Dioxus client now build together using the recorded browser-only profile. The current product experience adds structured editing, a comparison matrix, interactive timelines, and a routed educational site. Source-bound evidence and publication status remain recorded per increment.
 
+## 3D experience increment
+
+The 3D work starts at `a818fdd843c572224353dddad2e1fadc133afe58`. Keep the scheduling engine and exact tables as the source of record. Use a bounded Rust projector for the illustrative processor and committed traces, and expose the actual dependency relationships on the architecture page. Verify camera interactions, exact playback and policy switching with graphics acceleration disabled. Check the final browser build, capture the demonstration in Chromium, compare the release bundle, and publish the verified commits to `main`.
+
 ## Verification and release
 
 - Preserve the unit and integration suites. For behavioral changes, capture semantic RED, GREEN, and refactor evidence. Track build world, target, source revision, features, test counts, and exit status in local `SESSION-RECORDS`.

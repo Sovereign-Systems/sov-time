@@ -21,6 +21,7 @@ Open `http://127.0.0.1:3000/`. The development server requires Node.js 24 and su
 - Choose EDF, RM, or DM and enter a horizon. Expand **Advanced resource bounds** to change the three work bounds.
 - Run one policy or compare all three under the same inputs. Pick a policy in the comparison matrix to inspect its evidence and timeline.
 - Focus a timeline segment to read its exact start, end, and duration. Use the zoom, scrolling, or the segment table to navigate. Each page contains at most 50 segments.
+- Select **Open 3D playback** to replay the selected policy's committed trace. The controls and existing timeline work with graphics acceleration disabled. [3D experience](3D_EXPERIENCE.md)
 - Import a scenario to preview its task rows before applying it. **Download scenario** exports current valid input. Theme selection saves one visual preference. Task colors are presentation choices outside schema version 1.
 
 ## Scenario files

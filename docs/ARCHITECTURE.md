@@ -90,6 +90,7 @@ Responsibilities:
 - bounded browser file acquisition and export effects;
 - browser storage only if separately admitted;
 - browser/JavaScript interop necessary for approved client functionality;
+- scoped browser playback timing with cancellation on drop and updates suspended in hidden documents;
 - conversion between browser effects and validated bounded contract representations.
 
 Allowed project dependency:
@@ -111,6 +112,7 @@ Responsibilities:
 - navigation/routing;
 - client interaction state;
 - presentation mapping;
+- a bounded spatial projector and playback controls over committed application reports;
 - user-visible distinction among typed outcomes, failures, unsupported results, and inconclusive results.
 
 Allowed project dependencies:
@@ -122,6 +124,8 @@ Boundary:
 - presentation/framework types stop here and do not leak inward;
 - UI is not a security or domain source of truth;
 - no server authority, persistence authority, or domain algorithm ownership.
+
+The workbench 3D explorer maps a committed `SimulationReport` to a paged single-processor scene. It retains exact integer ticks for selection and playback. Camera coordinates and lighting belong to presentation, with floating point confined to the visual projection. [3D experience](3D_EXPERIENCE.md)
 
 ### SOV_TIME_WEB_ENTRY
 

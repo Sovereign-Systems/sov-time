@@ -10,6 +10,7 @@ SOV-TIME presents exact scheduling decisions and finite traces for the same admi
 | Settings | Choose EDF, RM, or DM and configure the horizon and three resource bounds. |
 | Analysis | Read the typed verdict, explanation, and any exact demand, response, or utilization witness. |
 | Simulation | Inspect committed processor occupancy and the actual termination and coverage. |
+| 3D playback | Open the 3D explorer from the processor timeline. Play, pause, select an interval, or enter an exact tick from the selected policy's committed trace. |
 | Comparison | Run all three policies under identical task rows and resource settings. Select a policy to inspect its results and timeline. |
 | Scenario files | Preview imports, export current valid input, or load reference examples. |
 
@@ -32,12 +33,14 @@ When publishing a public hostname, use its absolute social-image URL in the stat
 
 ## Screenshots
 
-These are Chromium captures of the working browser application. The homepage labels its illustrative trace separately from live results.
+These are Chromium captures of the working browser application. The interactive processor on the homepage is labeled illustrative. The workbench uses the committed trace for the selected policy. The 3D guide covers the controls, renderer and browser measurements. [3D experience](3D_EXPERIENCE.md)
 
 | View | Capture |
 | --- | --- |
-| Product home | [Desktop, dark theme](assets/product-home.webp) |
+| Product home | [Interactive processor, dark theme](assets/3d-home.webp) |
 | Workbench | [Desktop comparison with a live timeline](assets/workbench.webp) |
+| 3D scheduling explorer | [Committed DM trace](assets/3d-workbench.webp) |
+| Architecture | [Interactive component map](assets/3d-architecture.webp) |
 | Mobile | [Task editor at 360 pixels](assets/workbench-mobile.webp) |
 
 ## Accessibility checks
