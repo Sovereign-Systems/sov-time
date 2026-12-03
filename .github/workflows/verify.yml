@@ -40,6 +40,7 @@ jobs:
         env:
           CHROMIUM: google-chrome
           CHROMIUM_NO_SANDBOX: "1"
+          CHROMIUM_DISABLE_GPU: "1"
         run: |
           docker build -t sov-time-release:test .
           scripts/smoke-container.sh sov-time-release:test

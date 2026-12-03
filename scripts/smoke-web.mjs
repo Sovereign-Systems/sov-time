@@ -64,12 +64,12 @@ responses.setEncoding("utf8").on("data", (chunk) => {
     else callbacks.resolve(message.result);
   }
 });
-const send = (method, params, target) => new Promise((resolve, reject) => {
+const send = (method, params, target, timeoutMs = 15_000) => new Promise((resolve, reject) => {
   const id = ++sequence;
   const timeout = setTimeout(() => {
     pending.delete(id);
     reject(new Error(`DevTools command timed out: ${method}`));
-  }, 15_000);
+  }, timeoutMs);
   pending.set(id, {
     resolve: (value) => { clearTimeout(timeout); resolve(value); },
     reject: (error) => { clearTimeout(timeout); reject(error); },
@@ -77,7 +77,10 @@ const send = (method, params, target) => new Promise((resolve, reject) => {
   requests.write(JSON.stringify({ id, method, params, sessionId: target }) + "\0");
 });
 try {
-  const { targetId } = await send("Target.createTarget", { url: "about:blank" });
+  const targetId = await until(async () => {
+    const { targetInfos } = await send("Target.getTargets", undefined, undefined, 30_000);
+    return targetInfos.find(target => target.type === "page" && target.url === "about:blank")?.targetId;
+  });
   ({ sessionId } = await send("Target.attachToTarget", { targetId, flatten: true }));
   const command = (method, params) => send(method, params, sessionId);
   const inspect = async (expression) => {
