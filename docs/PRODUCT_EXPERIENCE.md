@@ -44,7 +44,7 @@ These are Chromium captures of the working browser application. The homepage lab
 
 Chromium exercised keyboard entry through the skip link, keyboard activation of analysis, a focusable timeline segment, accessible field errors, theme switching and the system media preferences. It checked for page overflow at 360, 768, 1280 and 1920 pixels, including a 32-task case. The timeline and comparison table have their own scroll regions.
 
-The axe-core 4.11.1 audit of the dark homepage and populated workbench in dark and light found zero automated violations. It left contrast checks incomplete on portions of the gridded hero and a zoom control. Token checks for those combinations measured text contrast from 7.63:1 to 15.56:1, and input border contrast from 4.03:1 to 4.49:1. These checks cover the tested states. A full WCAG 2.2 AA assessment and assistive-technology compatibility remain separate.
+The axe-core 4.11.1 audit covered all seven destinations, the not-found view, and the populated workbench in dark and light. After the documented quick-link target-size correction, the final sweep reported zero automated violations. It left contrast checks incomplete on portions of the gridded hero and a zoom control. Token checks for those combinations measured text contrast from 7.63:1 to 15.56:1, and input border contrast from 4.03:1 to 4.49:1. These checks cover the tested states. A full WCAG 2.2 AA assessment and assistive-technology compatibility remain separate.
 
 ## Performance evidence
 

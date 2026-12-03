@@ -144,6 +144,9 @@ try {
   await screenshot("product-home.webp");
   await auditAccessibility("home, dark");
   await open("/examples", "Learn from a workload");
+  await assertNoOverflow(360);
+  await auditAccessibility("/examples");
+  await viewport(1440);
   assert.ok(await inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
   await chooseTheme("light");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'light'"));
@@ -157,7 +160,16 @@ try {
   for (const [path, heading] of [
     ["/algorithms", "Three policies"], ["/docs", "Run it"], ["/architecture", "Small boundaries"],
     ["/about", "An open engineering"], ["/missing-route", "Page not found"],
-  ]) await open(path, heading);
+  ]) {
+    await open(path, heading);
+    await assertNoOverflow(360);
+    if (path === "/docs") {
+      const minimum = await inspect("Math.min(...Array.from(document.querySelectorAll('.prose li a'), link => link.getBoundingClientRect().height))");
+      assert.ok(minimum >= 44, "Documentation quick links have at least 44-pixel targets");
+    }
+    await auditAccessibility(path);
+    await viewport(1440);
+  }
   await chooseTheme("system");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'system'"));
   await command("Emulation.setEmulatedMedia", { features: [

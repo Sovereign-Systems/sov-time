@@ -100,7 +100,7 @@ pub(crate) fn library() -> Element {
                     article { class: "panel example", key: "{example.id}",
                         h2 { "{example.title}" }
                         p { "{example.purpose}" }
-                        pre { aria_label: "Exact scenario file", "{example.file}" }
+                        pre { "{example.file}" }
                         p { strong { "Expected evidence. " } "{example.expected}" }
                         a { class: "button secondary", href: "/workbench?example={example.id}", "Load in Workbench" }
                     }
