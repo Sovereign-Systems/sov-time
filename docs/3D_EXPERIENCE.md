@@ -34,9 +34,9 @@ Local Chromium 156 ran against the release container with `--disable-gpu`. It ex
 | Baseline WASM at `a818fdd` | 1,084,740 bytes |
 | WASM with the processor, architecture and playback features | 1,284,379 bytes (+18.4%) |
 | WASM gzip size with `gzip -n` | 328,519 bytes |
-| New browser profile to visible home and diagram | 488.6 ms |
-| Keyboard submit to initial 2D timeline with 32 tasks | 39.4 ms |
-| Opening the 3D explorer for that 32-task workload | 14.1 ms |
+| Navigation to the rendered home heading and 3D polygons in a new profile | 403.5 ms |
+| Keyboard submit to initial 2D timeline with 32 tasks | 40.8 ms |
+| Opening the 3D explorer for that 32-task workload | 20.5 ms |
 
 The timings are single measurements from a local loopback run. Bundle size reflects the complete browser build. The renderer and playback add no new resolved Rust package. The browser adapter uses the already-locked MIT/Apache-2.0 `wasm-bindgen` for the interval callback.
 

@@ -139,10 +139,15 @@ try {
   })()`);
 
   await open("/", "Deterministic real-time scheduling");
+  await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
+  const initial = await inspect(`({
+    visible: performance.now(),
+    wasm: performance.getEntriesByType("resource").find(entry => entry.name.endsWith(".wasm"))?.decodedBodySize
+  })`);
+  console.log(`Initial browser load: ${initial.visible.toFixed(1)} ms to visible home and diagram, WASM ${initial.wasm} bytes`);
   await command("Input.dispatchKeyEvent", { type: "rawKeyDown", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Tab", code: "Tab", windowsVirtualKeyCode: 9 });
   assert.ok(await inspect("document.activeElement.classList.contains('skip')"));
-  await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
   const facePoints = await inspect("document.querySelector('.processor-showcase polygon').getAttribute('points')");
   await inspect("document.querySelector('[aria-label=\"Orbit left\"]').click()");
   await until(() => inspect(`document.querySelector('.processor-showcase polygon').getAttribute('points') !== ${JSON.stringify(facePoints)}`));
@@ -152,11 +157,6 @@ try {
   await until(() => inspect("document.querySelector('.hero-preview img')?.naturalWidth > 0"));
   await inspect("document.querySelector('.processor-showcase .preview-head button').click()");
   await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
-  const initial = await inspect(`({
-    visible: performance.now(),
-    wasm: performance.getEntriesByType("resource").find(entry => entry.name.endsWith(".wasm"))?.decodedBodySize
-  })`);
-  console.log(`Initial browser load: ${initial.visible.toFixed(1)} ms to visible home and diagram, WASM ${initial.wasm} bytes`);
 
   await chooseTheme("dark");
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'dark'"));
