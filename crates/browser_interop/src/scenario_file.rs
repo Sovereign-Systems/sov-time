@@ -115,6 +115,22 @@ pub fn scenario_download_url(scenario: &Scenario<'_>) -> String {
     url
 }
 
+/// Clear a browser file input after taking ownership of the selected file.
+pub fn clear_file_selection(_element_id: &str) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+
+        if let Some(input) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.get_element_by_id(_element_id))
+            .and_then(|element| element.dyn_into::<web_sys::HtmlInputElement>().ok())
+        {
+            input.set_value("");
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::{

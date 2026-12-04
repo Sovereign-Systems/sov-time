@@ -2,7 +2,7 @@
 
 use dioxus::prelude::*;
 use sov_time_browser_interop::{
-    location, save_theme, set_description, set_title, theme_preference,
+    focus_element, location, save_theme, set_description, set_title, theme_preference,
 };
 
 use crate::{examples, pages, workbench};
@@ -98,6 +98,61 @@ pub(crate) fn example_from_query(query: &str) -> Option<&str> {
         .find_map(|parameter| parameter.strip_prefix("example="))
 }
 
+#[component]
+fn SiteHeader(page: Page, theme: Signal<&'static str>) -> Element {
+    let mut menu_open = use_signal(|| false);
+    let pages = [
+        Page::Home,
+        Page::Workbench,
+        Page::Algorithms,
+        Page::Examples,
+        Page::Docs,
+        Page::Architecture,
+        Page::About,
+    ];
+    rsx! {
+        header { class: "site-header", "data-menu-open": "{menu_open}",
+            onkeydown: move |event: KeyboardEvent| {
+                if event.key() == Key::Escape && menu_open() {
+                    focus_element("mobile-menu");
+                    menu_open.set(false);
+                }
+            },
+            div { class: "nav-shell",
+                a { class: "wordmark", href: "/", img { src: "/brand/mark.svg", alt: "", width: "30", height: "30" } "SOV-TIME" }
+                button { r#type: "button", id: "mobile-menu", class: "secondary mobile-menu",
+                    aria_expanded: "{menu_open}", aria_controls: "primary-navigation",
+                    onclick: move |_| menu_open.toggle(),
+                    "Menu"
+                }
+                nav { id: "primary-navigation", class: "site-navigation", aria_label: "Main navigation",
+                    for item in pages {
+                        a { href: item.path(), aria_current: if item == page { Some("page") } else { None }, "{item.label()}" }
+                    }
+                    a { class: "source-link", href: REPOSITORY, "GitHub " span { aria_hidden: "true", "↗" } }
+                }
+                div { class: "theme-switch", role: "group", aria_label: "Color theme",
+                    for (value, label, icon) in [
+                        ("system", "System theme", "M2.5 3.5h15v10h-15zM7 17h6m-3-3.5V17"),
+                        ("light", "Light theme", "M10 2v2m0 12v2M2 10h2m12 0h2M4.3 4.3l1.4 1.4m8.6 8.6 1.4 1.4m0-11.4-1.4 1.4m-8.6 8.6-1.4 1.4M10 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"),
+                        ("dark", "Dark theme", "M16.7 12.2A7 7 0 0 1 7.8 3.3 7.1 7.1 0 1 0 16.7 12.2z"),
+                    ] {
+                        button { key: "{value}", r#type: "button", aria_label: label,
+                            aria_pressed: if theme() == value { "true" } else { "false" },
+                            "data-theme-choice": value,
+                            onclick: move |_| { save_theme(value); theme.set(value); },
+                            svg { view_box: "0 0 20 20", width: "20", height: "20", "aria-hidden": "true",
+                                path { d: icon, fill: "none", stroke: "currentColor", stroke_width: "1.45", stroke_linecap: "round", stroke_linejoin: "round" }
+                            }
+                        }
+                    }
+                }
+                a { class: "button header-launch", href: "/workbench", "Launch Workbench" }
+            }
+        }
+    }
+}
+
 /// Main product site and client workbench entry.
 pub fn app() -> Element {
     let current = use_hook(|| {
@@ -108,44 +163,12 @@ pub fn app() -> Element {
         (page, query)
     });
     let page = current.0;
-    let mut theme = use_signal(|| theme_preference().to_string());
-    let pages = [
-        Page::Home,
-        Page::Workbench,
-        Page::Algorithms,
-        Page::Examples,
-        Page::Docs,
-    ];
+    let theme = use_signal(theme_preference);
 
     rsx! {
         div { class: "site", "data-theme": "{theme}",
             a { class: "skip", href: "#content", "Skip to content" }
-            header { class: "site-header",
-                div { class: "nav-shell",
-                    a { class: "wordmark", href: "/", img { src: "/brand/mark.svg", alt: "", width: "30", height: "30" } "SOV-TIME" }
-                    nav { class: "site-navigation", aria_label: "Main navigation",
-                        for item in pages {
-                            a { href: item.path(), aria_current: if item == page { Some("page") } else { None }, "{item.label()}" }
-                        }
-                        a { href: REPOSITORY, "GitHub" }
-                    }
-                    label { class: "theme-picker",
-                        span { class: "sr-only", "Theme" }
-                        select { id: "theme", value: "{theme}", onchange: move |event| {
-                            let value = event.value();
-                            if matches!(value.as_str(), "system" | "dark" | "light") {
-                                save_theme(&value);
-                                theme.set(value);
-                            }
-                        },
-                            option { value: "system", "System theme" }
-                            option { value: "dark", "Dark" }
-                            option { value: "light", "Light" }
-                        }
-                    }
-                    a { class: "button header-launch", href: "/workbench", "Launch Workbench" }
-                }
-            }
+            SiteHeader { page, theme }
             main { id: "content", tabindex: "-1",
                 match page {
                     Page::Home => pages::home(),
@@ -170,7 +193,7 @@ pub fn app() -> Element {
                     a { class: "wordmark", href: "/", img { src: "/brand/mark.svg", alt: "", width: "28", height: "28" } "SOV-TIME" }
                     nav { aria_label: "Project",
                         for item in [Page::Architecture, Page::About] {
-                            a { href: item.path(), aria_current: if item == page { Some("page") } else { None }, "{item.label()}" }
+                            a { href: item.path(), "{item.label()}" }
                         }
                         a { href: "{REPOSITORY}/blob/main/CONTRIBUTING.md", "Contribute" }
                         a { href: "{REPOSITORY}/security", "Security" }

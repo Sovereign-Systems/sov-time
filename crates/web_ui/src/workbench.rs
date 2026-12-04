@@ -2,7 +2,8 @@
 
 use dioxus::prelude::*;
 use sov_time_browser_interop::{
-    MAX_SCENARIO_BYTES, ScenarioFile, decode_scenario_file, format_task_rows, parse_task_text,
+    MAX_SCENARIO_BYTES, ScenarioFile, clear_file_selection, decode_scenario_file, format_task_rows,
+    parse_task_text,
 };
 use sov_time_contracts::Policy;
 
@@ -55,8 +56,11 @@ pub(crate) fn Workbench(example: String) -> Element {
                     h2 { "Scenario configuration" }
                     div { class: "scenario-actions",
                         label { "Load example"
-                            select { id: "example-picker", value: "", onchange: move |event| {
+                            select { id: "example-picker", value: "", disabled: loading(), onchange: move |event| {
                                 if let Some(file) = crate::examples::load(&event.value()) {
+                                    pending.set(None);
+                                    clear_pending.set(false);
+                                    file_status.set(String::new());
                                     draft.set(Draft::from_file(file));
                                     raw.set(String::new());
                                     message.set("Example loaded.".into());
@@ -77,6 +81,7 @@ pub(crate) fn Workbench(example: String) -> Element {
                                     let files = event.files();
                                     let Some(file) = files.first() else { return; };
                                     if loading() { return; }
+                                    clear_file_selection("scenario-file");
                                     pending.set(None);
                                     if usize::try_from(file.size()).map_or(true, |size| size > MAX_SCENARIO_BYTES) {
                                         file_status.set("Scenario file exceeds 65,536 bytes.".into());
@@ -111,6 +116,7 @@ pub(crate) fn Workbench(example: String) -> Element {
                                     let file = pending.write().take();
                                     if let Some(file) = file {
                                         draft.set(Draft::from_file(file));
+                                        clear_pending.set(false);
                                         raw.set(String::new());
                                         snapshot.set(None);
                                         file_status.set("Scenario imported.".into());
@@ -189,7 +195,8 @@ pub(crate) fn Workbench(example: String) -> Element {
                     }
                     div { class: "actions editor-actions",
                         button { r#type: "button", id: "add-task", class: "secondary", disabled: at_capacity, onclick: move |_| { draft.write().add(None); snapshot.set(None); }, "Add task" }
-                        button { r#type: "button", class: "ghost", onclick: move |_| {
+                        button { r#type: "button", class: "ghost", disabled: loading(), onclick: move |_| {
+                            pending.set(None); clear_pending.set(false); file_status.set(String::new());
                             draft.set(Draft::preset("basic")); raw.set(String::new()); snapshot.set(None); message.set("Scenario reset.".into());
                         }, "Reset" }
                         button { r#type: "button", class: "ghost", disabled: task_count == 0, onclick: move |_| clear_pending.set(true), "Clear tasks" }

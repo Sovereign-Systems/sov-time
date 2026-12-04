@@ -43,6 +43,22 @@ pub fn set_description(_description: &str) {
     }
 }
 
+/// Restore keyboard focus to the named control.
+pub fn focus_element(_element_id: &str) {
+    #[cfg(target_arch = "wasm32")]
+    {
+        use wasm_bindgen::JsCast;
+
+        if let Some(element) = web_sys::window()
+            .and_then(|window| window.document())
+            .and_then(|document| document.get_element_by_id(_element_id))
+            .and_then(|element| element.dyn_into::<web_sys::HtmlElement>().ok())
+        {
+            let _ = element.focus();
+        }
+    }
+}
+
 /// Whether this document can enter fullscreen.
 pub fn fullscreen_available() -> bool {
     #[cfg(target_arch = "wasm32")]

@@ -85,14 +85,14 @@ mod tests {
 mod scenario_file;
 
 pub use scenario_file::{
-    MAX_SCENARIO_BYTES, ScenarioFile, ScenarioFileError, decode_scenario_file,
-    encode_scenario_file, format_task_rows, scenario_download_url,
+    MAX_SCENARIO_BYTES, ScenarioFile, ScenarioFileError, clear_file_selection,
+    decode_scenario_file, encode_scenario_file, format_task_rows, scenario_download_url,
 };
 
 mod navigation;
 pub use navigation::{
-    fullscreen_available, location, save_theme, set_description, set_title, theme_preference,
-    toggle_fullscreen,
+    focus_element, fullscreen_available, location, save_theme, set_description, set_title,
+    theme_preference, toggle_fullscreen,
 };
 
 mod clock;

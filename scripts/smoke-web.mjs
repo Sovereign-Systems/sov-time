@@ -152,11 +152,11 @@ try {
     await viewport(width);
     assert.ok(await inspect("document.documentElement.scrollWidth <= innerWidth + 1"), `No page overflow at ${width}px`);
   };
-  const chooseTheme = async (theme) => inspect(`(() => {
-    const selector = document.querySelector("#theme");
-    selector.value = ${JSON.stringify(theme)};
-    selector.dispatchEvent(new Event("change", { bubbles: true }));
-  })()`);
+  const chooseTheme = async (theme) => inspect(`document.querySelector('[data-theme-choice=' + ${JSON.stringify(theme)} + ']').click()`);
+  const key = async (key, windowsVirtualKeyCode, text) => {
+    await command("Input.dispatchKeyEvent", { type: "keyDown", key, windowsVirtualKeyCode, text });
+    await command("Input.dispatchKeyEvent", { type: "keyUp", key, windowsVirtualKeyCode });
+  };
 
   await open("/", "Deterministic real-time scheduling");
   await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
@@ -177,6 +177,31 @@ try {
   await until(() => inspect("document.querySelector('.hero-preview img')?.naturalWidth > 0"));
   await inspect("document.querySelector('.processor-showcase .preview-head button').click()");
   await until(() => inspect("document.querySelectorAll('.processor-showcase polygon').length > 20"));
+
+  await viewport(360);
+  await inspect("document.querySelector('.skip').focus()");
+  await key("Enter", 13, "\r");
+  await until(() => inspect("document.activeElement?.id === 'content' && location.hash === '#content'"));
+  assert.ok(await inspect("document.querySelector('main').getBoundingClientRect().top >= document.querySelector('.site-header').offsetHeight - 1"));
+  await inspect("document.querySelector('#mobile-menu').focus({preventScroll:true}); window.scrollTo(0, 430)");
+  await until(() => inspect("window.scrollY > 0 && Math.abs(document.querySelector('.site-header').getBoundingClientRect().top) < 1"));
+  assert.ok(await inspect("document.querySelector('#mobile-menu').matches(':focus-visible')"));
+  await key("Enter", 13, "\r");
+  await until(() => inspect("document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'true' && document.querySelector('#primary-navigation').getBoundingClientRect().height > 0"));
+  await key("Tab", 9);
+  assert.ok(await inspect("document.activeElement?.closest('#primary-navigation') !== null"));
+  await key("Escape", 27);
+  await until(() => inspect("document.activeElement?.id === 'mobile-menu' && document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'false'"));
+  await inspect("document.querySelector('[data-theme-choice=light]').focus()");
+  await key("Enter", 13, "\r");
+  await until(() => inspect("document.querySelector('.site').dataset.theme === 'light' && document.querySelector('[data-theme-choice=light]').getAttribute('aria-pressed') === 'true'"));
+  await chooseTheme("system");
+  await until(() => inspect("document.querySelector('[data-theme-choice=system]').getAttribute('aria-pressed') === 'true'"));
+  await viewport(1280);
+  const navPoint = await inspect("(() => { const r = document.querySelector('#primary-navigation a[href=\"/docs\"]').getBoundingClientRect(); return {x:r.x+r.width/2,y:r.y+r.height/2}; })()");
+  await command("Input.dispatchMouseEvent", { type: "mouseMoved", ...navPoint });
+  assert.ok(await inspect("document.querySelector('#primary-navigation a[href=\"/docs\"]').matches(':hover')"));
+  await open("/", routes[0][2]);
 
   const verifyResponse = async (path, status, mime, shell = false) => {
     const response = await fetch(new URL(path, url), { redirect: "manual" });
@@ -329,6 +354,7 @@ try {
   await inspect("document.querySelector('button[type=submit]').click()");
   await until(() => inspect("document.querySelector('[role=status]').textContent.includes('Schedulable')"));
   assert.ok(await inspect("document.querySelectorAll('tbody tr').length > 0"));
+  assert.deepEqual(await inspect("Array.from(document.querySelectorAll('.result-facts dd'), item => item.textContent)"), ["2", "20", "20", "11", "15"]);
 
   const downloadDirectory = join(profile, "downloads");
   await send("Browser.setDownloadBehavior", { behavior: "allow", downloadPath: downloadDirectory });
@@ -341,6 +367,19 @@ try {
     }
   });
   assert.equal(downloaded, "SOV-TIME,1\nedf,20,4096,4096,1024\n1,1,4,2\n2,1,5,5\n");
+  const { root } = await command("DOM.getDocument");
+  const { nodeId: importNode } = await command("DOM.querySelector", { nodeId: root.nodeId, selector: "#scenario-file" });
+  const exportedPath = join(downloadDirectory, "sov-time-edf-20ticks.sov-time");
+  await command("DOM.setFileInputFiles", { nodeId: importNode, files: [exportedPath] });
+  await until(() => inspect("Boolean(document.querySelector('#apply-import'))"));
+  assert.equal(await inspect("document.querySelector('#scenario-file').files.length"), 0);
+  await inspect("Array.from(document.querySelectorAll('.import-preview button')).find(button => button.textContent === 'Cancel').click()");
+  await until(() => inspect("document.querySelector('.import-preview') === null"));
+  await command("DOM.setFileInputFiles", { nodeId: importNode, files: [exportedPath] });
+  await until(() => inspect("Boolean(document.querySelector('#apply-import'))"));
+  await inspect("document.querySelector('#apply-import').click()");
+  await until(() => inspect("document.body.textContent.includes('Scenario imported.')"));
+  assert.equal(await inspect("decodeURIComponent(document.querySelector('a[download]').getAttribute('href').split(',').slice(1).join(','))"), downloaded);
 
   const sendFile = async (text) => inspect(`(() => {
     const scenario = document.querySelector('#scenario-file');
@@ -383,6 +422,9 @@ try {
   assert.ok(await inspect("decodeURIComponent(document.querySelector('a[download]').getAttribute('href')).includes('4294967295,1,18446744073709551615,9007199254740993')"));
   await sendFile(" ".repeat(65_537));
   await until(() => inspect("document.body.textContent.includes('Scenario file exceeds 65,536 bytes.')"));
+  assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
+  await sendFile("SOV-TIME,99\n");
+  await until(() => inspect("document.body.textContent.includes('Invalid scenario file')"));
   assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
 
   const submitByKeyboard = async () => {
