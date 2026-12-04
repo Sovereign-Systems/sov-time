@@ -133,16 +133,16 @@ Candidate:
 No partial ratio is returned.
 
 ### Fixed-priority response-time analysis
-Owner: analysis/response_time.rs after final actual-syntax/effect classification confirms the planned FULLSTACK_DOMAIN_MODULE role.
+Current owner: `analysis/proof.rs::fixed_priority`. The earlier planned `analysis/response_time.rs` path is not the implemented owner.
 
 Candidate typed execution failures:
 - checked arithmetic overflow;
 - checked representation/conversion failure.
 
-Proof-budget exhaustion is not an execution error; it is Inconclusive with bounded progress payload.
+Proof-budget exhaustion is not an execution error; the current public result is `Inconclusive(BudgetExhausted)` with no progress payload. A direct domain caller retains its supplied `Budget` and can inspect remaining units; the hosted `AnalysisReport` does not expose progress. Any future progress payload requires a separately justified consumer contract.
 
 ### EDF demand-bound analysis
-Owner: analysis/demand_bound.rs after final actual-syntax/effect classification confirms the planned FULLSTACK_DOMAIN_MODULE role.
+Current owner: `analysis/proof.rs::edf`. The earlier planned `analysis/demand_bound.rs` path is not the implemented owner.
 
 Candidate typed execution failures:
 - busy-period arithmetic overflow;

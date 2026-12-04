@@ -1,0 +1,43 @@
+# Qualification-only workspace; it is not a production workspace member.
+[workspace]
+resolver = "3"
+
+[package]
+name = "sov-time-core-oracle"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.99.1"
+publish = false
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+sov-time-domain = { path = "../../crates/domain" }
+wasm-bindgen = "=0.2.130"
+
+[profile.release]
+opt-level = 3
+debug = false
+debug-assertions = false
+overflow-checks = false
+panic = "abort"
+lto = false
+codegen-units = 16
+incremental = false
+strip = "none"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+[lints.clippy]
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+arithmetic_side_effects = "deny"
+indexing_slicing = "deny"

@@ -272,18 +272,23 @@ Callers should handle `Result` explicitly. The current foundation does not use s
 
 For mutable accounting types, a failed transition leaves the observable state unchanged. For checked arithmetic, failure returns the exact applicable `TimeArithmeticError` instead of wrapping or saturating.
 
-## Not available yet
+## Implemented public surfaces and development status
 
-The following are not part of the current public API:
+The domain exports bounded `analyze` and `simulate` operations. The finite
+simulation contract is described below. `sov-time-application` exports
+`analyze_scenario` and `simulate_scenario` for structurally admitted scenarios.
 
-- ready queues;
-- deterministic simulation APIs;
-- import/export contract codecs;
-- browser interoperability;
-- web UI;
-- a published supported release/install contract.
+`sov-time-browser-interop` exports `parse_task_text` and `TaskTextError`, together
+with the versioned `decode_scenario_file` / `encode_scenario_file` codecs and
+related adapter functions. Parser syntax admission is separate from contract
+validation and the final domain task invariants.
 
-Do not infer these APIs from scaffold paths, design documents, or roadmap text.
+The browser product implements Home, Workbench, Algorithms, Examples,
+Documentation, Architecture, and About. Product routes are distinct from a
+promise of a stable published Rust API or supported release/install contract;
+the candidate remains in development. Ready-queue internals are not a public
+API, and no additional queue API is implied by implementation or historical
+scaffold paths.
 
 ## Related documentation
 

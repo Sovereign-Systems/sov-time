@@ -242,12 +242,9 @@ The public project direction plans a Rust/WASM browser interface. The current Fu
 
 Architecture does not make a framework version or framework choice normative.
 
-Framework admission remains F07-owned and requires current evidence for requirement fit, exact version/pin, rendering model, interop model, maintenance posture, security/advisory state, supply-chain profile, performance/bundle budget, and migration cost.
+The implemented framework and lockfile do not themselves establish completed framework admission. Qualification still requires current evidence for requirement fit, exact version/pin, rendering model, interop model, maintenance posture, security/advisory state, supply-chain profile, performance/bundle budget, and migration cost.
 
-Until F07 framework admission is completed:
-- Dioxus stays confined to the UI and browser entry packages;
-- no framework dependency is permitted in DOMAIN, CONTRACTS, or APPLICATION;
-- member manifests remain unmodified.
+The current dependency boundary confines Dioxus to the UI and browser entry packages. DOMAIN, CONTRACTS, and APPLICATION remain free of framework dependencies. Historical F07 planning statements about unmodified manifests do not describe the implemented candidate. Current qualification status must come from exact scoped evidence; this architecture description grants no admission or approval.
 
 ## 8. Trust-boundary data flow
 
