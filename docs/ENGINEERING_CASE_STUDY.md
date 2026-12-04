@@ -39,7 +39,10 @@ standalone WASM harness, outside the product workspace.
 ## From correction to delivery evidence
 
 The parser now lives in the browser adapter that owns its resource and syntax
-contract. Public imports and parsing behavior were preserved. The build
+contract. Public imports and parsing behavior were preserved. A deterministic
+codec campaign checked 1,000 valid round trips and 10,000 single edits. Native
+checks distinguish a valid spelling change from a typed rejection, and the
+browser verifies representative byte, task and numeric bounds. The build
 controller validates effective inputs and every expected output file before
 promoting a fresh generation. The controlled path detects undeclared Cargo
 profile overrides and input drift. Development startup uses the same

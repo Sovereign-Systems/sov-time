@@ -4,7 +4,7 @@ project_id = "SOV-TIME"
 measurement_state = "CURRENT_PHYSICAL_RUST_SOURCE_BYTES"
 audited_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
 audited_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
-source_set_sha256 = "343a9854be9e5e620bf1130567f00277b8671eeb1fe1489ff2a6a3d5507b4f60"
+source_set_sha256 = "77cb1d2450c37d8f46ee81006e3f2e028897c1311f27375574555dc04b68cb63"
 source_set_algorithm = "SHA256 of UTF-8 compact JSON sorted [path,sha256] pairs plus LF; physical Rust source only, not full Git tree"
 
 [[source]]
@@ -109,10 +109,10 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "browser_interop.tests.task_text_contract"
 path = "crates/browser_interop/tests/task_text_contract.rs"
-sha256 = "639e65f841a1fb60f1ea6384c8422bc57917fb5e6e37f3e831ac1fc016f93a3a"
-git_blob_sha = "66a231b1351b5ba330257a3a57e7c1d0f4d54932"
-bytes = 5267
-lines = 170
+sha256 = "54a131ca1780864bab32cee5f2c295cb595405b12197b74aeb18b6861b3f7cc2"
+git_blob_sha = "4894a1b3c4e821d0778719348d1bd25269f32ed3"
+bytes = 17534
+lines = 501
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]

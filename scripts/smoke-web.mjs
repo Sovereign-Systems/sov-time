@@ -524,10 +524,11 @@ try {
   await until(() => inspect("document.body.textContent.includes('Scenario imported.')"));
   assert.equal(await inspect("decodeURIComponent(document.querySelector('a[download]').getAttribute('href').split(',').slice(1).join(','))"), downloaded);
 
-  const sendFile = async (text) => inspect(`(() => {
+  const sendFile = async (content) => inspect(`(() => {
     const scenario = document.querySelector('#scenario-file');
     const files = new DataTransfer();
-    files.items.add(new File([${JSON.stringify(text)}], 'input.sov-time'));
+    const input = ${JSON.stringify(content)};
+    files.items.add(new File([typeof input === "string" ? input : Uint8Array.from(input)], 'input.sov-time'));
     scenario.files = files.files;
     scenario.dispatchEvent(new Event('change', { bubbles: true }));
   })()`);
@@ -569,6 +570,36 @@ try {
   await sendFile("SOV-TIME,99\n");
   await until(() => inspect("document.body.textContent.includes('Invalid scenario file')"));
   assert.equal(await inspect("document.querySelector('#policy').value"), "dm");
+  const boundedHeader = "SOV-TIME,1\nedf,18446744073709551615,1048576,65536,16384\n";
+  for (const [body, expectedCount] of [
+    [boundedHeader.padEnd(65_535), 0],
+    [boundedHeader.padEnd(65_536), 0],
+    [boundedHeader + "\u00a0".repeat(Math.floor((65_536 - boundedHeader.length) / 2)), 0],
+    ...[31, 32].map(count => [
+      boundedHeader + Array.from({length: count}, (_, id) => `\n${id},1,4,4\n`).join(""),
+      count,
+    ]),
+  ]) {
+    await sendFile(body);
+    await until(() => inspect(`document.querySelector('.import-preview p')?.textContent
+      .includes(${JSON.stringify(`Horizon 18446744073709551615 · ${expectedCount} tasks`)})`));
+    await inspect("Array.from(document.querySelectorAll('.import-preview button')).find(button => button.textContent === 'Cancel').click()");
+    await until(() => inspect("!document.querySelector('.import-preview')"));
+  }
+  for (const [body, expected] of [
+    [[255], "InvalidEncoding"],
+    [boundedHeader + Array.from({length: 33}, (_, id) => `\n${id},1,4,4\n`).join(""), "TooManyTasks"],
+    ["SOV-TIME,1\nedf,0,1048577,1,1\n0,1,1,1\n", "AnalysisBudget"],
+    ["SOV-TIME,1\nedf,0,1,65537,1\n0,1,1,1\n", "StepBudget"],
+    ["SOV-TIME,1\nedf,0,1,1,16385\n0,1,1,1\n", "TimelineCapacity"],
+    ["SOV-TIME,1\nedf,18446744073709551616,1,1,1\n", "InvalidOptions"],
+  ]) {
+    await sendFile(body);
+    await until(() => inspect(`document.body.textContent.includes(${JSON.stringify(expected)})`));
+    assert.ok(await inspect("!document.querySelector('.import-preview')"));
+    assert.equal(await inspect("document.querySelector('#task-0-2').value"), "18446744073709551615");
+  }
+  console.log("Browser codec boundaries passed for exact bytes, UTF-8, task limits and option caps.");
 
   const submitByKeyboard = async () => {
     await inspect("document.querySelector('button[type=submit]').focus()");

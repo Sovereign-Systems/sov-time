@@ -9,15 +9,15 @@ are available under the workflow's individual runs. [GitHub Actions](https://git
 
 | Scope | Observed result |
 | --- | --- |
-| Native workspace | 168 tests in debug and 168 tests in release, including integration tests and doctests. Rustfmt, native Clippy, WASM Clippy and rustdoc completed. |
+| Native workspace | 170 tests in debug and 170 tests in release, including integration tests and doctests. Rustfmt, native Clippy, WASM Clippy and rustdoc completed. |
 | Independent scheduling oracle | Debug, optimized native and actual browser/WASM runs covered 33,408 base policy cases, 57 order/policy checks, 456 endpoints and the resource, arithmetic, committed-prefix and admission boundary suites. |
 | Source records | 64 physical Rust sources map to unique source identities. The record covers 55 invariants and 32 retired paths. |
 | Startup and build | The development startup test passed reuse, occupied-port reporting and repair after binary truncation. Sixteen controller tests exercised invalidation, failed promotion and physical export. |
 | Docker and Chromium | The container's 15 web files matched the verified export. Chromium passed routing, themes, responsive layout, exact scenario data, timelines, playback and the three blocked startup fetches. |
 | Accessibility | All 24 required states were audited. axe-core 4.11.1 reported zero automated violations and six incomplete contrast checks. |
-| Kubernetes | Kustomize and kubeconform verified the Deployment and Service against digest-bound Kubernetes 1.33.1 schemas. Cloud-local kind could not start because the rootless host lacked systemd delegation. |
-| Security | RustSec checked 325 locked dependencies. Gitleaks scanned history and staged changes. Controller, archive, parser and browser failure cases provide scoped defensive regression evidence. |
-| Rebuild | Two fresh Cargo build stages on one host produced identical inventories for all 15 web files. The hosted workflow also compares a separately built distribution. |
+| Kubernetes | Kustomize and kubeconform verified the Deployment and Service against digest-bound Kubernetes 1.33.1 schemas. A hosted temporary kind cluster passed rollout and the browser gate. Cloud-local kind required systemd delegation. |
+| Security | RustSec checked 325 locked dependencies. Gitleaks scanned history and staged changes. The codec campaign verified 1,000 round trips and 10,000 single edits in native debug and release. Chromium also exercised the import size, encoding and option boundaries. |
+| Rebuild | Two fresh Cargo build stages on one host produced identical inventories for all 15 web files. The hosted workflow independently rebuilt and matched the 15 file identities across separate runners. |
 
 The local browser run used Chromium 156 on Linux with hardware acceleration
 disabled. The raw WASM was 1,479,808 bytes, or 364,092 bytes through `gzip -n`.
