@@ -31,3 +31,24 @@ The 3D work starts at `a818fdd843c572224353dddad2e1fadc133afe58`. Keep the sched
 - In CI, gate changes on the native matrix, target-specific WASM checks, headless browser workflows, documentation checks, and dependency policy. Build a versioned release artifact once, verify its digest and provenance, and promote the same artifact through delivery.
 - Build a multi-stage Docker image for the qualified delivery architecture. Verify it runs as non-root, serves correct WASM MIME types and security headers, and answers health probes. Provide Kubernetes deployment and service manifests with probes, resource requests and limits, and a restricted security context. Validate against a test cluster before release and document rollback to a prior digest.
 - Review each verified diff, stage explicit paths, make a focused commit, and use a normal fast-forward push to `main`. Check the remote revision after publication. Keep standards, handoffs, and session records local.
+
+## December 4 corrective engineering mission
+
+The corrective work starts at `24f9a1100b88d1f76821d26a0125ae60c8ccc6d6`. Keep the
+browser-only product and exact scheduling domain. Review the closure package
+without executing its tooling on intake.
+
+- Reconcile physical sources, invariants, ownership and public API contracts.
+  Preserve parser behavior and verify it through the original public facade.
+- Run the independent reference against native debug/release targets and the
+  actual WASM browser harness. Count test functions separately from semantic cases.
+- Bind tools and profiles, verify output before atomic publication, and exercise
+  reuse, failure, and repair through the normal startup command.
+- Run Chromium against the Docker delivery, retain all 24 axe receipts, and
+  validate rendered Kubernetes objects against pinned schemas. Run a temporary
+  cluster where supported.
+- Retain exact source and artifact identities, component and license evidence,
+  scan results, unresolved acceptance rows, and the independent handoff in
+  local SESSION-RECORDS. Refresh the browser captures and case study.
+- Publish verified commits to main. Independent qualification and production
+  release remain separate decisions.

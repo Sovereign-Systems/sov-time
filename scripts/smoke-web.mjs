@@ -85,10 +85,19 @@ const accessibilityReceipts = [];
 const dist = resolve(process.argv[2] ?? ".local/web-dist");
 const server = createStaticServer(dist);
 
+function navigationTransition(error) {
+  return ["Inspected target navigated or closed", "Execution context was destroyed.",
+    "Cannot find context with specified id"].includes(error.message);
+}
+
 async function until(operation) {
   for (let attempt = 0; attempt < 150; attempt += 1) {
-    const value = await operation();
-    if (value) return value;
+    try {
+      const value = await operation();
+      if (value) return value;
+    } catch (error) {
+      if (!navigationTransition(error)) throw error;
+    }
     await delay(100);
   }
   throw new Error("Timed out waiting for browser state");
@@ -169,6 +178,16 @@ try {
     const result = await command("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
     assert.equal(result.exceptionDetails, undefined);
     return result.result.value;
+  };
+  const clickPageLink = async (selector) => {
+    try {
+      const result = await command("Runtime.evaluate", {
+        expression: `document.querySelector(${JSON.stringify(selector)}).click()`,
+      });
+      assert.equal(result.exceptionDetails, undefined);
+    } catch (error) {
+      if (!navigationTransition(error)) throw error;
+    }
   };
   await command("Page.bringToFront");
   await command("Runtime.enable");
@@ -346,7 +365,7 @@ try {
     await open(otherPath, otherHeading);
     const start = await command("Page.getNavigationHistory");
     const back = start.entries[start.currentIndex].id;
-    await inspect(`document.querySelector(${JSON.stringify(homeLink(path))}).click()`);
+    await clickPageLink(homeLink(path));
     await until(() => inspect(current));
     const after = await command("Page.getNavigationHistory");
     const forward = after.entries[after.currentIndex].id;
@@ -374,7 +393,7 @@ try {
     await command("Page.bringToFront");
     await until(() => inspect(`Boolean(document.querySelector(${JSON.stringify(homeLink(path))}))`));
     const beforeClick = await inspect("performance.timeOrigin");
-    await inspect(`document.querySelector(${JSON.stringify(homeLink(path))}).click()`);
+    await clickPageLink(homeLink(path));
     await until(() => inspect(`performance.timeOrigin !== ${beforeClick}
       && !document.querySelector('#startup-shell') && (${current})`));
     assert.ok(await inspect("document.querySelector('meta[name=description]').content.length > 36"));
@@ -437,7 +456,7 @@ try {
   await until(() => inspect("document.querySelector('.site')?.dataset.theme === 'light'"));
   assert.ok(await inspect("Boolean(document.querySelector('a[href=\"/workbench?example=maximum\"]'))"));
   await screenshot("examples.webp");
-  await inspect("document.querySelector('a[href=\"/workbench?example=compare\"]').click()");
+  await clickPageLink('a[href="/workbench?example=compare"]');
   await until(() => inspect("location.pathname === '/workbench' && document.querySelector('#policy')?.value === 'rm'"));
   await command("Page.reload");
   await until(() => inspect("document.querySelector('#policy')?.value === 'rm'"));
@@ -800,7 +819,7 @@ try {
   const fixtures = await inspect("Array.from(document.querySelectorAll('.example'), card => ({url:card.querySelector('a').getAttribute('href'), scenario:card.querySelector('pre').textContent.trim()}))");
   assert.ok(fixtures.length >= 13);
   for (const { url: fixtureUrl, scenario } of fixtures) {
-    await inspect("document.querySelector('a[href=\"' + " + JSON.stringify(fixtureUrl) + " + '\"]').click()");
+    await clickPageLink(`a[href=${JSON.stringify(fixtureUrl)}]`);
     await until(() => inspect("location.pathname + location.search === " + JSON.stringify(fixtureUrl) + " && document.querySelector('#policy') !== null"));
     const [, options, ...tasks] = scenario.split("\n");
     const actual = await inspect("({ options: ['#policy','#horizon','#bound-1','#bound-2','#bound-3'].map(id=>document.querySelector(id).value).join(','), tasks: Array.from(document.querySelectorAll('.task-fields'), row=>Array.from(row.querySelectorAll('input'),field=>field.value).join(',')) })");
@@ -831,6 +850,7 @@ try {
       && document.querySelector("#startup-title")?.textContent === ${JSON.stringify(heading)}
       && !!document.querySelector("#startup-shell a[href]")
       && !document.querySelector("#main .site")`));
+    if (asset === "/wasm/sov_time_web.js") await screenshot("startup-recovery", "#startup-shell");
     await command("Fetch.disable");
     interception = undefined;
     console.log(`Startup recovery verified for a blocked ${asset} request.`);

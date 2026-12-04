@@ -1,35 +1,36 @@
-# Final candidate verification
+# Corrected delivery candidate
 
-Run `bash scripts/start-web.sh` from the repository root after installing the pinned Rust, WASM and Node.js tooling. It checks the local distribution and prints its loopback URL. [Deployment guide](DEPLOYMENT.md)
+This report describes local technical verification of the corrective changes
+developed from baseline `24f9a1100b88d1f76821d26a0125ae60c8ccc6d6`.
+The branch remains a development candidate. The exact hosted runner results
+are available under the workflow's individual runs. [GitHub Actions](https://github.com/Sovereign-Systems/sov-time/actions/workflows/verify.yml)
 
-## Product verification
+## Verification observed
 
-- Chromium verified all seven routes through direct entry, links, refresh, Back and Forward, and new tabs. Checks covered the sticky header during scroll, the skip link, mobile menu touch and keyboard activation, Escape focus restoration, theme persistence, fragment links after WASM initialization, and missing asset responses.
-- Route checks covered 360, 768, 1280 and 1920 pixels in both themes. axe-core reported zero automated violations in the audited states. Automated contrast checks remained incomplete for parts of the hero grid and some camera glyphs.
-- Browser regressions checked the real scenario download, byte-exact reimport, reselection of the same file, malformed and oversized imports, and every published scenario link. Native examples check the documented mathematical outcomes.
-- The default workload still covers 20 ticks with two tasks, 11 idle ticks and 15 committed segments. Under equivalent comparison inputs, EDF and DM cover 20 ticks with six idle ticks and 15 segments. RM records the miss of Task 2 at tick 1 and commits one segment.
-- Browser checks verify exact 2D and 3D selection through the end of the trace and timestamps above the JavaScript safe-integer range. Closing 3D, changing policy and handling a hidden document all released the running interval. Headless and isolated windowed Chromium exercised the in-page expanded layout after the native fullscreen request did not complete. Native fullscreen remains unverified on a physical desktop.
+| Scope | Observed result |
+| --- | --- |
+| Native workspace | 168 tests in debug and 168 tests in release, including integration tests and doctests. Rustfmt, native Clippy, WASM Clippy and rustdoc completed. |
+| Independent scheduling oracle | Debug, optimized native and actual browser/WASM runs covered 33,408 base policy cases, 57 order/policy checks, 456 endpoints and the resource, arithmetic, committed-prefix and admission boundary suites. |
+| Source records | 64 physical Rust sources map to unique source identities. The record covers 55 invariants and 32 retired paths. |
+| Startup and build | The development startup test passed reuse, occupied-port reporting and repair after binary truncation. Sixteen controller tests exercised invalidation, failed promotion and physical export. |
+| Docker and Chromium | The container's 15 web files matched the verified export. Chromium passed routing, themes, responsive layout, exact scenario data, timelines, playback and the three blocked startup fetches. |
+| Accessibility | All 24 required states were audited. axe-core 4.11.1 reported zero automated violations and six incomplete contrast checks. |
+| Kubernetes | Kustomize and kubeconform verified the Deployment and Service against digest-bound Kubernetes 1.33.1 schemas. Cloud-local kind could not start because the rootless host lacked systemd delegation. |
+| Security | RustSec checked 325 locked dependencies. Gitleaks scanned history and staged changes. Controller, archive, parser and browser failure cases provide scoped defensive regression evidence. |
+| Rebuild | Two fresh Cargo build stages on one host produced identical inventories for all 15 web files. The hosted workflow also compares a separately built distribution. |
 
-## Build and security evidence
+The local browser run used Chromium 156 on Linux with hardware acceleration
+disabled. The raw WASM was 1,479,808 bytes, or 364,092 bytes through `gzip -n`.
+The browser distribution contained 1,648,560 bytes across 15 files. The WASM
+SHA-256 was `f6c6ff6b98eaacabfe5f51160adab5b7bcd5829e595b2dc306fd1c67071d774c`.
 
-Rust 1.99.1 formatting, check, build, 160 workspace tests, native and WASM Clippy, and rustdoc passed. RustSec checked the 325 resolved dependencies. Gitleaks checked repository history and staged text changes. Daybreak remained unavailable to this workspace. A second same-toolchain release build produced byte-identical static files. The domain, application, contracts and dependency lockfile match the starting revision.
+## Remaining qualification evidence
 
-The delivery workflow tests the loopback startup, runs Chromium against a restricted NGINX container, validates the Kubernetes resources and exercises a temporary deployment. On main it uploads a verified static distribution and manifests. [GitHub Actions](https://github.com/Sovereign-Systems/sov-time/actions/workflows/verify.yml)
+The owner’s Fedora bridge reached an older checked-out revision. The repaired
+startup command was verified in cloud Linux. Qualification still needs the
+corrected revision on Fedora, the adopted browser/device matrix, the manual
+contrast evidence, an approved performance and memory envelope, and the
+independently provisioned controlled-build and canonical observer records.
 
-## Performance sample
-
-Both builds used Chromium on Linux with graphics acceleration disabled and the pinned release toolchain. The observations are individual smoke-run samples and include polling by DevTools. The compressed distribution is a normalized tar archive through `gzip -n`.
-
-| Observation | Baseline `80eeddd` | Candidate |
-| --- | ---: | ---: |
-| Raw WASM bytes | 1,347,844 | 1,470,528 |
-| Gzipped WASM bytes | 341,228 | 362,852 |
-| Complete distribution bytes | 1,508,214 | 1,636,399 |
-| Gzipped distribution bytes | 409,001 | 431,090 |
-| Navigation to visible home and processor | 317.6 ms | 374.2 ms |
-| Keyboard submit to initial timeline with 32 tasks | 25.2 ms | 34.7 ms |
-| Open the 3D window for the 32-task workload | 12.0 ms | 10.1 ms |
-
-The workbench reuses the bounded projection while the camera and segment window are fixed. In a separate 1.2-second DM playback probe, sampled renderer task time was 38.5 ms on the baseline and 49.3 ms on the candidate. Used V8 heap at 3D open was approximately 1.71 MB and 1.79 MB respectively. These samples do not establish a performance gain, a full accounting of WASM memory, or timing on low-spec hardware.
-
-[Product screenshots](PRODUCT_EXPERIENCE.md#screenshots) · [Recorded browser demo](assets/sov-time-3d-demo.mp4) · [3D and playback controls](3D_EXPERIENCE.md)
+See the [engineering case study](ENGINEERING_CASE_STUDY.md), [deployment
+guide](DEPLOYMENT.md), and [test procedure](TESTING.md).

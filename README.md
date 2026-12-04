@@ -24,6 +24,8 @@ SOV-TIME is an engineering workbench for embedded systems engineers, researchers
 
 [3D homepage](docs/assets/3d-home.webp) · [3D scheduling explorer](docs/assets/3d-workbench.webp) · [10-second browser demonstration](docs/assets/sov-time-3d-demo.mp4) · [Mobile screenshot](docs/assets/workbench-mobile.webp)
 
+[Engineering case study](docs/ENGINEERING_CASE_STUDY.md) · [Delivery candidate verification](docs/FINAL_CANDIDATE.md)
+
 ## Quick start
 
 From the repository root, with Node.js 24 and the pinned Rust toolchain:
