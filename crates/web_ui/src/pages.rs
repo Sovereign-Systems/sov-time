@@ -15,6 +15,7 @@ fn SchedulingDemo() -> Element {
     let workload = crate::examples::load("compare");
     rsx! {
         section { class: "panel product-demo", aria_label: "Live scheduling demonstration",
+            id: "live-comparison",
             div { class: "demo-header",
                 div {
                     h2 { "Run one workload under three policies." }
@@ -57,7 +58,7 @@ pub(crate) fn home() -> Element {
                         p { class: "lede", "Analyze, simulate, and understand periodic real-time workloads with a bounded scheduling engine running directly in your browser." }
                         div { class: "actions",
                             a { class: "button", href: "/workbench", "Launch Workbench" }
-                            a { class: "button secondary", href: REPO, "Explore source code" }
+                            a { class: "button secondary", href: "#live-comparison", "Try the live comparison" }
                         }
                         ul { class: "hero-facts", li { "EDF / RM / DM" } li { "Single processor" } li { "Exact integer ticks" } }
                     }

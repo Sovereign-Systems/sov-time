@@ -59,6 +59,23 @@ pub fn focus_element(_element_id: &str) {
     }
 }
 
+/// Follow a product fragment once the client has rendered its destination.
+pub fn scroll_to_initial_fragment() {
+    #[cfg(target_arch = "wasm32")]
+    if let Some(window) = web_sys::window()
+        && let Ok(fragment) = window.location().hash()
+        && let Some(
+            id @ ("content" | "live-comparison" | "edf" | "rm" | "dm" | "collaboration"
+            | "scenario-results"),
+        ) = fragment.strip_prefix('#')
+        && let Some(element) = window
+            .document()
+            .and_then(|document| document.get_element_by_id(id))
+    {
+        element.scroll_into_view();
+    }
+}
+
 /// Whether this document can enter fullscreen.
 pub fn fullscreen_available() -> bool {
     #[cfg(target_arch = "wasm32")]

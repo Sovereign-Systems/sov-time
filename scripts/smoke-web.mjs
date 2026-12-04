@@ -20,8 +20,9 @@ async function until(operation) {
 
 const profile = await mkdtemp(join(tmpdir(), "sov-time-chromium-"));
 await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
-const flags = ["--headless", "--disable-dev-shm-usage", "--no-first-run",
+const flags = ["--disable-dev-shm-usage", "--no-first-run",
   "--remote-debugging-pipe", `--user-data-dir=${profile}`, "about:blank"];
+if (process.env.CHROMIUM_HEADED !== "1") flags.unshift("--headless");
 if (process.env.CHROMIUM_NO_SANDBOX === "1") flags.unshift("--no-sandbox");
 if (process.env.CHROMIUM_DISABLE_GPU === "1") flags.unshift("--disable-gpu");
 const chrome = spawn(process.env.CHROMIUM ?? "chromium", flags, {
@@ -192,6 +193,16 @@ try {
   assert.ok(await inspect("document.activeElement?.closest('#primary-navigation') !== null"));
   await key("Escape", 27);
   await until(() => inspect("document.activeElement?.id === 'mobile-menu' && document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'false'"));
+  const mobileMenu = await inspect("(() => { const r = document.querySelector('#mobile-menu').getBoundingClientRect(); return { x:r.x+r.width/2, y:r.y+r.height/2 }; })()");
+  const mainTop = await inspect("document.querySelector('main').getBoundingClientRect().top");
+  await command("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
+  await command("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [mobileMenu] });
+  await command("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await until(() => inspect("document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'true'"));
+  assert.equal(await inspect("document.querySelector('main').getBoundingClientRect().top"), mainTop);
+  await command("Emulation.setTouchEmulationEnabled", { enabled: false });
+  await key("Escape", 27);
+  await until(() => inspect("document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'false'"));
   await inspect("document.querySelector('[data-theme-choice=light]').focus()");
   await key("Enter", 13, "\r");
   await until(() => inspect("document.querySelector('.site').dataset.theme === 'light' && document.querySelector('[data-theme-choice=light]').getAttribute('aria-pressed') === 'true'"));
@@ -290,8 +301,10 @@ try {
     }
   }
   await auditAccessibility("home, dark");
+  const markerStart = await inspect("document.querySelector('.processor-showcase .stage-marker').getAttribute('cx')");
   await inspect("document.querySelector('.scene-parts button:last-child').click()");
   await until(() => inspect("document.querySelector('.processor-showcase .scene-detail').textContent.includes('Trace output')"));
+  assert.notEqual(await inspect("document.querySelector('.processor-showcase .stage-marker').getAttribute('cx')"), markerStart);
   await viewport(360);
   await command("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 1 });
   const demoButton = await inspect("(() => { const button = document.querySelector('#run-demo'); button.scrollIntoView({block:'center'}); const rect = button.getBoundingClientRect(); return {x: rect.left + rect.width / 2, y: rect.top + rect.height / 2}; })()");
@@ -457,6 +470,11 @@ try {
   await open("/workbench?example=compare", "Scheduling workbench");
   await inspect("document.querySelector('#compare').click()");
   await until(() => inspect("document.querySelectorAll('[aria-label=\"Policy comparison\"] tbody tr').length === 3"));
+  assert.deepEqual(await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] tbody tr'), row => Array.from(row.cells, cell => cell.textContent.trim()))"), [
+    ["EDF", "Schedulable", "Completed through tick 20.", "20", "6", "15"],
+    ["RM", "Unschedulable", "Task 2 missed its deadline at tick 1.", "1", "0", "1"],
+    ["DM", "Schedulable", "Completed through tick 20.", "20", "6", "15"],
+  ]);
   await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'RM').click()");
   await until(() => inspect("document.querySelector('[role=status]')?.textContent.includes('Task 2 missed its deadline at tick 1.')"));
   assert.ok(await inspect("document.querySelector('.plot-miss') !== null"));
@@ -498,24 +516,30 @@ try {
     await command("Input.dispatchKeyEvent", { type: "keyDown", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
     await command("Input.dispatchKeyEvent", { type: "keyUp", key: "Enter", code: "Enter", windowsVirtualKeyCode: 13 });
   };
-  if (await inspect("document.fullscreenEnabled")) {
+  const fullscreenEnabled = await inspect("document.fullscreenEnabled");
+  if (process.env.SOV_TIME_REQUIRE_FULLSCREEN === "1") assert.ok(fullscreenEnabled);
+  if (fullscreenEnabled) {
     await command("Emulation.clearDeviceMetricsOverride");
     await fullscreen();
     const fullscreenState = await until(() => inspect("document.fullscreenElement?.id === 'trace-explorer' ? 'native' : document.querySelector('.trace-explorer [role=status]')?.textContent.includes('fullscreen') ? 'unavailable' : ''"));
+    if (process.env.SOV_TIME_REQUIRE_FULLSCREEN === "1") assert.equal(fullscreenState, "native");
     if (fullscreenState === "native") {
       await fullscreen();
       await until(() => inspect("document.fullscreenElement === null"));
     } else {
-      assert.ok(await inspect("Boolean(document.querySelector('#trace-exact') && document.querySelector('.plot-segment'))"));
+      assert.ok(await inspect("document.querySelector('.trace-explorer').dataset.expanded === 'true' && Boolean(document.querySelector('#trace-exact') && document.querySelector('.plot-segment'))"));
     }
     console.log("Browser fullscreen result:", fullscreenState);
     await viewport(1440, 1420);
     if (fullscreenState === "unavailable") {
-      await inspect("document.querySelector('#spatial-toggle').click()");
-      await until(() => inspect("document.querySelector('.trace-explorer') === null"));
-      await inspect("document.querySelector('#spatial-toggle').click()");
-      await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
+      await fullscreen();
+      await until(() => inspect("document.querySelector('.trace-explorer').dataset.expanded === 'false' && document.querySelector('#trace-current')?.textContent === '0'"));
     }
+  } else {
+    await inspect("document.querySelector('#trace-fullscreen').click()");
+    await until(() => inspect("document.querySelector('.trace-explorer').dataset.expanded === 'true'"));
+    await inspect("document.querySelector('#trace-fullscreen').click()");
+    await until(() => inspect("document.querySelector('.trace-explorer').dataset.expanded === 'false'"));
   }
   await setInput("trace-exact", "1");
   await inspect("Array.from(document.querySelectorAll('.trace-controls button')).find(button => button.textContent === 'Go to tick').click()");
@@ -553,7 +577,27 @@ try {
   await inspect("document.querySelector('#trace-play').click()");
   await assertNoOverflow(360);
   await auditAccessibility("3D playback, dark mobile");
+  // Observe the real registrations while triggering the visibility event deterministically.
+  await inspect("(() => { const set = window.setInterval.bind(window); const clear = window.clearInterval.bind(window); window.traceTimers = new Set(); window.setInterval = (callback, ms) => { const id = set(callback, ms); if (ms === 100) window.traceTimers.add(id); return id; }; window.clearInterval = id => { window.traceTimers.delete(id); clear(id); }; })()");
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("window.traceTimers.size === 1"));
+  const hiddenAt = await inspect("(() => { Object.defineProperty(document, 'hidden', { configurable:true, value:true }); document.dispatchEvent(new Event('visibilitychange')); return document.querySelector('#trace-current').textContent; })()");
+  await until(() => inspect("window.traceTimers.size === 0 && document.querySelector('.trace-state').textContent === 'Paused'"));
+  await delay(280);
+  assert.equal(await inspect("document.querySelector('#trace-current').textContent"), hiddenAt);
+  await inspect("delete document.hidden");
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("window.traceTimers.size === 1"));
   await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("window.traceTimers.size === 0 && document.querySelector('.trace-explorer') === null"));
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("document.querySelector('#trace-current')?.textContent === '0'"));
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("window.traceTimers.size === 1"));
+  await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'RM').click()");
+  await until(() => inspect("window.traceTimers.size === 0 && document.querySelector('.trace-explorer') === null"));
+  await inspect("Array.from(document.querySelectorAll('[aria-label=\"Policy comparison\"] button')).find(button => button.textContent === 'DM').click()");
+  await until(() => inspect("document.querySelector('.proof-outcome h3').textContent === 'DM analysis'"));
 
   await auditAccessibility("comparison workbench, dark");
   await viewport(360, 940);
@@ -631,7 +675,7 @@ try {
 
   for (const [example, analysis, simulation] of [
     ["proof-budget", "Inconclusive", "Completed through tick 20."],
-    ["trace-capacity", "Schedulable", "Timeline filled after 1 segments at tick 1."],
+    ["trace-capacity", "Schedulable", "Timeline filled after 1 segment at tick 1."],
     ["maximum", "Schedulable", "Completed through tick 64."],
   ]) {
     await selectValue("#example-picker", example);
@@ -640,6 +684,22 @@ try {
     await until(() => inspect("document.querySelector('.run-summary')?.textContent.includes(" + JSON.stringify(simulation) + ")"));
     assert.equal(await inspect("document.querySelector('.verdict').textContent"), analysis);
   }
+
+  await open("/examples", "Learn from a workload");
+  const fixtures = await inspect("Array.from(document.querySelectorAll('.example'), card => ({url:card.querySelector('a').getAttribute('href'), scenario:card.querySelector('pre').textContent.trim()}))");
+  assert.ok(fixtures.length >= 13);
+  for (const { url: fixtureUrl, scenario } of fixtures) {
+    await inspect("document.querySelector('a[href=\"' + " + JSON.stringify(fixtureUrl) + " + '\"]').click()");
+    await until(() => inspect("location.pathname + location.search === " + JSON.stringify(fixtureUrl) + " && document.querySelector('#policy') !== null"));
+    const [, options, ...tasks] = scenario.split("\n");
+    const actual = await inspect("({ options: ['#policy','#horizon','#bound-1','#bound-2','#bound-3'].map(id=>document.querySelector(id).value).join(','), tasks: Array.from(document.querySelectorAll('.task-fields'), row=>Array.from(row.querySelectorAll('input'),field=>field.value).join(',')) })");
+    assert.deepEqual(actual, { options, tasks }, fixtureUrl);
+    await open("/examples", "Learn from a workload");
+  }
+
+  await viewport(360);
+  await open("/about#collaboration", "An open engineering");
+  await until(() => inspect("(() => { const target = document.querySelector('#collaboration').getBoundingClientRect(); return window.scrollY > 0 && target.top >= document.querySelector('.site-header').offsetHeight && target.top < innerHeight; })()"));
 
   assert.deepEqual(runtimeErrors, []);
   process.stdout.write("Browser smoke passed: routes, themes, task editing, exact files, policies, comparison, timeline, keyboard and four viewport widths.\n");

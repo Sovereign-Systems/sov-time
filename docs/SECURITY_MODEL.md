@@ -9,7 +9,7 @@ SOV-TIME is under active development. Current checks include RustSec advisory re
 
 This document describes the active client application trust boundaries and the scope of its security checks.
 
-The local loopback server and NGINX serve a page shell for known routes and keep absent assets in their own HTTP 404 path. Both use an explicit same-origin content policy and disable MIME sniffing. The optional trace player bounds the displayed window, owns its only repeating timer while playing and suppresses updates when the document reports hidden. Fullscreen access is limited to the explorer, requested through a user action and guarded by a bounded wait for the browser response. [Deployment candidate verification](HARDENING_VERIFICATION.md)
+The local loopback server and NGINX serve a page shell for known routes and keep absent assets in their own HTTP 404 path. Both use an explicit same-origin content policy and disable MIME sniffing. The optional trace player bounds the displayed window and owns its interval and visibility listener only while playing. It releases both when the document becomes hidden or the player closes. Fullscreen access is limited to the explorer and initiated by a user action. The in-page expanded view handles request timeout. [Deployment candidate verification](HARDENING_VERIFICATION.md)
 
 ## Security objectives
 

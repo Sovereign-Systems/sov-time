@@ -1,5 +1,7 @@
 // sovereign-rust/v1 {"id":"web_ui.showcase","purpose":"Present the illustrative processor and inspect the actual component graph."}
 
+use std::rc::Rc;
+
 use crate::scene::{Block, Scene};
 use dioxus::prelude::*;
 
@@ -80,6 +82,27 @@ pub(crate) fn ProcessorShowcase() -> Element {
                 "Illustrative engineering detail.",
             ),
             Block::new(
+                [-4.5, -2.05, -0.47],
+                [3.6, 0.1, 0.08],
+                "#377d91",
+                "PCB trace",
+                "A substrate path under the ready queue.",
+            ),
+            Block::new(
+                [4.5, 2.05, -0.47],
+                [3.6, 0.1, 0.08],
+                "#377d91",
+                "PCB trace",
+                "A substrate path under the trace output.",
+            ),
+            Block::new(
+                [-4.75, 1.92, -0.47],
+                [2.9, 0.1, 0.08],
+                "#377d91",
+                "PCB trace",
+                "A substrate path alongside the contacts.",
+            ),
+            Block::new(
                 [0.0, 2.6, -0.42],
                 [10.2, 0.11, 0.12],
                 "#497fa2",
@@ -98,7 +121,7 @@ pub(crate) fn ProcessorShowcase() -> Element {
                 ));
             }
         }
-        scene
+        Rc::<[Block]>::from(scene)
     });
     rsx! {
         figure { class: "hero-preview processor-showcase",
@@ -106,7 +129,7 @@ pub(crate) fn ProcessorShowcase() -> Element {
                 button { class: "secondary", r#type: "button", aria_pressed: "{three_d}", onclick: move |_| three_d.toggle(), if three_d() { "Show 2D illustration" } else { "Open 3D illustration" } }
             }
             if three_d() {
-                Scene { name: "Illustrative 3D processor", blocks, selected: selected(), on_select: move |index| selected.set(index) }
+                Scene { name: "Illustrative 3D processor", blocks, selected: selected(), show_marker: matches!(selected(), 2 | 3 | 8), on_select: move |index| selected.set(index) }
                 div { class: "scene-parts", role: "group", aria_label: "Illustrative processor objects",
                     for (index, label) in [(3, "Ready queue"), (2, "Execution"), (8, "Trace output")] {
                         button { key: "{index}", r#type: "button", class: "ghost", aria_pressed: if selected() == index { "true" } else { "false" }, onclick: move |_| selected.set(index), "{label}" }
@@ -168,6 +191,13 @@ const CONNECTIONS: [&[usize]; 7] = [&[1], &[2], &[3, 4, 5], &[5, 6], &[5], &[], 
 pub(crate) fn ArchitectureExplorer() -> Element {
     let mut selected = use_signal(|| 2_usize);
     let connections = CONNECTIONS.get(selected()).copied().unwrap_or_default();
+    let referenced_by = CONNECTIONS
+        .iter()
+        .enumerate()
+        .filter(|(_, targets)| targets.contains(&selected()))
+        .filter_map(|(index, _)| COMPONENTS.get(index).map(|(name, _, _)| *name))
+        .collect::<Vec<_>>()
+        .join(", ");
     rsx! {
         section { class: "panel architecture",
             h2 { "Architecture explorer" }
@@ -187,6 +217,9 @@ pub(crate) fn ArchitectureExplorer() -> Element {
                     h3 { "{name}" }
                     p { "{detail}" }
                     p { class: "mono", "{links}" }
+                    if !referenced_by.is_empty() {
+                        p { class: "note", "Referenced by {referenced_by}." }
+                    }
                 }
             }
         }

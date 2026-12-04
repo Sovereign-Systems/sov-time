@@ -180,17 +180,42 @@ pub(crate) fn stop_message(reason: SimulationTermination) -> String {
         SimulationTermination::StepBudgetExhausted {
             covered_until,
             steps_completed,
-        } => format!(
-            "Step budget exhausted after {steps_completed} steps at tick {}.",
-            covered_until.ticks()
-        ),
+        } => {
+            let unit = if steps_completed == 1 {
+                "step"
+            } else {
+                "steps"
+            };
+            format!(
+                "Step budget exhausted after {steps_completed} {unit} at tick {}.",
+                covered_until.ticks()
+            )
+        }
         SimulationTermination::TimelineCapacityExhausted {
             covered_until,
             segments_written,
-        } => format!(
-            "Timeline filled after {segments_written} segments at tick {}.",
-            covered_until.ticks()
-        ),
+        } => {
+            let unit = if segments_written == 1 {
+                "segment"
+            } else {
+                "segments"
+            };
+            format!(
+                "Timeline filled after {segments_written} {unit} at tick {}.",
+                covered_until.ticks()
+            )
+        }
+    }
+}
+
+fn simulation_status(reason: SimulationTermination) -> (&'static str, &'static str) {
+    match reason {
+        SimulationTermination::CompletedHorizon { .. } => ("Horizon complete", "good"),
+        SimulationTermination::DeadlineMiss { .. } => ("Deadline miss", "bad"),
+        SimulationTermination::StepBudgetExhausted { .. }
+        | SimulationTermination::TimelineCapacityExhausted { .. } => {
+            ("Incomplete trace", "caution")
+        }
     }
 }
 
@@ -252,24 +277,32 @@ pub(crate) fn ResultsPanel(
             }
         }
         div { role: "status", class: "run-summary",
-            h3 { "{policy_name(run.policy)} analysis" }
-            match &run.analysis {
-                Ok(report) => {
-                    let outcome = report.outcome();
-                    rsx! {
-                        p { class: "verdict {decision_class(outcome)}", "{decision(outcome)}" }
-                        p { "{evidence(outcome)}" }
-                        if !matches!(outcome, AnalysisOutcome::Unschedulable(AnalysisWitness::Utilization { .. })) {
-                            p { class: "note", "The current result provides no exact utilization witness." }
+            div { class: "outcome-card proof-outcome",
+                h3 { "{policy_name(run.policy)} analysis" }
+                match &run.analysis {
+                    Ok(report) => {
+                        let outcome = report.outcome();
+                        rsx! {
+                            p { class: "verdict {decision_class(outcome)}", "{decision(outcome)}" }
+                            p { "{evidence(outcome)}" }
+                            if !matches!(outcome, AnalysisOutcome::Unschedulable(AnalysisWitness::Utilization { .. })) {
+                                p { class: "note", "The current result provides no exact utilization witness." }
+                            }
                         }
                     }
+                    Err(error) => rsx! { p { class: "verdict bad", "Execution failure" } p { "{failure(error)}" } },
                 }
-                Err(error) => rsx! { p { class: "error", "Analysis execution failure. {failure(error)}" } },
             }
-            h3 { "Simulation" }
-            match &run.simulation {
-                Ok(report) => rsx! { p { "{stop_message(report.termination())}" } },
-                Err(error) => rsx! { p { class: "error", "Simulation execution failure. {failure(error)}" } },
+            div { class: "outcome-card simulation-outcome",
+                h3 { "Finite simulation" }
+                match &run.simulation {
+                    Ok(report) => {
+                        let stop = report.termination();
+                        let (label, tone) = simulation_status(stop);
+                        rsx! { p { class: "verdict {tone}", "{label}" } p { "{stop_message(stop)}" } }
+                    }
+                    Err(error) => rsx! { p { class: "verdict bad", "Execution failure" } p { "{failure(error)}" } },
+                }
             }
         }
         dl { class: "result-facts", aria_label: "Selected policy evidence",

@@ -2,7 +2,8 @@
 
 use dioxus::prelude::*;
 use sov_time_browser_interop::{
-    focus_element, location, save_theme, set_description, set_title, theme_preference,
+    focus_element, location, save_theme, scroll_to_initial_fragment, set_description, set_title,
+    theme_preference,
 };
 
 use crate::{examples, pages, workbench};
@@ -162,6 +163,7 @@ pub fn app() -> Element {
         set_description(page.description());
         (page, query)
     });
+    use_effect(scroll_to_initial_fragment);
     let page = current.0;
     let theme = use_signal(theme_preference);
 

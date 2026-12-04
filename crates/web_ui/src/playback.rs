@@ -23,6 +23,24 @@ struct Trace {
     missed: Option<(u32, u64)>,
 }
 
+#[derive(PartialEq)]
+struct TraceWindow {
+    segments: Vec<TimelineSegment>,
+    blocks: Rc<[Block]>,
+    start: u64,
+    end: u64,
+    previous: Option<u64>,
+    next: Option<u64>,
+}
+
+impl TraceWindow {
+    fn segment_start(&self, block: usize) -> Option<u64> {
+        self.segments
+            .get(block.checked_sub(1)?)
+            .map(|segment| segment.start().ticks())
+    }
+}
+
 fn limit(end: u64) -> u128 {
     phase_for_tick(end)
 }
@@ -86,7 +104,7 @@ fn trace_blocks(
     miss: Option<u64>,
     start: u64,
     end: u64,
-) -> Vec<Block> {
+) -> Rc<[Block]> {
     let mut blocks = vec![Block::new(
         [0.0, 0.0, -0.48],
         [12.4, 3.5, 0.32],
@@ -122,7 +140,7 @@ fn trace_blocks(
             format!("Recorded at tick {at}"),
         ));
     }
-    blocks
+    blocks.into()
 }
 
 #[component]
@@ -154,6 +172,63 @@ pub(crate) fn Playback(
     let mut clock_error = use_signal(|| false);
     let mut fullscreen_error = use_signal(|| false);
     let mut fullscreen_pending = use_signal(|| false);
+    let mut expanded = use_signal(|| false);
+    let active = use_memo(move || {
+        trace
+            .read()
+            .as_ref()
+            .map_or(0, |value| active_index(&value.segments, tick_at(phase())))
+    });
+    let page = use_memo(move || {
+        let count = trace
+            .read()
+            .as_ref()
+            .map_or(0, |value| value.segments.len());
+        active()
+            .min(count.saturating_sub(1))
+            .checked_div(PAGE)
+            .unwrap_or_default()
+            .saturating_mul(PAGE)
+    });
+    let window = use_memo(move || {
+        let trace = trace.read();
+        let data = trace.as_ref()?;
+        let offset = page();
+        let segments: Vec<_> = data
+            .segments
+            .iter()
+            .skip(offset)
+            .take(PAGE)
+            .copied()
+            .collect();
+        let start = segments
+            .first()
+            .map_or(0, |segment| segment.start().ticks());
+        let end = segments
+            .last()
+            .map_or(start, |segment| segment.end().ticks());
+        let previous = offset
+            .checked_sub(PAGE)
+            .and_then(|index| data.segments.get(index));
+        let next = offset
+            .checked_add(PAGE)
+            .and_then(|index| data.segments.get(index));
+        let blocks = trace_blocks(
+            &segments,
+            &data.colors,
+            data.missed.map(|(_, at)| at),
+            start,
+            end,
+        );
+        Some(TraceWindow {
+            segments,
+            blocks,
+            start,
+            end,
+            previous: previous.map(|segment| segment.start().ticks()),
+            next: next.map(|segment| segment.start().ticks()),
+        })
+    });
     let clock = use_hook(|| Rc::new(RefCell::new(None::<PlaybackClock>)));
     let on_unmount = Rc::clone(&clock);
     use_drop(move || {
@@ -162,14 +237,17 @@ pub(crate) fn Playback(
     use_effect(move || {
         let _ = clock.borrow_mut().take();
         if running() {
-            let handle = PlaybackClock::start(move || {
-                let end = trace.peek().as_ref().map_or(0, |trace| trace.end);
-                let next = advance(*phase.peek(), end, *rate.peek());
-                phase.set(next);
-                if next == limit(end) {
-                    running.set(false);
-                }
-            });
+            let handle = PlaybackClock::start(
+                move || {
+                    let end = trace.peek().as_ref().map_or(0, |trace| trace.end);
+                    let next = advance(*phase.peek(), end, *rate.peek());
+                    phase.set(next);
+                    if next == limit(end) {
+                        running.set(false);
+                    }
+                },
+                move || running.set(false),
+            );
             if handle.is_none() {
                 clock_error.set(true);
                 running.set(false);
@@ -182,28 +260,14 @@ pub(crate) fn Playback(
     let Some(trace) = data.as_ref() else {
         return rsx! {};
     };
+    let window_data = window.read();
+    let Some(view) = window_data.as_ref() else {
+        return rsx! {};
+    };
     let end = trace.end;
     let tick = tick_at(phase());
-    let active = active_index(&trace.segments, tick);
-    let last_index = trace.segments.len().saturating_sub(1);
-    let page_start = active
-        .min(last_index)
-        .checked_div(PAGE)
-        .unwrap_or_default()
-        .saturating_mul(PAGE);
-    let segments: Vec<_> = trace
-        .segments
-        .iter()
-        .skip(page_start)
-        .take(PAGE)
-        .copied()
-        .collect();
-    let start = segments
-        .first()
-        .map_or(0, |segment| segment.start().ticks());
-    let page_end = segments
-        .last()
-        .map_or(start, |segment| segment.end().ticks());
+    let active = active();
+    let page_start = page();
     let selected = if active >= trace.segments.len() {
         0
     } else {
@@ -213,27 +277,20 @@ pub(crate) fn Playback(
         .checked_div(u128::from(end))
         .unwrap_or_default()
         .min(SEEK_UNITS);
-    let previous = page_start
-        .checked_sub(PAGE)
-        .and_then(|index| trace.segments.get(index))
-        .map(|segment| segment.start().ticks());
-    let next = page_start
-        .checked_add(PAGE)
-        .and_then(|index| trace.segments.get(index))
-        .map(|segment| segment.start().ticks());
-    let blocks = trace_blocks(
-        &segments,
-        &trace.colors,
-        trace.missed.map(|(_, at)| at),
-        start,
-        page_end,
-    );
     let active_segment = trace.segments.get(active);
     let active_name = active_segment.map_or_else(
         || "End of committed trace".into(),
         |segment| segment_name(segment.state()),
     );
     let at_end = tick == end;
+    let playback_state = if running() {
+        "Playing"
+    } else if at_end {
+        "Trace complete"
+    } else {
+        "Paused"
+    };
+    let native_fullscreen = fullscreen_available();
     let policy_label = policy_name(policy);
     let active_task = active_segment.and_then(|segment| match segment.state() {
         ProcessorState::Idle => None,
@@ -241,10 +298,13 @@ pub(crate) fn Playback(
     });
 
     rsx! {
-        section { id: EXPLORER_ID, class: "trace-explorer", aria_label: "Spatial trace playback",
-            h3 { "3D scheduling explorer" }
+        section { id: EXPLORER_ID, class: "trace-explorer", aria_label: "Spatial trace playback", "data-expanded": "{expanded}",
+            div { class: "trace-heading",
+                h3 { "3D scheduling explorer" }
+                span { class: "trace-state", aria_live: "polite", "{playback_state}" }
+            }
             p { class: "note", "{policy_label} · One processor · Committed coverage through tick {end}" }
-            div { class: "trace-controls",
+            div { class: "trace-controls trace-transport", role: "group", aria_label: "Playback controls",
                 button { r#type: "button", id: "trace-play", disabled: end == 0,
                     onclick: move |_| {
                         clock_error.set(false);
@@ -255,10 +315,12 @@ pub(crate) fn Playback(
                 }
                 button { r#type: "button", class: "secondary", onclick: move |_| { running.set(false); phase.set(0); }, "Restart" }
                 button { r#type: "button", id: "trace-back", class: "secondary", disabled: tick == 0, onclick: move |_| {
-                    running.set(false); phase.set(phase_for_tick(step_tick(tick, end, false)));
+                    let next = step_tick(tick_at(*phase.peek()), end, false);
+                    running.set(false); phase.set(phase_for_tick(next));
                 }, "Back one tick" }
                 button { r#type: "button", id: "trace-next", class: "secondary", disabled: at_end, onclick: move |_| {
-                    running.set(false); phase.set(phase_for_tick(step_tick(tick, end, true)));
+                    let next = step_tick(tick_at(*phase.peek()), end, true);
+                    running.set(false); phase.set(phase_for_tick(next));
                 }, "Forward one tick" }
                 label { "Speed"
                     select { aria_label: "Playback speed", value: "{rate}", onchange: move |event| {
@@ -270,18 +332,31 @@ pub(crate) fn Playback(
                         option { value: "20", "4×" }
                     }
                 }
-                if fullscreen_available() {
-                    button { r#type: "button", id: "trace-fullscreen", class: "secondary", aria_disabled: "{fullscreen_pending}", onclick: move |_| async move {
-                        if fullscreen_pending() { return; }
+                button { r#type: "button", id: "trace-fullscreen", class: "secondary", aria_disabled: "{fullscreen_pending}", onclick: move |_| async move {
+                    if fullscreen_pending() { return; }
+                    fullscreen_error.set(false);
+                    if expanded() {
+                        expanded.set(false);
+                    } else if native_fullscreen {
                         fullscreen_pending.set(true);
-                        fullscreen_error.set(false);
-                        fullscreen_error.set(!toggle_fullscreen(EXPLORER_ID).await);
+                        if !toggle_fullscreen(EXPLORER_ID).await {
+                            fullscreen_error.set(true);
+                            expanded.set(true);
+                        }
                         fullscreen_pending.set(false);
-                    }, span { class: "enter-fullscreen", "Fullscreen" } span { class: "exit-fullscreen", "Exit fullscreen" } }
+                    } else {
+                        expanded.set(true);
+                    }
+                },
+                    if expanded() { "Restore explorer size" }
+                    else if native_fullscreen {
+                        span { class: "enter-fullscreen", "Fullscreen" }
+                        span { class: "exit-fullscreen", "Exit fullscreen" }
+                    } else { "Expand explorer" }
                 }
             }
             if clock_error() { p { role: "status", "Playback clock is unavailable. The seek and segment controls remain active." } }
-            if fullscreen_error() { p { role: "status", "The browser could not switch fullscreen mode." } }
+            if fullscreen_error() { p { role: "status", "Browser fullscreen is unavailable. The explorer is expanded in the page." } }
             label { class: "trace-seek", "Seek through trace"
                 input { id: "trace-range", r#type: "range", min: "0", max: "1000", step: "1", value: "{progress}", aria_valuetext: "Tick {tick} of {end}",
                     oninput: move |event| {
@@ -313,24 +388,24 @@ pub(crate) fn Playback(
             }
             Scene {
                 name: "3D committed processor timeline",
-                blocks,
+                blocks: Rc::clone(&view.blocks),
                 selected,
                 on_select: move |index: usize| {
-                    let data = trace_signal_read(snapshot, policy, page_start, index);
+                    let data = window.peek().as_ref().and_then(|view| view.segment_start(index));
                     if let Some(tick) = data { running.set(false); phase.set(phase_for_tick(tick)); }
                 },
             }
-            div { class: "trace-axis mono", span { "Tick {start}" } span { "Time →" } span { "Tick {page_end}" } }
+            div { class: "trace-axis mono", span { "Tick {view.start}" } span { "Time →" } span { "Tick {view.end}" } }
             div { class: "trace-controls",
                 label { "Select a segment"
                     select { id: "trace-segment", value: "{selected}", onchange: move |event| {
                         if let Ok(index) = event.value().parse::<usize>()
-                            && let Some(tick) = trace_signal_read(snapshot, policy, page_start, index) {
+                            && let Some(tick) = window.peek().as_ref().and_then(|view| view.segment_start(index)) {
                             running.set(false); phase.set(phase_for_tick(tick));
                         }
                     },
                         option { value: "0", selected: selected == 0, "Choose an interval" }
-                        for (index, segment) in segments.iter().enumerate() {
+                        for (index, segment) in view.segments.iter().enumerate() {
                             {
                                 let option = index.saturating_add(1);
                                 rsx! { option { key: "{option}", value: "{option}", selected: option == selected, "{segment_name(segment.state())} [{segment.start().ticks()}, {segment.end().ticks()})" } }
@@ -338,30 +413,15 @@ pub(crate) fn Playback(
                         }
                     }
                 }
-                if let Some(tick) = previous {
+                if let Some(tick) = view.previous {
                     button { r#type: "button", class: "secondary", onclick: move |_| { running.set(false); phase.set(phase_for_tick(tick)); }, "Previous 3D window" }
                 }
-                if let Some(tick) = next {
+                if let Some(tick) = view.next {
                     button { r#type: "button", class: "secondary", onclick: move |_| { running.set(false); phase.set(phase_for_tick(tick)); }, "Next 3D window" }
                 }
             }
         }
     }
-}
-
-fn trace_signal_read(
-    snapshot: Signal<Option<Result<Results, String>>>,
-    policy: Policy,
-    page: usize,
-    item: usize,
-) -> Option<u64> {
-    let offset = item.checked_sub(1).filter(|&offset| offset < PAGE)?;
-    let state = snapshot.read();
-    let (report, _) = state.as_ref()?.as_ref().ok()?.timeline(policy)?;
-    report
-        .segments()
-        .nth(page.checked_add(offset)?)
-        .map(|segment| segment.start().ticks())
 }
 
 #[cfg(test)]

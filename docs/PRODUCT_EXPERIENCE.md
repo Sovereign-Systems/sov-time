@@ -2,6 +2,8 @@
 
 SOV-TIME presents exact scheduling decisions and finite traces for the same admitted scenario. The product site includes the workbench, an example library, algorithm explanations, documentation, architecture, and public project information. The [deployment guide](DEPLOYMENT.md) documents local serving and the container and Kubernetes delivery paths.
 
+The sticky header holds the current page, a workbench shortcut and System, Light and Dark controls. On narrow viewports, **Menu** opens the same navigation links. Escape closes it and restores keyboard focus. The workbench puts execution settings and run controls above the task editor and offers **View results** after a run.
+
 ## Workbench
 
 | Area | What to use |

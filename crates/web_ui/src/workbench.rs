@@ -126,6 +126,52 @@ pub(crate) fn Workbench(example: String) -> Element {
                             }
                         }
                     }
+                    h3 { "Execution settings" }
+                    div { class: "bounds",
+                        label { r#for: "policy", "Scheduling policy"
+                            select { id: "policy", value: policy_id, onchange: move |event| {
+                                if let Some(policy) = select_policy(&event.value()) { draft.write().policy = policy; snapshot.set(None); }
+                            },
+                                option { value: "edf", "Earliest Deadline First (EDF)" }
+                                option { value: "rm", "Rate Monotonic (RM)" }
+                                option { value: "dm", "Deadline Monotonic (DM)" }
+                            }
+                        }
+                        label { r#for: "horizon", "Horizon (ticks)"
+                            input { id: "horizon", inputmode: "numeric", required: true, maxlength: 20, value: "{horizon}", oninput: move |event| { if let Some(bound) = draft.write().bounds.first_mut() { *bound = event.value(); } snapshot.set(None); } }
+                        }
+                    }
+                    p { class: "note", {match policy {
+                        Policy::EarliestDeadlineFirst => "EDF dispatches the ready job with the earliest absolute deadline.",
+                        Policy::RateMonotonic => "RM gives fixed priority to shorter periods.",
+                        Policy::DeadlineMonotonic => "DM gives fixed priority to shorter relative deadlines.",
+                    }} " Equal priorities are resolved by task ID." }
+                    details { id: "execution-bounds",
+                        summary { "Advanced resource bounds" }
+                        div { class: "bounds",
+                            for (index, label, value, maximum) in [(1, "Analysis budget", proof, 7), (2, "Step budget", steps, 5), (3, "Timeline capacity", slots, 5)] {
+                                label { key: "{index}", "{label}"
+                                    input { id: "bound-{index}", inputmode: "numeric", maxlength: maximum, value: "{value}", oninput: move |event| {
+                                        if let Some(bound) = draft.write().bounds.get_mut(index) { *bound = event.value(); }
+                                        snapshot.set(None);
+                                    } }
+                                }
+                            }
+                        }
+                        p { class: "note", "Maximums: 1,048,576 proof units · 65,536 simulation steps · 16,384 segments." }
+                    }
+                    div { class: "actions run-actions", role: "group", aria_label: "Run scenario",
+                        button { r#type: "submit", disabled: loading(), "Analyze and simulate" }
+                        button { r#type: "button", id: "compare", class: "secondary", disabled: loading(), onclick: move |_| {
+                            let result = execute(&draft.read(), true);
+                            selected.set(0);
+                            snapshot.set(Some(result));
+                        }, "Compare EDF / RM / DM" }
+                        if snapshot.read().is_some() { a { class: "download", href: "#scenario-results", "View results" } }
+                        if let Ok((url, name)) = &*download {
+                            a { class: "download", href: "{url}", download: "{name}", "Download scenario" }
+                        }
+                    }
                     div { class: "editor-heading",
                         h3 { "Task editor" }
                         span { class: "mono note", "{task_count} / {TASK_LIMIT}" }
@@ -234,53 +280,9 @@ pub(crate) fn Workbench(example: String) -> Element {
                         }
                     }
                     p { id: "editor-message", aria_live: "polite", "{message}" }
-                    h3 { "Execution settings" }
-                    div { class: "bounds",
-                        label { r#for: "policy", "Scheduling policy"
-                            select { id: "policy", value: policy_id, onchange: move |event| {
-                                if let Some(policy) = select_policy(&event.value()) { draft.write().policy = policy; snapshot.set(None); }
-                            },
-                                option { value: "edf", "Earliest Deadline First (EDF)" }
-                                option { value: "rm", "Rate Monotonic (RM)" }
-                                option { value: "dm", "Deadline Monotonic (DM)" }
-                            }
-                        }
-                        label { r#for: "horizon", "Horizon (ticks)"
-                            input { id: "horizon", inputmode: "numeric", required: true, maxlength: 20, value: "{horizon}", oninput: move |event| { if let Some(bound) = draft.write().bounds.first_mut() { *bound = event.value(); } snapshot.set(None); } }
-                        }
-                    }
-                    p { class: "note", {match policy {
-                        Policy::EarliestDeadlineFirst => "EDF dispatches the ready job with the earliest absolute deadline.",
-                        Policy::RateMonotonic => "RM gives fixed priority to shorter periods.",
-                        Policy::DeadlineMonotonic => "DM gives fixed priority to shorter relative deadlines.",
-                    }} " Equal priorities are resolved by task ID." }
-                    details { id: "execution-bounds",
-                        summary { "Advanced resource bounds" }
-                        div { class: "bounds",
-                            for (index, label, value, maximum) in [(1, "Analysis budget", proof, 7), (2, "Step budget", steps, 5), (3, "Timeline capacity", slots, 5)] {
-                                label { key: "{index}", "{label}"
-                                    input { id: "bound-{index}", inputmode: "numeric", maxlength: maximum, value: "{value}", oninput: move |event| {
-                                        if let Some(bound) = draft.write().bounds.get_mut(index) { *bound = event.value(); }
-                                        snapshot.set(None);
-                                    } }
-                                }
-                            }
-                        }
-                        p { class: "note", "Maximums: 1,048,576 proof units · 65,536 simulation steps · 16,384 segments." }
-                    }
-                    div { class: "actions",
-                        button { r#type: "submit", disabled: loading(), "Analyze and simulate" }
-                        button { r#type: "button", id: "compare", class: "secondary", disabled: loading(), onclick: move |_| {
-                            let result = execute(&draft.read(), true);
-                            selected.set(0);
-                            snapshot.set(Some(result));
-                        }, "Compare EDF / RM / DM" }
-                        if let Ok((url, name)) = &*download {
-                            a { class: "download", href: "{url}", download: "{name}", "Download scenario" }
-                        }
-                    }
+
                 }
-                section { class: "results-panel", aria_label: "Results",
+                section { id: "scenario-results", class: "results-panel", aria_label: "Results", tabindex: "-1",
                     h2 { "Results" }
                     ResultsPanel { snapshot, selected }
                 }

@@ -1,5 +1,7 @@
 // sovereign-rust/v1 {"id":"web_ui.scene","purpose":"Project bounded three-dimensional scenes and expose camera and object controls."}
 
+use std::rc::Rc;
+
 use dioxus::prelude::*;
 
 const MAX_BLOCKS: usize = 54;
@@ -41,18 +43,33 @@ struct Camera {
 impl Default for Camera {
     fn default() -> Self {
         Self {
-            azimuth: -0.38,
-            tilt: 0.55,
+            azimuth: -0.44,
+            tilt: 0.63,
             zoom: 1.0,
         }
     }
 }
 
+#[derive(PartialEq)]
 struct Face {
     object: usize,
     side: usize,
     depth: f64,
     points: String,
+}
+
+// The marker shares the camera projection and stays above its selected block.
+#[allow(clippy::arithmetic_side_effects)]
+fn marker(block: &Block, camera: Camera) -> (f64, f64) {
+    let [x, y, z] = block.center;
+    let [_, _, height] = block.size;
+    let (sin, cos) = camera.azimuth.sin_cos();
+    let (rise, run) = camera.tilt.sin_cos();
+    let scale = 38.0 * camera.zoom;
+    (
+        360.0 + (cos * x - sin * y) * scale,
+        143.0 + ((sin * x + cos * y) * rise - (z + height / 2.0 + 0.18) * run) * scale,
+    )
 }
 
 // These operations are exclusively visual coordinates bounded by the source mesh and camera.
@@ -125,26 +142,41 @@ fn adjust(camera: &mut Camera, bearing: f64, pitch: f64, magnification: f64) {
 #[component]
 pub(crate) fn Scene(
     name: &'static str,
-    blocks: Vec<Block>,
+    blocks: Rc<[Block]>,
     selected: usize,
+    #[props(default)] show_marker: bool,
     on_select: EventHandler<usize>,
 ) -> Element {
     let mut camera = use_signal(Camera::default);
-    let faces = project(&blocks, camera());
+    let faces = use_memo(use_reactive((&blocks,), move |(blocks,)| {
+        project(&blocks, camera())
+    }));
+    let faces = faces.read();
     let choice = blocks.get(selected);
     rsx! {
         div { class: "scene-view",
             svg { class: "scene-canvas", view_box: "0 0 720 290", role: "img", "aria-label": "{name}",
-                for face in faces {
+                for face in faces.iter() {
                     if let Some(block) = blocks.get(face.object) {
-                        polygon {
-                            key: "{face.object}-{face.side}",
-                            points: "{face.points}",
-                            class: "scene-face face-{face.side}",
-                            "data-selected": if face.object == selected { "true" } else { "false" },
-                            fill: block.tone,
-                            onclick: move |_| on_select.call(face.object),
+                        {
+                            let object = face.object;
+                            rsx! {
+                                polygon {
+                                    key: "{face.object}-{face.side}",
+                                    points: "{face.points}",
+                                    class: "scene-face face-{face.side}",
+                                    "data-selected": if face.object == selected { "true" } else { "false" },
+                                    fill: block.tone,
+                                    onclick: move |_| on_select.call(object),
+                                }
+                            }
                         }
+                    }
+                }
+                if let Some(block) = choice.filter(|_| show_marker) {
+                    {
+                        let (x, y) = marker(block, camera());
+                        rsx! { circle { class: "stage-marker", cx: "{x:.2}", cy: "{y:.2}", r: "5.5", "aria-hidden": "true" } }
                     }
                 }
             }

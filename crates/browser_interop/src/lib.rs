@@ -91,8 +91,8 @@ pub use scenario_file::{
 
 mod navigation;
 pub use navigation::{
-    focus_element, fullscreen_available, location, save_theme, set_description, set_title,
-    theme_preference, toggle_fullscreen,
+    focus_element, fullscreen_available, location, save_theme, scroll_to_initial_fragment,
+    set_description, set_title, theme_preference, toggle_fullscreen,
 };
 
 mod clock;
