@@ -48,7 +48,7 @@ These are Chromium captures of the working browser application. The interactive 
 | Documentation | [Browser quick start and replay guide](assets/docs.webp) |
 | Architecture | [Interactive component map](assets/3d-architecture.webp) |
 | About | [Engineering practice and collaboration](assets/about.webp) |
-| Mobile | [Task editor at 360 pixels](assets/workbench-mobile.webp) |
+| Mobile | [Scenario controls at 360 pixels](assets/workbench-mobile.webp) |
 
 ## Accessibility checks
 

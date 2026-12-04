@@ -282,7 +282,7 @@ See [Build and deploy the browser workbench](docs/DEPLOYMENT.md) for the runnabl
 - [Architecture](docs/ARCHITECTURE.md)
 - [3D experience and browser verification](docs/3D_EXPERIENCE.md)
 - [Product walkthrough](docs/PRODUCT_EXPERIENCE.md)
-- [Deployment candidate evidence and browser measurements](docs/HARDENING_VERIFICATION.md)
+- [Final candidate verification and performance](docs/FINAL_CANDIDATE.md)
 - [Project presentation drafts](docs/PROJECT_PRESENTATION.md)
 - [Design record](docs/DESIGN.md)
 - [Mathematical model](docs/MATHEMATICAL_MODEL.md)
