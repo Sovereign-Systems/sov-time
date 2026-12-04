@@ -318,3 +318,15 @@ input[type="range"] { accent-color: var(--accent); }
 .trace-axis { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .45rem; color: var(--mute); font-size: .76rem; overflow-wrap: anywhere; padding: .5rem .75rem; }
 .trace-readout { color: var(--text); overflow-wrap: anywhere; }
 .component-map button[data-connected="true"] { box-shadow: inset 3px 0 var(--positive); }
+
+/* The startup shell survives failure of bootstrap.js and its module graph. */
+.startup-shell { position: absolute; inset-inline: 0; max-width: 48rem; min-height: 0; margin: 3rem auto; padding: 1.5rem; }
+.startup-shell h1 { font-size: clamp(1.5rem, 4vw, 2.5rem); }
+.startup-shell a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* Keep short comparison labels and exact integers intact inside the owned scroller. */
+.table-scroll table.policy-comparison { min-width: 44rem; }
+.policy-comparison th, .policy-comparison td { overflow-wrap: normal; word-break: normal; }
+.policy-comparison thead th, .policy-comparison tbody th,
+.policy-comparison td:not(:nth-child(3)), .policy-comparison button { white-space: nowrap; }
+.policy-comparison td:nth-child(3) { min-width: 14rem; white-space: normal; }

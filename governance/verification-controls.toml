@@ -1,0 +1,247 @@
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.verification-controls/v1"
+project_id = "SOV-TIME"
+record_state = "EXECUTABLE_SPECIFICATION_NOT_EXECUTED_RECEIPTS"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+
+[[control]]
+id = "HC01"
+name = "Resolve exact source authority and work-item boundary"
+implementation_steps = ["Bind later explicit repository-mutation authorization to actual base commit/tree, allowed paths/effects and persisted SESSION-RECORDS. This specification is not that authorization.", "Record exact supplied standards and their raw digests; resolve current Constitution/Operating Doctrine eligibility and applicable peer admission/compatibility from the authorized source owner. Record absent actual source IDs as unresolved, never fabricate IDs or content.", "Use source hashes as evidence identity, not candidate-peer law or self-granted observer eligibility. Continue independent technical packages while authority-only claims remain blocked."]
+acceptance_oracle = "Each asserted source/admission/authorization resolves to current exact authoritative input; no permission, eligibility or historical execution is inferred from an audit file."
+required_evidence = ["authorized work item", "eligible source-resolution record", "standard identity manifest", "named unresolved blockers"]
+responsible_context = "Project authority / independent review"
+depends_on = []
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC02"
+name = "Bind the actual component/profile/build tuple model"
+implementation_steps = ["Replace stale lockfile-absent/zero-profile/current-head assertions with current facts. Retain browser CSR with no explicit API as sole product runtime; host tests/build tools/static hosting are distinct contexts.", "Keep the domain as a strict-foundation candidate until target proof closes; hosted app/UI allocation is allowed under its applicable context. No infrastructure-kernel classification is inferred.", "For each current native test, WASM release, docs and browser tuple bind source-set identity, host/target, actual selected features/cfg/profile flags, toolchain/sysroot, environment policy, artifact and check obligations. Add an explicit native release-parity variant where correctness-sensitive profile differences require it.", "Reference current tuple records from every unit and evidence receipt; do not duplicate material profile values in conflicting records."]
+acceptance_oracle = "Each actually supported combination has one exact current tuple; unsupported combinations are constrained explicitly; declared and observed effective tuple data agree."
+required_evidence = ["component DAG", "tuple records", "effective invocation/feature/cfg receipts"]
+responsible_context = "Project records + host build + browser"
+depends_on = ["HC01"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC03"
+name = "Reconcile physical, inline and generated source contracts"
+implementation_steps = ["Use the delivered complete measured 58-unit records and explicit planned parser unit; preserve every existing marker ID. Add missing web_ui and apps/web records.", "Replace stale path/current-hash assertions with measured content-identity references. Resolve two integration roots using actual marker IDs and current production subjects. Archive all 32 obsolete paths as historical/optional—not active missing implementations.", "Apply the seven exact owner corrections and recorded invariant refinements; validate every owner/profile/security/invariant/verification reference against the delivered candidate catalogs.", "Resolve actual semantic class/role compatibility, including simulation state ownership and specialized descriptor questions; hashes and this candidate schema do not grant class/source eligibility.", "After authorized changes, run the delivered read-only identity tool on a frozen actual source set and reject unmapped/new/removed paths or duplicate IDs. Reconcile compiler-observed inline/generated units separately.", "Reconcile all six proposed new Rust files from the independent qualification candidate, including one parser, two integration roots, shared reference support and two isolated WASM bridge files. Keep those inactive, unhashed as repository sources, and outside the current 58 count until authorized actual creation. The isolated qualification crate is not a seventh production member."]
+acceptance_oracle = "Zero duplicate/unmapped active physical identities and unresolved active catalog references; measured content equals actual bytes; every emitted class is an exact permitted ID with eligible semantic disposition."
+required_evidence = ["source-identities.json/TOML", "58-to-final path delta", "owner/invariant/class review", "inline/generated closure inventory"]
+responsible_context = "Source owner + independent structural reviewer"
+depends_on = ["HC01", "HC02"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC04"
+name = "Restore root composition and semantic module ownership"
+implementation_steps = ["Apply the separately supplied parser migration patch: keep parse_task_text and TaskTextError public paths through explicit reexports, preserve 65536-byte/32-row/error/value behavior and moved tests. Register task_text only when actual bytes exist; retain baseline root identity.", "Do not split or rewrite scheduler algorithms. Classify simulation.rs by its actual admission/orchestration/state responsibilities; proposed STATE_MACHINE_MODULE is subject to exact role review, not a fake facade pass.", "Classify the parser by actual bounded admission-state behavior with one exact root/specialized primary class; do not add invented role labels. Resolve any closed-extension role ambiguity through eligible interpretation or legitimate class selection before final admission."]
+acceptance_oracle = "Root contains policy/composition/explicit public facade; old API import paths and parser outputs/errors remain identical; no orphan module or duplicate owner appears."
+required_evidence = ["before/after public API inventory", "parser regressions", "source-role review", "final source identity"]
+responsible_context = "Browser source + structural review"
+depends_on = ["HC03"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC05"
+name = "Complete public and module contracts without expanding APIs"
+implementation_steps = ["Remove current statements that implemented simulation/codec/UI are unavailable; keep historical milestones clearly historical. Describe actual payload-free BudgetExhausted instead of inventing progress fields.", "For each public Result API document material variants, unchanged-state/partial-prefix behavior, bounds, allocations, target cfg and ordinary-versus-terminal failure scope. State browser optional/best-effort effects and lifecycle behavior explicitly.", "Document module/facade responsibilities separately from the marker. Public format_task_rows accepts a caller slice: document proportional allocation and that untrusted browser callers must first enforce admitted task limits; do not silently break API signatures.", "Build an exported-item/contract checklist from actual compiler-visible public surface and resolve each missing contract; adding missing_docs alone does not prove material correctness."]
+acceptance_oracle = "Every current exported item and module has the applicable consumer contract; examples compile against actual API; no current prose contradicts code/error payloads."
+required_evidence = ["public API contract matrix", "rustdoc receipt", "reviewed examples", "documentation/source diff"]
+responsible_context = "Public API owner + independent review"
+depends_on = ["HC03", "HC04"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC06"
+name = "Close physical/declared/compiler-observed source and semantic scans"
+implementation_steps = ["Enumerate all governed roots independent of ignore/default reachability, including tests/doctests/examples/build tools, inactive branches, path/include/cfg alternatives and generated first-party output. No unbuildable orphan may be omitted.", "Capture declared parsed module graph and compiler-observed dependency/expansion/source-origin data for every approved tuple; iterate to a fixed point. A cargo metadata/tree/dep-info capture is useful but not a complete resolved call/expansion observer.", "Use an eligible AST/HIR-equivalent resolver to classify actual unwrap/expect/unwrap_err/expect_err and silent-panic wrapper behavior, with macro origin and unknown spans retained. Raw grep, Clippy names and successful builds do not establish semantic zero.", "Validate observer capability using inert non-executable fixture data for aliasing, same-named unrelated methods, macro origin, inactive/include/generated/orphan paths and hidden panic wrappers. Do not add prohibited executable Rust shortcuts merely as project tests.", "Retain four distinct zero counters, exact denominator/source graph digest and unknown coverage. If no adequate pinned resolver exists, name missing capability/admission; do not claim the tool is implemented by the hash script."]
+acceptance_oracle = "Physical, declared and observed graphs agree; all candidates have resolved operation/origin disposition; each zero counter has zero missing coverage/unknown candidates."
+required_evidence = ["source graph", "tuple-aware parsed/expanded inventory", "resolver identity/eligibility/capability fixtures", "candidate disposition and zero counters"]
+responsible_context = "Qualified source observer + independent reviewer"
+depends_on = ["HC02", "HC03", "HC11", "HC12"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC07"
+name = "Bind effective lint and suppression policy"
+implementation_steps = ["Create one machine record per selected rustc/rustdoc/Clippy lint: ID, tool, level, exact availability pin, tuple/profile applicability, exception policy and rationale/rule reference. Retain curated selection.", "Capture actual compiler/lint arguments, wrappers, cap-lints/force-warn and generated scope; compare them with policy. Unknown selected lints or weakened levels fail the affected check.", "Review playback.rs lines 94/100 and scene.rs lines 62/76/135 arithmetic allows against actual finite visual domains; retain or narrow only under permitted scoped disposition. Do not infer a numeric bug from allow syntax."]
+acceptance_oracle = "No orphan/duplicate/unknown selected lint, mismatch or undocumented effective weakening; every local allow has exact admissible scope and rationale."
+required_evidence = ["versioned lint catalog", "effective invocation records", "suppression review", "negative policy-schema fixtures"]
+responsible_context = "Host build/static observer"
+depends_on = ["HC02", "HC06"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC08"
+name = "Prove invariant, arithmetic, cast, index and trait routes"
+implementation_steps = ["Enumerate safe constructors, defaults/derives/conversions/deserializers, mutable accessors and reexports per invariant-bearing type. Retain private representation and checked fallible operations.", "Resolve each typed arithmetic/conversion/shift/index/division site, including generated code, to its actual width/domain and exact preconditions; distinguish unsigned scheduling from signed-extrema rules and visual floats.", "Bind edge/property/compile-fail cases to routes and postconditions; preserve failed-state atomicity and committed-prefix semantics. Classify Eq/Ord/Hash laws where implemented rather than demand unused traits."]
+acceptance_oracle = "Every reachable safe route preserves/admit-checks its invariant; all material arithmetic/index preconditions have a structural proof or typed error and discriminating tests."
+required_evidence = ["route/site inventory", "boundary and law tests", "public-surface report", "state-atomicity receipts"]
+responsible_context = "Domain + hosted/browser values"
+depends_on = ["HC05", "HC06"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC09"
+name = "Qualify only the declared domain no-heap/panic objective"
+implementation_steps = ["Keep no_std/no external package dependency facts distinct from a completed target no-heap proof. Trace exact target feature/unit/API/native/sysroot/linked-image effects; host std/test tools are separate.", "Resolve reachable normal-error panic/precondition paths and bind terminal panic behavior to the actual consuming image. Do not equate forbidden shortcut scan or allocator-symbol absence with full proof.", "For Miri/model tools resolve actual claim/support/version scope and applicable equivalent methods. Missing tool is not evidence of false applicability; no universal Miri/Kani/Loom mandate is introduced."]
+acceptance_oracle = "Claim-specific target evidence covers all relevant edges; unknown allocation/panic/runtime paths keep the stronger claim blocked."
+required_evidence = ["target effect/call graph", "linked-image review", "panic/image contract", "tool scope/exclusion records"]
+responsible_context = "Domain target + image owner"
+depends_on = ["HC02", "HC06", "HC11", "HC13"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC10"
+name = "Bind termination and stack/resource reasoning"
+implementation_steps = ["Record each loop/recursion/retry bound or variant and budget charge boundary, including helper/lowered calls and actual 32-task/16384-slot instantiations.", "Bind target stack frames/call depth/temporaries/formatting/native/indirect edges to an explicit method and unknown-edge disposition; measure only as corroboration unless method establishes the claim.", "Keep logical step/proof bounds separate from CPU/WCET. No hardware timing claim is introduced; generic-capacity and device rules remain conditional."]
+acceptance_oracle = "All relevant loops terminate within structural/charged bounds and exact stack claim has complete target accounting; unknown edges block only affected claims."
+required_evidence = ["loop/variant table", "stack/call evidence", "at-limit/exhaustion tests"]
+responsible_context = "Domain target resource review"
+depends_on = ["HC08", "HC09"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC11"
+name = "Resolve dependency admission and reachable runtime hazards"
+implementation_steps = ["Start from 325 exact lock records/925 edges; resolve active host/target/feature graphs before classifying 319 registry packages as runtime/build/test/unselected. Do not assume every lock entry ships.", "Record direct and transitive purpose/feature justifications, registry/source identity, content checksum, provenance/license/security status and change review. Retrieve missing upstream sources through an authorized immutable boundary.", "For critical/profile-sensitive reachable packages inventory panic/unsafe/allocation/FFI/native/task/global/filesystem/network/signal/process and long-lived resource effects; bind owner, scope, bound, nonreachability or unresolved status.", "Retain current advisory-scan database identity/time/tool/exit/scope. A clean scan is one control, not full admission; an upstream unwrap is not automatically a project defect."]
+acceptance_oracle = "Actual resolved graphs reconcile with inventory; all required status known/admitted or affected release claim blocked; each reachable material hazard has disposition."
+required_evidence = ["active graphs", "admission/license inventory", "advisory receipt", "runtime hazard register"]
+responsible_context = "Supply-chain/runtime reviewers"
+depends_on = ["HC01", "HC02"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC12"
+name = "Control executable build inputs and reproducible perimeter"
+implementation_steps = ["Use root controlled-build design for exact tool/profile/environment/config/link/sysroot identities, clean staging, input freeze and output promotion.", "Admit executable build inputs with source/version/digest, filesystem/network/environment/process effects and an auditable execution boundary; labels alone insufficient.", "Record actual macro/build-script reads, directives/subprocesses and outputs. Include include_str maximum fixture and every material env/include/external file; reject unadmitted secret embedding.", "Verify external archive authentic digest before extraction/execution. Unknown verified checksum stays unresolved; do not invent it."]
+acceptance_oracle = "No material unknown input/effect reaches a qualified artifact; input drift invalidates reuse; output matches declared clean set and authenticated tools."
+required_evidence = ["controlled build manifest", "host execution traces", "generator/input/output identities", "archive verification receipts"]
+responsible_context = "Host build/supply chain"
+depends_on = ["HC01", "HC02", "HC11"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC13"
+name = "Bind final WASM/foreign/panic/allocator contracts"
+implementation_steps = ["Inspect exact final imports/exports/types/memory/features/sections/link inputs and symbol scope; compare generated bindings with runtime target assumptions.", "Review Closure/JsCast and foreign exception/error/ownership/drop contracts, including nullability/buffer lengths/borrowed lifetimes and any unchecked conversion; do not treat safe Rust syntax as FFI proof.", "Bind actual effective panic/unwind/OOM behavior and allocator recoverable/infallible paths. Audit observed baseline memory minimum 19 pages/no declared maximum is a fact, not a required new maximum.", "Exercise supported invalid/exception/drop cases and record independent final binary evidence. No unsafe/foreign unwind behavior is inferred merely from compile success."]
+acceptance_oracle = "Exact linked runtime and interop assumptions match observed artifact and negative tests; unresolved foreign/panic/OOM contracts block affected claims."
+required_evidence = ["binary inspection", "FFI inventory/contract", "profile/panic/allocator records", "browser failure receipts"]
+responsible_context = "Image/FFI/runtime reviewer"
+depends_on = ["HC02", "HC06", "HC11", "HC12"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC14"
+name = "Qualify bounded parser and format semantics"
+implementation_steps = ["Preserve flat UTF-8 positional format, exact u16/u32/u64 decimal parsing and current compatible acceptance behavior. Write accepted versus canonical forms explicitly, including CRLF, whitespace, leading-plus/zero behavior and extra fields; do not tighten grammar silently.", "Generate bounded malformed/roundtrip/adversarial cases at 65535/65536/65537 bytes and 31/32/33 rows, numeric limits/JS precision boundary, schema/options/duplicates/truncation and malformed UTF-8. State typed rejection and no committed draft mutation as the oracle.", "File metadata check remains before read and actual bytes checked after read. Separate browser capability acquisition from native symlink/fsync policies not owned by this product.", "Add parser property/fuzz campaign only in an admitted bounded host harness, with version/seed/limits/minimization and regression ownership."]
+acceptance_oracle = "Exact valid values roundtrip canonically; malformed/excess input fails boundedly with specified typed cause and unchanged active state; actual cases execute with no silent skip."
+required_evidence = ["codec contract", "case corpus/seed/tool identities", "executed counts", "browser import failure/commit tests"]
+responsible_context = "Hosted codec/browser tests"
+depends_on = ["HC04", "HC05", "HC08"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC15"
+name = "Close browser async, clock and resource lifecycle evidence"
+implementation_steps = ["Inventory each async task/timer/listener/foreign callback and its owner, admission bound, cancellation/drop, error observation, late-effect and shutdown contract. Reuse existing RAII/visibility/loading protections.", "Test repeated mount/unmount, replacement, rejected registration/removal, read rejection/cancellation, fullscreen timeout/late success and hidden-document pause/resume. Use local controlled fixtures only.", "Classify browser timer monotonicity/throttling/suspend and exact model ticks independently. Do not convert playback elapsed time into scheduling semantics.", "State abrupt tab loss/Drop bypass and browser-owned export/theme durability; no required persistent task data is silently assumed. Resolve TLS/global/Pin/hook/concurrency scope via actual generated/dependency graph."]
+acceptance_oracle = "Every relevant lifecycle path leaves expected state/resources; no unbounded retained growth, duplicate commit or lost material error; unavailable runtime contract remains explicit."
+required_evidence = ["lifecycle/task map", "failure injection receipts", "clock/termination model", "retention measurements"]
+responsible_context = "Browser/framework qualification"
+depends_on = ["HC11", "HC13"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC16"
+name = "Preserve material error/public-surface semantics"
+implementation_steps = ["Build exact domain-to-application-to-UI mapping for each reachable error/outcome/witness; retain execution failure distinct from unschedulability/inconclusive and resource termination.", "Review results.rs lines 159–167 coarse advice by actual recovery/diagnostic significance. Preserve material cause/context or record a justified optional/best-effort presentation contract; do not claim a math defect from coarse text.", "Map public items/features/traits to actual intended consumers; remove no API speculatively and add no payload solely to match stale prose."]
+acceptance_oracle = "Every material mapped cause has an observable appropriate disposition and public consumer contract; no boolean/default produces false success."
+required_evidence = ["mapping matrix", "case-by-case error tests", "supported API inventory"]
+responsible_context = "Application/UI review"
+depends_on = ["HC05", "HC08"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC17"
+name = "Qualify bounded browser performance and memory"
+implementation_steps = ["Use root verification design for owner-selected modest hardware/browser versions and explicitly proposed/accepted thresholds.", "Measure repeated representative 32-task mixed-period/all-policy/high-budget execution, timeline/scene paging, playback/remount and import rejection at limits. Account for WASM linear memory separately from JS heap and total memory where measurable.", "Measure before choosing workers/chunking/new dependencies; no freeze or leak was proved in prior audit.", "Treat name-section stripping as a separate optional controlled experiment, not a mandatory implementation change."]
+acceptance_oracle = "Repeated exact-build workloads meet accepted thresholds and retention bounds; measurements include environment, iterations, warm/cold method and limits."
+required_evidence = ["workload definitions", "hardware/browser/tool identity", "raw repeated timings/memory", "threshold decision"]
+responsible_context = "Browser resource qualification"
+depends_on = ["HC12", "HC13", "HC15"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC18"
+name = "Execute independent behavioral and mathematical oracles"
+implementation_steps = ["Apply the independent verification specification against actual corrected Rust; prior 33408 reference policy calculations are not prior Rust execution.", "Cover positive and negative outcomes, mixed periods/deadlines, ties/idle/endpoint/horizon, budget/capacity/arithmetic and committed-prefix atomicity with independent oracles rather than production scheduler self-comparison.", "Retain current 160-test baseline strengths. Discover executed tests and assert all required case IDs; zero required execution, skips/filters or accepting both success/failure cannot satisfy an oracle.", "Run relevant native debug/release and WASM/browser scopes. Qualify target-specific behavior separately; no hardware scope invented."]
+acceptance_oracle = "Independent expected outcomes/traces agree with actual Rust within bounded case domain; each rejection/state oracle discriminates an intended error."
+required_evidence = ["harness source/version/seeds", "case enumeration", "actual result artifacts", "native/release/WASM/browser receipts"]
+responsible_context = "Independent test observer"
+depends_on = ["HC02", "HC08", "HC12"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC19"
+name = "Assemble artifact inventory and claim-specific release evidence"
+implementation_steps = ["Use one coherent release evidence envelope with corrected commit/tree, source-set/standard/tool/config/dependency/output identities and scoped results.", "Include runtime/build/generation inventory and applicable notices; bind final bytes actually tested. Record signed/authenticated provenance separately from correctness and independent controlled rebuild.", "No publication/deployment claim follows from packaging; retain actual separate authorization and later environment/rollback receipts."]
+acceptance_oracle = "Every public technical claim resolves to an exact current sufficient receipt and inventory; no unsupported qualification, scan, reproduction or deployment inference."
+required_evidence = ["release manifest", "SBOM/equivalent", "notices", "independent rebuild/provenance receipts"]
+responsible_context = "Release owner + independent reviewer"
+depends_on = ["HC03", "HC12", "HC13", "HC18"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC20"
+name = "Recover history without fabricating it"
+implementation_steps = ["Request only actual necessary safely shareable prior source-selection/preflight/before-image/creation/postmutation records through authorized owner channels. Never synthesize missing historical timestamps or PASS receipts.", "If unavailable, keep the exact historical requirement/context UNKNOWN/BLOCKED. Current corrections may improve present technical status but cannot prove past ordering.", "For later authorized work persist all 14 ordered current stages and conflict/scope changes; independent reassessment is performed by a separate eligible reviewer."]
+acceptance_oracle = "Each historical assertion has genuine exact dated evidence or remains unknown; the new corrective transition has complete contemporaneous receipts."
+required_evidence = ["historical receipt index or explicit unavailable disposition", "current SESSION-RECORDS", "before/after chain"]
+responsible_context = "Owner records + independent review"
+depends_on = ["HC01"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC21"
+name = "Re-evaluate exact canonical results and gate coverage"
+implementation_steps = ["Reuse exact embedded predicates and v3 function; rebind facts to actual corrected content/context. No stale source evidence automatically transfers to changed bytes.", "For each clause retain observed positives, contradictions, unknowns, evidence scope and owner. Do not turn all clauses violated because one conjunct fails.", "Complete applicable control coverage with primary/supporting controls and correlated failure assumptions; a review gate is allowed when mechanical proof is unsuitable, not ENFORCEMENT_NONE.", "Run independent schema/currentness/coverage/result validation. Do not self-grant RFW observer eligibility or replace its normative pipeline with this helper."]
+acceptance_oracle = "Exactly 167 HER and 81 RFW decisions with valid current references; no unresolved applicable blocking input before whole-project gate PASS. Otherwise precise remaining blocks persist."
+required_evidence = ["current applicability/context facts", "clause/rule ledgers", "canonical reduction receipt", "independent approval identity"]
+responsible_context = "Independent canonical reassessment"
+depends_on = ["HC01", "HC02", "HC03", "HC06", "HC07", "HC08", "HC09", "HC10", "HC11", "HC12", "HC13", "HC14", "HC15", "HC16", "HC17", "HC18", "HC19", "HC20", "HC22"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."
+
+[[control]]
+id = "HC22"
+name = "Retain exact exclusions and conditional assurance scope"
+implementation_steps = ["Reconfirm no hardware/embedded/explicit infrastructure-kernel/server/auth/database/crypto/telemetry/native-process capability is introduced by corrected source or actual selected dependency reachability.", "Do not demand omitted planned test/fuzz directories under HER078–097 without their explicit infrastructure-kernel predicate. Select relevant parser/tests under actual shared rules.", "For tool/model claims establish actual selected/supported scope rather than treating unavailable tools as false facts. Track any newly true predicate before implementation or completion."]
+acceptance_oracle = "Every exclusion has exact current negative evidence; new capability/claim invalidates related NA and triggers its controls."
+required_evidence = ["current architecture/effect facts", "predicate-specific exclusions", "change-trigger map"]
+responsible_context = "Project context + independent review"
+depends_on = ["HC02", "HC06", "HC11"]
+status = "NOT_EXECUTED_FOR_CORRECTED_SOURCE"
+baseline_receipt = "Exact prior CI run47361156020 is reusable only within unchanged material keys and measured scope; not a corrected-source receipt."

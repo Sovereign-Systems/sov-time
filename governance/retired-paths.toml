@@ -1,0 +1,293 @@
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.retired-paths/v1"
+project_id = "SOV-TIME"
+status = "HISTORICAL_RECORD_NOT_ACTIVE_SOURCE_CONTRACT"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+
+[[retired_path]]
+path = "crates/application/src/scenario.rs"
+baseline_exists = false
+former_disposition = "KEEP_AND_IMPLEMENT_LATER"
+current_replacement_paths = ["crates/application/src/execution.rs", "crates/contracts/src/scenario.rs", "crates/web_ui/src/results.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Existing typed contract/orchestration/comparison supplies current behavior; no duplicate planned module."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/application/src/configuration.rs"
+baseline_exists = false
+former_disposition = "KEEP_AND_IMPLEMENT_LATER"
+current_replacement_paths = ["crates/application/src/execution.rs", "crates/contracts/src/scenario.rs", "crates/web_ui/src/results.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Existing typed contract/orchestration/comparison supplies current behavior; no duplicate planned module."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/application/src/comparison.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/application/src/execution.rs", "crates/contracts/src/scenario.rs", "crates/web_ui/src/results.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Existing typed contract/orchestration/comparison supplies current behavior; no duplicate planned module."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/application/tests/integration_tests/scenario.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/application/tests/integration_tests/comparison.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/browser_interop/src/error.rs"
+baseline_exists = false
+former_disposition = "KEEP_AND_IMPLEMENT_LATER"
+current_replacement_paths = ["crates/browser_interop/src/lib.rs", "crates/browser_interop/src/scenario_file.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Current cohesive parser/scenario error owners retained; parser owner will move to planned task_text."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/browser_interop/src/file_import.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/browser_interop/src/scenario_file.rs", "crates/web_ui/src/workbench.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Current codec and UI capability acquisition/export own actual behavior; no obsolete file restoration."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/browser_interop/src/file_export.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/browser_interop/src/scenario_file.rs", "crates/web_ui/src/workbench.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Current codec and UI capability acquisition/export own actual behavior; no obsolete file restoration."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/browser_interop/src/storage.rs"
+baseline_exists = false
+former_disposition = "DELETE_CANDIDATE"
+current_replacement_paths = ["crates/browser_interop/src/navigation.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Current bounded theme preference exists here; no new task persistence or storage module required."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/browser_interop/tests/browser_tests.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/contracts/src/report.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Optional reproducible report is separately scoped; no mandatory report module creation."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/contracts/src/validation.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/contracts/src/scenario.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Schema/options/cardinality validation already implemented with Scenario."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/contracts/tests/integration_tests.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/contracts/tests/integration_tests/compatibility.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/src/task/priority.rs"
+baseline_exists = false
+former_disposition = "DELETE_CANDIDATE"
+current_replacement_paths = ["crates/domain/src/scheduler/policy.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Priorities derived from task parameters and TaskId, no duplicate stored rank."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/src/validation.rs"
+baseline_exists = false
+former_disposition = "D06_DELETED_AND_INCREMENT_QUALIFIED"
+current_replacement_paths = ["crates/domain/src/task/parameters.rs", "crates/domain/src/task/task_set.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Validation remains with actual invariant owners."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/src/scheduler/ready_queue.rs"
+baseline_exists = false
+former_disposition = "D07_DELETED_AND_INCREMENT_QUALIFIED"
+current_replacement_paths = ["crates/domain/src/simulation/state.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "ActiveState owns readiness membership; no second queue."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/src/analysis/response_time.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/domain/src/analysis/proof.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Implemented fixed-priority/EDF/dispatch ownership consolidated in current proof module."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/src/analysis/demand_bound.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/domain/src/analysis/proof.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Implemented fixed-priority/EDF/dispatch ownership consolidated in current proof module."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/src/analysis/schedulability.rs"
+baseline_exists = false
+former_disposition = "PLANNED_SPECIALIZED_CLASS"
+current_replacement_paths = ["crates/domain/src/analysis/proof.rs"]
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Implemented fixed-priority/EDF/dispatch ownership consolidated in current proof module."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/property_tests.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/compile_fail.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/regression_tests.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/integration_tests/scheduling.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/integration_tests/analysis.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/integration_tests/simulation.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/property_tests/determinism.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/property_tests/invariants.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/property_tests/bounded_resources.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/compile_fail/invalid_task.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/regression_tests/arithmetic.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"
+
+[[retired_path]]
+path = "crates/domain/tests/regression_tests/deadline_boundary.rs"
+baseline_exists = false
+former_disposition = "ZERO_BYTE_PLACEHOLDER"
+current_replacement_paths = []
+action = "REMOVE_FROM_ACTIVE_STRUCTURE_AND_KEEP_THIS_HISTORY_RECORD"
+reason = "Historical planned/test layout removed from active inventory; existing colocated/integration/doctest capabilities assessed by property, not obsolete filenames."
+source_hash = "NOT_ASSIGNED_TO_ABSENT_FILE"

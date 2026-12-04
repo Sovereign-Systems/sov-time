@@ -1,0 +1,133 @@
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.contexts/v1"
+project_id = "SOV-TIME"
+record_state = "CANDIDATE_CONTEXT_REFERENCE_CATALOG_NOT_APPROVED_TUPLES"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+scope_note = "The build matrix describes current technical contexts; formal context qualification remains pending."
+
+[[profile]]
+id = "DOMAIN_FOUNDATION_CANDIDATE"
+root_profile = "PROFILE_A"
+status = "CANDIDATE_NOT_QUALIFIED"
+component_refs = ["SOV_TIME_DOMAIN"]
+purpose = "Strict no_std/no_alloc/no_heap/no global allocator/no transitive std/alloc with bounded stack/work and no authored hardware effects; complete target proof remains required."
+verification_controls = ["HC02", "HC06", "HC09", "HC10"]
+
+[[profile]]
+id = "HOSTED_BROWSER_APPLICATION"
+root_profile = "PROFILE_D"
+fullstack_profile = "BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API"
+status = "ARCHITECTURE_SELECTED_FORMAL_ADMISSION_PENDING"
+component_refs = ["SOV_TIME_APPLICATION", "SOV_TIME_CONTRACTS", "SOV_TIME_BROWSER_INTEROP", "SOV_TIME_WEB_UI", "SOV_TIME_WEB_ENTRY"]
+purpose = "Hosted allocations/framework runtime permitted with controlled inputs/errors/resources/lifecycle; no server/API/database/SSR/hydration scope invented."
+verification_controls = ["HC02", "HC11", "HC13", "HC14", "HC15", "HC17"]
+
+[[profile]]
+id = "HOST_VERIFICATION_OVERLAY"
+root_profile = "HOST_TEST_OVERLAY_OF_SUBJECT_PROFILE"
+status = "NON_PRODUCTION_VERIFICATION_CONTEXT"
+component_refs = ["SOV_TIME_DOMAIN", "SOV_TIME_APPLICATION", "SOV_TIME_CONTRACTS", "SOV_TIME_BROWSER_INTEROP", "SOV_TIME_WEB_UI", "SOV_TIME_WEB_ENTRY"]
+purpose = "Native tests/docs/build tools may use host std; no test-only capability may be production linked; this is a context record, not an invented primary source class."
+verification_controls = ["HC02", "HC06", "HC18"]
+
+[[profile]]
+id = "QUALIFICATION_RUNTIME_OVERLAY"
+root_profile = "PROFILE_D"
+status = "CANDIDATE_HOSTED_TEST_RUNTIME_NOT_PRODUCT"
+component_refs = ["SOV_TIME_CORE_ORACLE"]
+purpose = "Isolated WASM/browser qualification may allocate to run the independent reference. No production/domain no-heap or product profile conclusion is inferred."
+verification_controls = ["HC02", "HC06", "HC12", "HC13", "HC18"]
+
+[[tuple_ref]]
+id = "HOST_CORE_DEFAULT"
+target = "x86_64-unknown-linux-gnu"
+context = "native default-profile workspace verification"
+baseline_or_candidate_command = "cargo test --locked --workspace"
+effective_tuple_status = "UNRESOLVED_UNTIL_ACTUAL_INVOCATION_AND_INPUT_CAPTURE"
+note = "Current exact baseline CI executes this; bind complete actual profile/config/cfg/features/toolchain/sysroot and effect records after correction."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Reference exact corrected source and observed effective tool/sysroot/config/feature/profile identities; no hypothetical future hashes."
+
+[[tuple_ref]]
+id = "DOMAIN_FOUNDATION_TARGET"
+target = "wasm32-unknown-unknown"
+context = "production domain target proof"
+baseline_or_candidate_command = "cargo check --locked -p sov-time-domain --target wasm32-unknown-unknown"
+effective_tuple_status = "UNRESOLVED_UNTIL_ACTUAL_INVOCATION_AND_INPUT_CAPTURE"
+note = "Candidate command only; native success/no_std text does not substitute for complete target proof."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Reference exact corrected source and observed effective tool/sysroot/config/feature/profile identities; no hypothetical future hashes."
+
+[[tuple_ref]]
+id = "WEB_CLIENT_WASM"
+target = "wasm32-unknown-unknown"
+context = "release browser executable and generated distribution"
+baseline_or_candidate_command = "cargo build --locked --release --target wasm32-unknown-unknown -p sov-time-web"
+effective_tuple_status = "UNRESOLVED_UNTIL_ACTUAL_INVOCATION_AND_INPUT_CAPTURE"
+note = "Baseline exact command executed. Final controlled build design must bind effective compiler/profile/env/link/tool/generated inputs."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Reference exact corrected source and observed effective tool/sysroot/config/feature/profile identities; no hypothetical future hashes."
+
+[[tuple_ref]]
+id = "DOC_API"
+target = "x86_64-unknown-linux-gnu"
+context = "public API/rustdoc verification"
+baseline_or_candidate_command = "cargo doc --locked --workspace --no-deps"
+effective_tuple_status = "UNRESOLVED_UNTIL_ACTUAL_INVOCATION_AND_INPUT_CAPTURE"
+note = "Baseline exact command executed; public contract review and target-specific API surface separately required."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Reference exact corrected source and observed effective tool/sysroot/config/feature/profile identities; no hypothetical future hashes."
+
+[[tuple_ref]]
+id = "BROWSER_RUNTIME"
+target = "wasm32-unknown-unknown"
+context = "actual generated artifact in supported browser engines"
+baseline_or_candidate_command = "node scripts/smoke-web.mjs"
+effective_tuple_status = "UNRESOLVED_UNTIL_ACTUAL_INVOCATION_AND_INPUT_CAPTURE"
+note = "Bind exact command args/browser/environment/artifact to approved browser matrix; baseline Chromium evidence only."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Reference exact corrected source and observed effective tool/sysroot/config/feature/profile identities; no hypothetical future hashes."
+
+[[tuple_ref]]
+id = "CORE_ORACLE_WASM"
+target = "wasm32-unknown-unknown"
+context = "isolated qualification-only WASM build"
+baseline_or_candidate_command = "cargo build --locked --manifest-path verification/core_oracle/Cargo.toml --target wasm32-unknown-unknown --release"
+effective_tuple_status = "TECHNICAL_EXECUTION_AVAILABLE_FORMAL_TUPLE_PENDING"
+note = "Independent qualification workspace, not a seventh production member; no lockfile/resolution or release parity is fabricated."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Bind actual final source, reviewed isolated lock, generated artifacts, environment and exact compiler/runtime profile; candidate source is not a receipt."
+
+[[tuple_ref]]
+id = "CORE_ORACLE_BROWSER"
+target = "wasm32-unknown-unknown"
+context = "isolated loopback browser execution of actual qualification artifact"
+baseline_or_candidate_command = "Serve the candidate harness with its exact generated wasm/ JS/WASM assets; require the documented complete receipt and timeout contract."
+effective_tuple_status = "TECHNICAL_EXECUTION_AVAILABLE_FORMAL_TUPLE_PENDING"
+note = "Independent qualification workspace, not a seventh production member; no lockfile/resolution or release parity is fabricated."
+toolchain_declared = "1.99.1"
+content_identity_policy = "Bind actual final source, reviewed isolated lock, generated artifacts, environment and exact compiler/runtime profile; candidate source is not a receipt."
+
+[[security_class]]
+id = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+threat_model_path = "docs/SECURITY_MODEL.md"
+classification = "Ordinary abstract task/tick/resource/result/presentation values; no secrecy/authentication/clock authority inferred from type name."
+controls = ["HC08", "HC16"]
+
+[[security_class]]
+id = "UNTRUSTED_INPUT_ADMISSION"
+threat_model_path = "docs/SECURITY_MODEL.md"
+classification = "Externally supplied rows/options/bytes must be bounded and validated before material allocation/semantic use."
+controls = ["HC08", "HC14"]
+
+[[security_class]]
+id = "BROWSER_EFFECT_BOUNDARY"
+threat_model_path = "docs/SECURITY_MODEL.md"
+classification = "Typed foreign/browser timers/listeners/file/download/theme/fullscreen effects with lifetime/error/resource contract; no server authority."
+controls = ["HC13", "HC15"]
+
+[[security_class]]
+id = "VERIFICATION_DATA"
+threat_model_path = "docs/TESTING.md"
+classification = "Non-production deterministic fixtures/oracles; no production linking or qualification authority."
+controls = ["HC06", "HC18"]

@@ -1,0 +1,61 @@
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.structure/v1"
+project_id = "SOV-TIME"
+component_id = "SOV_TIME_CORE_ORACLE"
+crate_name = "sov-time-core-oracle"
+canonical_component_root = "verification/core_oracle"
+record_state = "PHYSICAL_INVENTORY_ROLE_REVIEW_PENDING"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+audited_baseline_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
+identity_catalog = "governance/source-identities.toml"
+owner_catalog = "governance/ownership.toml"
+invariant_catalog = "governance/invariants.toml"
+context_catalog = "governance/contexts.toml"
+verification_catalog = "governance/verification-controls.toml"
+
+
+[[unit]]
+file_id = "verification.core_oracle.driver"
+path = "verification/core_oracle/src/driver.rs"
+generated_overlay = false
+content_identity_ref = "verification.core_oracle.driver"
+class_admission_state = "CANDIDATE_PENDING_SOURCE_ROLE_AND_CONTEXT_REVIEW"
+primary_class = "BROWSER_INTEROP_MODULE"
+crate_ref = "SOV_TIME_CORE_ORACLE"
+crate_name = "sov-time-core-oracle"
+semantic_owner_ref = "verification.core_oracle.driver"
+class_owner_domain = "TYPED_JS_DOM_WEB_API_INTEROP"
+profile_refs = ["QUALIFICATION_RUNTIME_OVERLAY"]
+tuple_refs = ["CORE_ORACLE_WASM", "CORE_ORACLE_BROWSER"]
+security_class_ref = "VERIFICATION_DATA"
+invariant_refs = []
+invariant_empty_justification = "Qualification composition/foreign bridge asserts no independent model invariant; actual subject oracles and FFI/output contracts bind through HC18/HC13."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC12", "HC13", "HC18"]
+production_subject_refs = ["SOV_TIME_DOMAIN"]
+production_linking = "PROHIBITED_IN_PRODUCT_ARTIFACT; QUALIFICATION_ARTIFACT_ONLY"
+class_reason = "Exact existing class proposed for the observed verification responsibility; all emitted roles/effects still require current review."
+purpose_ref = "source_marker:verification.core_oracle.driver"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+
+[[unit]]
+file_id = "verification.core_oracle.root"
+path = "verification/core_oracle/src/lib.rs"
+generated_overlay = false
+content_identity_ref = "verification.core_oracle.root"
+class_admission_state = "CANDIDATE_PENDING_SOURCE_ROLE_AND_CONTEXT_REVIEW"
+primary_class = "CRATE_ROOT_LIBRARY"
+crate_ref = "SOV_TIME_CORE_ORACLE"
+crate_name = "sov-time-core-oracle"
+semantic_owner_ref = "verification.core_oracle.root"
+class_owner_domain = "INDEPENDENT_QUALIFICATION"
+profile_refs = ["QUALIFICATION_RUNTIME_OVERLAY"]
+tuple_refs = ["CORE_ORACLE_WASM", "CORE_ORACLE_BROWSER"]
+security_class_ref = "VERIFICATION_DATA"
+invariant_refs = []
+invariant_empty_justification = "Qualification composition/foreign bridge asserts no independent model invariant; actual subject oracles and FFI/output contracts bind through HC18/HC13."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC12", "HC13", "HC18"]
+production_subject_refs = ["SOV_TIME_DOMAIN"]
+production_linking = "PROHIBITED_IN_PRODUCT_ARTIFACT; QUALIFICATION_ARTIFACT_ONLY"
+class_reason = "Exact existing class proposed for the observed verification responsibility; all emitted roles/effects still require current review."
+purpose_ref = "source_marker:verification.core_oracle.root"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"

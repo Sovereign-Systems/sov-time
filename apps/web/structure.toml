@@ -1,0 +1,40 @@
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.structure/v1"
+project_id = "SOV-TIME"
+component_id = "SOV_TIME_WEB_ENTRY"
+crate_name = "sov-time-web"
+canonical_component_root = "apps/web"
+record_state = "PHYSICAL_INVENTORY_ROLE_REVIEW_PENDING"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+audited_baseline_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
+identity_catalog = "governance/source-identities.toml"
+owner_catalog = "governance/ownership.toml"
+invariant_catalog = "governance/invariants.toml"
+context_catalog = "governance/contexts.toml"
+verification_catalog = "governance/verification-controls.toml"
+
+[[unit]]
+file_id = "web.entry"
+path = "apps/web/src/main.rs"
+crate_ref = "SOV_TIME_WEB_ENTRY"
+crate_name = "sov-time-web"
+primary_class = "CRATE_ROOT_HOSTED_BINARY"
+semantic_owner_ref = "web.entry"
+class_owner_domain = "APPLICATION_ENTRY_COMPOSITION"
+profile_refs = ["HOSTED_BROWSER_APPLICATION"]
+tuple_refs = ["HOST_CORE_DEFAULT", "WEB_CLIENT_WASM", "DOC_API", "BROWSER_RUNTIME"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = []
+invariant_empty_justification = "Composition/constants/presentation helper owns no independent modeled state invariant; applicable source/API/effect controls remain required."
+content_identity_ref = "web.entry"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC16", "HC18"]
+class_catalog_ref = "CRATE_ROOT_HOSTED_BINARY"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = []
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:web.entry"

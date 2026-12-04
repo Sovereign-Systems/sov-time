@@ -1,0 +1,584 @@
+# Candidate project records; not source admission or executed proof.
+schema_version = "sov-time.source-identities/v1"
+project_id = "SOV-TIME"
+measurement_state = "CURRENT_PHYSICAL_RUST_SOURCE_BYTES"
+audited_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+audited_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
+source_set_sha256 = "343a9854be9e5e620bf1130567f00277b8671eeb1fe1489ff2a6a3d5507b4f60"
+source_set_algorithm = "SHA256 of UTF-8 compact JSON sorted [path,sha256] pairs plus LF; physical Rust source only, not full Git tree"
+
+[[source]]
+file_id = "web.entry"
+path = "apps/web/src/main.rs"
+sha256 = "58bd2d730e36a231e6a9cabb326b6fd655672b2f5aedd54f332760dc82927d4f"
+git_blob_sha = "59eba1b940b4f6fb6eaaeac6bdbd4c05013379e7"
+bytes = 326
+lines = 11
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "application.error"
+path = "crates/application/src/error.rs"
+sha256 = "a923de5cc6215c91939ce3173e8b4d29773915b3e600fec5d7595fb8685ecfe5"
+git_blob_sha = "0e7096921537ebd8d9c3a2b7822a9ef4e3d01571"
+bytes = 895
+lines = 24
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "application.execution"
+path = "crates/application/src/execution.rs"
+sha256 = "136806806d081abe35ec19eaacf7f20a31a71887af76486c4248a243e57cab8c"
+git_blob_sha = "eb6fbbd4f5dda94fdd6901928050733a7951dddf"
+bytes = 3069
+lines = 79
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "application.root"
+path = "crates/application/src/lib.rs"
+sha256 = "02d2d0f192422c6b4254bc722caa092f343ff26b47dfe1e37bb722415f5c8fb7"
+git_blob_sha = "f176e214c5684ed763546b6fd650627d5a634c14"
+bytes = 468
+lines = 14
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "application.result"
+path = "crates/application/src/result.rs"
+sha256 = "908eadef3c76f337e124b117c074ee74c5746b3a307b7e840cbe562598113d27"
+git_blob_sha = "8046e5d839baaa56bcbef35e7af417335c25b8eb"
+bytes = 1297
+lines = 41
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "application.integration"
+path = "crates/application/tests/integration_tests.rs"
+sha256 = "10a0a1ab7132a6be5d253d95d0a392cfb1e966e4fd0f4c88551faddb040d55d0"
+git_blob_sha = "294d0193ff44d068be7f75565c2da745ff4dfbca"
+bytes = 1953
+lines = 66
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "browser_interop.clock"
+path = "crates/browser_interop/src/clock.rs"
+sha256 = "0095782fe4b6293fe3b0392906f2837b8a19b24a346908afbf84a51dac7988c0"
+git_blob_sha = "e03b4ba3c3806d655a9106045b91dd011f5d5b5f"
+bytes = 2845
+lines = 89
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "browser_interop.root"
+path = "crates/browser_interop/src/lib.rs"
+sha256 = "26cf2fb5b60f46fb4b6883b2193ae5b61793b63d0dbd5b4d2b70adfa762dac45"
+git_blob_sha = "c64362a7a4fbc72fcb6ca11a45e47ddc7be04006"
+bytes = 1057
+lines = 27
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "browser_interop.navigation"
+path = "crates/browser_interop/src/navigation.rs"
+sha256 = "5cfe3419ba7e1cb93bec78e50f6db053989f610a7d01a73913f9c5d3a1745753"
+git_blob_sha = "381c38b59809f6a6fd8c7ea4e3978a6e7c3f7692"
+bytes = 5806
+lines = 165
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "browser_interop.scenario_file"
+path = "crates/browser_interop/src/scenario_file.rs"
+sha256 = "fc932b428124a03665d9b087a14492feb00eb54e1724d2896719e6c28c3746f6"
+git_blob_sha = "0eb2a255720165c6e8474cda39a5d78174c995f9"
+bytes = 6300
+lines = 180
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "browser_interop.task_text"
+path = "crates/browser_interop/src/task_text.rs"
+sha256 = "84f69eae78ab446a3a30d8ebdfc3ed01e5e7d821504e2c43d386cbe8097bd038"
+git_blob_sha = "da2ffa1040e9e4b8e05cbb2019d320492948fdda"
+bytes = 5152
+lines = 126
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "browser_interop.tests.task_text_contract"
+path = "crates/browser_interop/tests/task_text_contract.rs"
+sha256 = "639e65f841a1fb60f1ea6384c8422bc57917fb5e6e37f3e831ac1fc016f93a3a"
+git_blob_sha = "66a231b1351b5ba330257a3a57e7c1d0f4d54932"
+bytes = 5267
+lines = 170
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "contracts.error"
+path = "crates/contracts/src/error.rs"
+sha256 = "24b3d7f3cb79cfa47ec4ecb3ba9c754661b7368769757b7b4f8aadd6675a4207"
+git_blob_sha = "cff3916227e4e284259526f94b54be529d728bcb"
+bytes = 671
+lines = 18
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "contracts.root"
+path = "crates/contracts/src/lib.rs"
+sha256 = "00c12bca4bbd2359e98483203a860e1a6b3ec25c518c5202625942896ca428b3"
+git_blob_sha = "688ed5ae5a458e19cf294cc04974725471ec6a29"
+bytes = 329
+lines = 11
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "contracts.scenario"
+path = "crates/contracts/src/scenario.rs"
+sha256 = "79c1dc703c7a3999e1b8645c4098cdda36e468b744b925d82f24f9d305b2e999"
+git_blob_sha = "bc3b33faa599c49fe2b82c562783bc3c4747d137"
+bytes = 2588
+lines = 88
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "contracts.version"
+path = "crates/contracts/src/version.rs"
+sha256 = "0d941af48783b89e5b449a7403ee492c67f967340f4a2595ca69226726282ca0"
+git_blob_sha = "4a90d299ff1219692b9eaeb991c43ffe955c034f"
+bytes = 186
+lines = 4
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.analysis"
+path = "crates/domain/src/analysis.rs"
+sha256 = "2287f0d97a955dd2b87352ca08a04845a3ebcddc77530355d3188f6cedaf4519"
+git_blob_sha = "007a7c56261e964883718f7af00236a37a340256"
+bytes = 408
+lines = 12
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.analysis.outcome"
+path = "crates/domain/src/analysis/outcome.rs"
+sha256 = "941884991fc29bb317e12885a5e4aa39ce4892d67372e4726118614302ed1f1a"
+git_blob_sha = "a618e925b8b8a4340800c6ab9767bc4ecfe6fc4e"
+bytes = 2369
+lines = 64
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.analysis.proof"
+path = "crates/domain/src/analysis/proof.rs"
+sha256 = "de674badfa3c6d76da61ce9dff1ead5a68a705883cea3657440de1a478554aff"
+git_blob_sha = "0f8ab7be3f4201e8609241d1f996e240aad80fd3"
+bytes = 9042
+lines = 268
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.analysis.proof.tests"
+path = "crates/domain/src/analysis/proof/tests.rs"
+sha256 = "01deb98932b6b9ac0b84ec79c1cabaa09e5e92725f82b4a9860ef69f083dd5fa"
+git_blob_sha = "fa475ce786f28c0b60b67c7dc3f492b94b4460bd"
+bytes = 14188
+lines = 381
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.analysis.utilization"
+path = "crates/domain/src/analysis/utilization.rs"
+sha256 = "98bbab68116aef59411e0d3ccb9d2fad4a935bb8f29792952ec9ec699873920e"
+git_blob_sha = "966c14ac392d400184a2e99955d75c97deaa0d93"
+bytes = 24589
+lines = 708
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.error"
+path = "crates/domain/src/error.rs"
+sha256 = "af755a1bacfb2f5e0f57696e9381ce2c5127b1925c1a3d8c9c0745e7da689859"
+git_blob_sha = "a713da1ab5c1b4b7f1198087e44392a25c8a62b6"
+bytes = 532
+lines = 12
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.root"
+path = "crates/domain/src/lib.rs"
+sha256 = "6ee49d9470845a6cf5b1fa6bd723609d80d4ff025f8eeae2eba219fe7c4a8cf2"
+git_blob_sha = "7cf49a495ad9d94a4221068aba6e15544a0889b6"
+bytes = 3196
+lines = 97
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.limits"
+path = "crates/domain/src/limits.rs"
+sha256 = "e379ba78629843be7142e7f188862e811fc1ac6d28b7fbf67160bd4c906ae8f9"
+git_blob_sha = "0a06d81582ac7f576c1d57fd927c1f776aae9ec1"
+bytes = 1177
+lines = 46
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.resource"
+path = "crates/domain/src/resource.rs"
+sha256 = "1f99920b41656780835be3a490d48b099a12daf7eb255a766b06ec8b0f0d0df8"
+git_blob_sha = "2d9f6c065559939b07bd3a75c92fb29e485bee9e"
+bytes = 251
+lines = 7
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.resource.budget"
+path = "crates/domain/src/resource/budget.rs"
+sha256 = "468c5e3c990ecdc34a26a6f4b88af4ef0ba36d4551b025742ed87edc68ed59f3"
+git_blob_sha = "591a55514871ef1462ca49c81199d246c69f5500"
+bytes = 1759
+lines = 65
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.resource.capacity"
+path = "crates/domain/src/resource/capacity.rs"
+sha256 = "9a1f321a7d739130ab2abd7e00ad239214c4998338703f073238ffd7df0867e0"
+git_blob_sha = "8855a7550df481ddeb5973319812126a96c6358e"
+bytes = 2587
+lines = 93
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.scheduler"
+path = "crates/domain/src/scheduler.rs"
+sha256 = "8ba8a39e7ebc7f151dc9522389bf91fe96ac40d390bcdd6de5bc732959d3ae0d"
+git_blob_sha = "efaffa469024abde33cd4fb1fcda3658027f208e"
+bytes = 843
+lines = 19
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.scheduler.deadline_monotonic"
+path = "crates/domain/src/scheduler/deadline_monotonic.rs"
+sha256 = "291504075ede46fa143c19245328534e5453941dfffe770eca834a141146e39b"
+git_blob_sha = "cfc735107b18d41517d415900980c8fa470368f6"
+bytes = 9706
+lines = 257
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.scheduler.edf"
+path = "crates/domain/src/scheduler/edf.rs"
+sha256 = "bb89b6c45d344497c475717ce4b7e28ddaae47e895cbb4b51bc1c11f184ec4fb"
+git_blob_sha = "75d8d71f8958cd7127a0a981b244f6734d7f2a14"
+bytes = 8242
+lines = 215
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.scheduler.policy"
+path = "crates/domain/src/scheduler/policy.rs"
+sha256 = "80542a29b1ef967591d60f40af78097e8c4935fc2e0557a44c60dbb218cf921e"
+git_blob_sha = "880e619b894e0b9409de494e675f8253e38443f0"
+bytes = 11678
+lines = 360
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.scheduler.rate_monotonic"
+path = "crates/domain/src/scheduler/rate_monotonic.rs"
+sha256 = "4bbbdb56d63b51976d43670edbe8a1c38cb709748e91a33156c8b73f33d63a84"
+git_blob_sha = "2fc34496380ee279dd17363de6fe2564ff772159"
+bytes = 11002
+lines = 294
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation"
+path = "crates/domain/src/simulation.rs"
+sha256 = "85a6f28b4b2569029491a4a85b6f852d511255bdd9e8babe35a431e85aa5dbf6"
+git_blob_sha = "c01a863fd8bf73d5b75481ddf82e3cbd8080dc82"
+bytes = 3441
+lines = 102
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation.engine"
+path = "crates/domain/src/simulation/engine.rs"
+sha256 = "59a6fc4fb6c2feaf08fd0b6fa1d5dfc6356fc7b4dde8e0469f3077020ac0d306"
+git_blob_sha = "53e66018cf655f1ad7188651707e1abe01e6625b"
+bytes = 50525
+lines = 1538
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation.event"
+path = "crates/domain/src/simulation/event.rs"
+sha256 = "234d041bf35a2b8ecb0aa00b47dd22d7393c7401c1079dc1c482f13bcf6e27e5"
+git_blob_sha = "11d05318993b60fbee6e5d90a65afc933466c076"
+bytes = 3606
+lines = 115
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation.job"
+path = "crates/domain/src/simulation/job.rs"
+sha256 = "d4daf9d094880e048edbc80e936c3a385ea5c542cc586a2cb81997e171e472f4"
+git_blob_sha = "5f163ebf530795de42630058284b20547f42f2fe"
+bytes = 9546
+lines = 269
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation.state"
+path = "crates/domain/src/simulation/state.rs"
+sha256 = "39a9f51b08e101f2bb637739251a2d8ae3e05a167669802fbeb0e2996aa18b05"
+git_blob_sha = "6f07b5bd199f2bafd971b7bc789a04a5287e8b04"
+bytes = 22918
+lines = 666
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation.termination"
+path = "crates/domain/src/simulation/termination.rs"
+sha256 = "9ba1d5058d4dacb8e71f2e18748fb888312cec0c57e94750e10524e705c6bc4f"
+git_blob_sha = "04dcf517635262e8a3edc960518844687606cddb"
+bytes = 4771
+lines = 139
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.simulation.timeline"
+path = "crates/domain/src/simulation/timeline.rs"
+sha256 = "8fc4eb12c2a8073fe53ee74f67e95cd5646dc1758a89cda596d3c6d6b8703a58"
+git_blob_sha = "c52f3688ede9eee06c672a6da17ac97add577a89"
+bytes = 16190
+lines = 497
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.task"
+path = "crates/domain/src/task.rs"
+sha256 = "71f812a329cddb3a5047490607676e1b0e58ff65c242ab7404f2b7e559a1abf5"
+git_blob_sha = "580937cfb455de80af2f02ff8ef7773b23e6afc3"
+bytes = 383
+lines = 11
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.task.deadline"
+path = "crates/domain/src/task/deadline.rs"
+sha256 = "3106a4803b5862d6f91476c066e5d65894d3e7c340f40bbb91429668b710bbbb"
+git_blob_sha = "eb593027ca6701f23b7d2b4ef61079b8a94fd218"
+bytes = 1442
+lines = 46
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.task.identity"
+path = "crates/domain/src/task/identity.rs"
+sha256 = "8acbae5b0ca430118cd990cf7e83a22ff7ab59fb302913f7b077c28a1a094e8f"
+git_blob_sha = "5140827a206156e725e61130179dea76f30dd1ad"
+bytes = 1093
+lines = 36
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.task.parameters"
+path = "crates/domain/src/task/parameters.rs"
+sha256 = "128342f4532e2fdf672be3ee44549321252b75fc0f533a45bc68971cd828d63b"
+git_blob_sha = "ef2cfacf491055da02f9eb06da0925dcfd12e484"
+bytes = 2756
+lines = 90
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.task.set"
+path = "crates/domain/src/task/task_set.rs"
+sha256 = "fca250d6e413c25de476d75be4bc4d72ea5152770280238a4658583ba68fc56d"
+git_blob_sha = "d32fd9b5757da95b3c5283b5b7924f48fb0de978"
+bytes = 3888
+lines = 108
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.time"
+path = "crates/domain/src/time.rs"
+sha256 = "fcfab38209d1dc9482a7251340279abfd6fa8336f5b2e0450e3aa7d62b2a3338"
+git_blob_sha = "97264432d71a9a5f373d3f1aeed143fcbddfbe2e"
+bytes = 253
+lines = 9
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.time.duration"
+path = "crates/domain/src/time/duration.rs"
+sha256 = "aaf5a2acbef359d2495aa231deac734786369b55f0ea3c8d1de6b4bb0f75d861"
+git_blob_sha = "1da53d9ae1ce26a204dd4124b8d21ad77c727c77"
+bytes = 2484
+lines = 77
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.time.error"
+path = "crates/domain/src/time/error.rs"
+sha256 = "62b97e5d6701caff0d2782f9b5fe47de3f9e94ef40a9fd5ba72c80f5de39e02f"
+git_blob_sha = "e710d702b86d89612acea0cddab3fe5449c36728"
+bytes = 515
+lines = 12
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.time.instant"
+path = "crates/domain/src/time/instant.rs"
+sha256 = "6dca5508ffbc645d01d5153c947482177fc2b292a4b16b26c8161a785a1b7968"
+git_blob_sha = "acb3bf68bc051a93478895f31599df73400f32f0"
+bytes = 2554
+lines = 79
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.tests.integration"
+path = "crates/domain/tests/integration_tests.rs"
+sha256 = "53c0b4046275f7844e6801a114e45d9f5ea21e43c77f04e31400579d80f8d26a"
+git_blob_sha = "c91db6d278e5a0d83cac31aeee3634dd605b6ca5"
+bytes = 24098
+lines = 767
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.tests.reference_oracle"
+path = "crates/domain/tests/reference_oracle.rs"
+sha256 = "7c41ae2e660c8a868b182dc477eb44d82c7100d911bfc46d44ceef7c8d0944d3"
+git_blob_sha = "edd952f5c8b1107238eccae3950bca360f9003e7"
+bytes = 545
+lines = 14
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "domain.tests.reference_oracle.support"
+path = "crates/domain/tests/reference_oracle/support.rs"
+sha256 = "6452ca8a4b95df2049732813d20d526178b14ce297fb226d0c2fefc415fdf92d"
+git_blob_sha = "5b5cffbfdfcfc1e1aad6d235ff111ec0f474251b"
+bytes = 27099
+lines = 812
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.editor"
+path = "crates/web_ui/src/editor.rs"
+sha256 = "662d0b217e656f7b06a410f23721d9c8cda9b9f6149d98914a83c129426ca8bf"
+git_blob_sha = "e68c311c380323fae2c9e4bdd40fee9dd94c0e71"
+bytes = 8884
+lines = 264
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.examples"
+path = "crates/web_ui/src/examples.rs"
+sha256 = "a59731286aa19b101ea810e9dfea012151b633a4c4777b3548f2cbc5791da50a"
+git_blob_sha = "f4d72d0275925852379e3f398f84eedfc8e3e7a6"
+bytes = 11601
+lines = 247
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.root"
+path = "crates/web_ui/src/lib.rs"
+sha256 = "64db36a342081f567227f9c37fceaaf8142a549265ce74bbe9a913443979deb1"
+git_blob_sha = "394cdff0a39a0be2c7a1767a99f80bbb861e4727"
+bytes = 261
+lines = 14
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.pages"
+path = "crates/web_ui/src/pages.rs"
+sha256 = "7e74e05f264f0edd0eeb620279d6251d3d5b1d629a823f397cc6c8f16faec13a"
+git_blob_sha = "e88b94c86403b4e5a209b21dd2b316b2154d4bce"
+bytes = 18827
+lines = 258
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.playback"
+path = "crates/web_ui/src/playback.rs"
+sha256 = "68ef16d55b1459e82ea627373b5eb6a8f7264a09938f20fd84b7023a44d9c999"
+git_blob_sha = "71efb97b351562a7c923a536d813b787eb928dfb"
+bytes = 17670
+lines = 451
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.results"
+path = "crates/web_ui/src/results.rs"
+sha256 = "e9c9378b1dc0cd8b093cbbcaf19c1e6ad221f100d1deb675cee6b7447e4194bd"
+git_blob_sha = "187c50366a2e37112e10f1c596ea7807d011ce11"
+bytes = 13856
+lines = 335
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.scene"
+path = "crates/web_ui/src/scene.rs"
+sha256 = "d3ea24b88c355f60f8d19d59279e50fa026f4cb4d6ec3a196c7f801e356deabf"
+git_blob_sha = "e9d077a38c473c0972a080d7f6883dddd58b14ed"
+bytes = 8279
+lines = 222
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.showcase"
+path = "crates/web_ui/src/showcase.rs"
+sha256 = "cc38342d618de81463f3c34f9ffe59d50b09eec7187db2dd11051454e1e988ad"
+git_blob_sha = "012c31a660eb9d1293c7f233c6a5d0c4e58e339d"
+bytes = 8659
+lines = 227
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.site"
+path = "crates/web_ui/src/site.rs"
+sha256 = "b321a7cab39b26d7ebd15fb12dbc7414d94c9c95259131cb39f0e953e43a94fb"
+git_blob_sha = "5325797fb4fd1a01de58198a2550c46b1ded29cf"
+bytes = 9265
+lines = 228
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.timeline"
+path = "crates/web_ui/src/timeline.rs"
+sha256 = "5ac8ab2f6fe4cb2beb3c485597614f479a1523bdaca555671eff42f34dafe20f"
+git_blob_sha = "6accb8da066ff76c27764a886500b2e959898bf5"
+bytes = 10838
+lines = 221
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "web_ui.workbench"
+path = "crates/web_ui/src/workbench.rs"
+sha256 = "93ef350e3fe93b0be478d92d14e89462a7102d47cc68d8ca3aaa75f692454a8f"
+git_blob_sha = "c166a44427af97ce36cf56725847d1436aa760aa"
+bytes = 19389
+lines = 292
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "verification.core_oracle.driver"
+path = "verification/core_oracle/src/driver.rs"
+sha256 = "1342ff6b7573db5174631065d25c704092c1f5748df656a0b08afa6da3e24931"
+git_blob_sha = "be956d39ba749237d2bb33802bb438cd97468c28"
+bytes = 766
+lines = 16
+measurement = "MEASURED_PHYSICAL_BYTES"
+
+[[source]]
+file_id = "verification.core_oracle.root"
+path = "verification/core_oracle/src/lib.rs"
+sha256 = "72356042e8f31ac882d80acd69ee7e0bcf63af3a3ee578279361c38069035db1"
+git_blob_sha = "d0b53b606bcb5f5489e9e848113a25cb3c4bea1d"
+bytes = 454
+lines = 10
+measurement = "MEASURED_PHYSICAL_BYTES"

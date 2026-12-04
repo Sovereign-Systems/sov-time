@@ -256,7 +256,7 @@ pub(crate) fn ResultsPanel(
     rsx! {
         if results.runs.len() > 1 {
             div { class: "table-scroll", tabindex: "0", role: "region", aria_label: "Policy comparison",
-                table {
+                table { class: "policy-comparison",
                     caption { "Identical tasks, horizon and budgets" }
                     thead { tr { th { scope: "col", "Policy" } th { scope: "col", "Analysis" } th { scope: "col", "Simulation" } th { scope: "col", "Covered ticks" } th { scope: "col", "Idle ticks" } th { scope: "col", "Segments" } } }
                     tbody {

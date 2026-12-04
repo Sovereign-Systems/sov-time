@@ -1,505 +1,1083 @@
-# SOV-TIME F03 domain structure working record.
-# This record does not claim source-class validator PASS, Cargo graph PASS, or no-heap proof.
-
-schema_version = "0.1.0-draft.1"
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.structure/v1"
 project_id = "SOV-TIME"
-crate_id = "SOV_TIME_DOMAIN"
-package_name = "sov-time-domain"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-candidate_state = "WORKING_PHASE_F_TOPOLOGY"
-evaluated_project_head = "eb4c888c120b4fcf8f8ed13c6d6d0a97e625765b"
-target_before_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-cargo_candidate_sha256 = "756e81a8e5f6894e33259a4b92413636c133f8d1eced1ac8353248679f916c24"
-source_binding_candidate_sha256 = "e8b9d0c8dd55aed47d17821b2ea8a948ed82b2878b9b147be92274156a6464d7"
-component_manifest_candidate_sha256 = "f45583c2ebb4b5b60f7256a0a56b9a547e4b091648b353bf2b9edf160e6bde7b"
-build_matrix_candidate_sha256 = "705c3f62fdda1232ab23468b167c4324a4a0922097f46f603d7e55d243be46a5"
-
-profile_target = "ROOT_RUST_PROFILE_A_CANDIDATE"
-production_effect_target = "NO_STD_NO_ALLOC_NO_HEAP_NO_GLOBAL_ALLOCATOR_NO_TRANSITIVE_STD_OR_ALLOC"
-production_effect_target_state = "UNPROVEN_UNTIL_EXACT_GRAPH_TARGET_AND_IMAGE_EVIDENCE"
-
-unresolved_items = [
-  "D03_PRIORITY_RS_REFERENCE_CLOSURE_PASS_PHYSICAL_DELETION_NOT_AUTHORIZED",
-]
-
-# disposition meanings:
-# KEEP_AND_IMPLEMENT_LATER = topology retained, but source remains zero-byte until its D task.
-# DELETE_CANDIDATE = zero-byte scaffold has no justified semantic owner; deletion requires its own verified D task.
-# PLANNED_NEW_UNIT = absent today; creation requires its own preflight.
-# PLANNED_SPECIALIZED_CLASS = semantic owner and specialized class candidate are known, but final classification waits for actual syntax/effects, source-binding reconciliation, and lawful implementation admission.
+component_id = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+canonical_component_root = "crates/domain"
+record_state = "PHYSICAL_INVENTORY_ROLE_REVIEW_PENDING"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+audited_baseline_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
+identity_catalog = "governance/source-identities.toml"
+owner_catalog = "governance/ownership.toml"
+invariant_catalog = "governance/invariants.toml"
+context_catalog = "governance/contexts.toml"
+verification_catalog = "governance/verification-controls.toml"
 
 [[unit]]
-path = "src/lib.rs"
-file_id = "domain.root"
-exists_now = true
-current_sha256 = "82a690bc9f672439f7db38391f0c89f5391bd942e8cbad5ff47631a62169e5b2"
-disposition = "D04_D07_D14_D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "CRATE_ROOT_LIBRARY"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose the domain crate policy, owned modules, and deliberate minimal public facade."
-classification_state = "D04_TASK_MODEL_REEXPORT_VERIFIED; D07_SCHEDULER_MODULE_WIRING_VERIFIED; D14_SIMULATION_MODULE_WIRING_VERIFIED; D11_PRIVATE_ANALYSIS_MODULE_WIRING_VERIFIED; PUBLIC_FACADE_UNCHANGED; D11_FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/error.rs"
-file_id = "domain.error"
-exists_now = true
-current_sha256 = "af755a1bacfb2f5e0f57696e9381ce2c5127b1925c1a3d8c9c0745e7da689859"
-disposition = "IMPLEMENTED_PENDING_FINAL_QUALIFICATION"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent typed domain failures without erasing material causes."
-classification_state = "IMPLEMENTED_AND_D01_INCREMENT_QUALIFIED; EXACT_LIMIT_ERROR_CAUSE_BOUND; PUBLIC_DEBUG_EQ_PARTIALEQ_VERIFIED; HOST_FMT_CHECK_BUILD_CLIPPY_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/limits.rs"
-file_id = "domain.limits"
-exists_now = true
-current_sha256 = "e379ba78629843be7142e7f188862e811fc1ac6d28b7fbf67160bd4c906ae8f9"
-disposition = "IMPLEMENTED_PENDING_FINAL_QUALIFICATION"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent finite validated limits that bound supported domain work."
-classification_state = "IMPLEMENTED_AND_D01_INCREMENT_QUALIFIED; POSITIVE_U32_LIMIT_INVARIANT_BOUND; HOST_TEST_AND_DIRECT_WASM32_EVIDENCE_PASS"
-
-[[unit]]
-path = "src/time.rs"
-file_id = "domain.time"
-exists_now = true
-current_sha256 = "fcfab38209d1dc9482a7251340279abfd6fa8336f5b2e0450e3aa7d62b2a3338"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "MODULE_FACADE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose and explicitly reexport scheduling-time primitives."
-classification_state = "IMPLEMENTED_D02_FACADE_RECHECK_PASS; HOST_TEST_CHECK_CLIPPY_PASS; DIRECT_WASM32_COMPILE_PASS"
-
-[[unit]]
-path = "src/time/error.rs"
-file_id = "domain.time.error"
-exists_now = true
-current_sha256 = "62b97e5d6701caff0d2782f9b5fe47de3f9e94ef40a9fd5ba72c80f5de39e02f"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent typed checked time-arithmetic failures."
-classification_state = "IMPLEMENTED_D02_VALUE_TYPE_RECHECK_PASS; EXACT_ADDITION_MULTIPLICATION_SUBTRACTION_CAUSES_BOUND; PUBLIC_DEBUG_EQ_PARTIALEQ_VERIFIED; HOST_FMT_CHECK_BUILD_CLIPPY_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/time/instant.rs"
-file_id = "domain.time.instant"
-exists_now = true
-current_sha256 = "6dca5508ffbc645d01d5153c947482177fc2b292a4b16b26c8161a785a1b7968"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent an abstract scheduling instant in integral ticks."
-classification_state = "IMPLEMENTED_D02_VALUE_TYPE_RECHECK_PASS; EXACT_U64_TICKS_AND_CHECKED_ARITHMETIC_BOUND"
-
-[[unit]]
-path = "src/time/duration.rs"
-file_id = "domain.time.duration"
-exists_now = true
-current_sha256 = "aaf5a2acbef359d2495aa231deac734786369b55f0ea3c8d1de6b4bb0f75d861"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent an abstract scheduling duration in integral ticks."
-classification_state = "IMPLEMENTED_D02_VALUE_TYPE_RECHECK_PASS; EXACT_U64_TICKS_CHECKED_ADD_SUB_MUL_BOUND"
-
-[[unit]]
-path = "src/task.rs"
-file_id = "domain.task"
-exists_now = true
-current_sha256 = "71f812a329cddb3a5047490607676e1b0e58ff65c242ab7404f2b7e559a1abf5"
-disposition = "D04_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "MODULE_FACADE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose and reexport validated task-domain modules."
-classification_state = "D04_DEADLINE_IDENTITY_PARAMETERS_TASK_SET_CHILDREN; FACADE_RECHECK_PASS; FMT_306_CHECK_307_CLIPPY_308_BUILD_309_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/task/identity.rs"
-file_id = "domain.task.identity"
-exists_now = true
-current_sha256 = "8acbae5b0ca430118cd990cf7e83a22ff7ab59fb302913f7b077c28a1a094e8f"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent stable task identity and deterministic tie-break identity."
-classification_state = "D03B_OWNER_BOUND_U32_IMPLEMENTED; ZERO_AND_U32_MAX_ROUND_TRIP_PASS; EXACT_EQUALITY_PASS; COPY_CLONE_DEBUG_EQ_PARTIALEQ_VERIFIED; NO_RESERVED_SENTINEL; NO_USIZE_PUBLIC_MEANING; HOST_FMT_CHECK_BUILD_CLIPPY_PASS; DIRECT_HOST_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/task/deadline.rs"
-file_id = "domain.task.deadline"
-exists_now = true
-current_sha256 = "3106a4803b5862d6f91476c066e5d65894d3e7c340f40bbb91429668b710bbbb"
-disposition = "IMPLEMENTED_PENDING_QUALIFICATION"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent one strictly positive relative deadline."
-classification_state = "D03A_VALUE_TYPE_RECHECK_PASS; ZERO_REJECTION_1_MAX_ORDER_TESTS_PASS; DEADLINE_ERROR_PUBLIC_DEBUG_EQ_PARTIALEQ_VERIFIED; RELATIVE_DEADLINE_COPY_CLONE_ORDER_CONTRACT_UNCHANGED; HOST_FMT_CHECK_BUILD_CLIPPY_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/task/parameters.rs"
-file_id = "domain.task.parameters"
-exists_now = true
-current_sha256 = "128342f4532e2fdf672be3ee44549321252b75fc0f533a45bc68971cd828d63b"
-disposition = "D04_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent one immutable validated periodic constrained-deadline task tuple."
-classification_state = "D04_C_GT_0_T_GT_0_C_LE_D_LE_T; EXACT_FIELD_PRESERVATION_AND_DISTINCT_PARAMETER_ERRORS_VERIFIED; PRIVATE_FIELDS; FMT_306_CHECK_307_CLIPPY_308_BUILD_309_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/task/task_set.rs"
-file_id = "domain.task.set"
-exists_now = true
-current_sha256 = "fca250d6e413c25de476d75be4bc4d72ea5152770280238a4658583ba68fc56d"
-disposition = "D04_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent a bounded borrowed immutable validated task-set view."
-classification_state = "D04_BORROWED_IMMUTABLE_VIEW; OWNER_CAP_32; CALLER_LIMIT; CHECKED_COUNT_CONVERSION; UNIQUE_TASK_ID; DUPLICATE_SCAN_MAX_496; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; FMT_306_CHECK_307_CLIPPY_308_BUILD_309_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/task/priority.rs"
-file_id = "domain.task.priority"
-exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "DELETE_CANDIDATE"
-candidate_primary_class = "NONE"
-semantic_owner = "NONE"
-purpose = "No independent responsibility; fixed-priority order is derived from task parameters and task identity."
-classification_state = "D03_REFERENCE_CLOSURE_PASS; ZERO_EXECUTABLE_MODULE_REEXPORT_TEST_OR_PUBLIC_DOC_CONSUMERS; PHYSICAL_DELETION_ATTEMPT_BLOCKED_BY_WORKSPACE_DELETION_NOT_AUTHORIZED"
-
-[[unit]]
-path = "src/resource.rs"
-file_id = "domain.resource"
-exists_now = true
-current_sha256 = "1f99920b41656780835be3a490d48b099a12daf7eb255a766b06ec8b0f0d0df8"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "MODULE_FACADE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose bounded resource-state modules."
-classification_state = "IMPLEMENTED_D05_FACADE_RECHECK_PASS; HOST_TEST_CHECK_BUILD_CLIPPY_PASS; DIRECT_WASM32_COMPILE_PASS"
-
-[[unit]]
-path = "src/resource/capacity.rs"
-file_id = "domain.resource.capacity"
-exists_now = true
-current_sha256 = "9a1f321a7d739130ab2abd7e00ad239214c4998338703f073238ffd7df0867e0"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "STATE_MACHINE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded capacity acquire and release transition semantics."
-classification_state = "IMPLEMENTED_D05_STATE_MACHINE_RECHECK_PASS; EXHAUSTION_AND_RELEASE_UNDERFLOW_ATOMICITY_TESTED; CAPACITY_ERROR_PUBLIC_DEBUG_EQ_PARTIALEQ_VERIFIED; CAPACITY_STATE_COPY_CLONE_POLICY_UNCHANGED; HOST_FMT_CHECK_BUILD_CLIPPY_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/resource/budget.rs"
-file_id = "domain.resource.budget"
-exists_now = true
-current_sha256 = "468c5e3c990ecdc34a26a6f4b88af4ef0ba36d4551b025742ed87edc68ed59f3"
-disposition = "IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "STATE_MACHINE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own monotonic remaining-work budget consumption state."
-classification_state = "IMPLEMENTED_D05_STATE_MACHINE_RECHECK_PASS; EXHAUSTION_ATOMICITY_AND_DETERMINISM_TESTED; BUDGET_ERROR_PUBLIC_DEBUG_EQ_PARTIALEQ_VERIFIED; BUDGET_COPY_CLONE_POLICY_UNCHANGED; HOST_FMT_CHECK_BUILD_CLIPPY_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/validation.rs"
-file_id = "domain.validation"
-exists_now = false
-current_sha256 = "ABSENT"
-disposition = "D06_DELETED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "NONE"
-semantic_owner = "NONE"
-purpose = "No standalone responsibility after owner-bound domain validation."
-classification_state = "D06_DONE; OWNER_EXECUTED_ZERO_BYTE_DELETION_VERIFIED_ABSENT; PREDELETE_SHA256_e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855; POSTDELETE_REFERENCE_CLOSURE_PASS_48_OF_48_ZERO_MATCHES; ISOLATED_SOURCE_PARITY_PASS; FMT_CHECK_CLIPPY_BUILD_TEST_PASS; 38_TESTS_PASS; DIRECT_HOST_INTEGRATION_AND_LIB_UNIT_TEST_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS; ROOT_WORKSPACE_REMAINS_SEPARATELY_BLOCKED_BY_F07_F08_ZERO_BYTE_MANIFEST"
-
-[[unit]]
-path = "src/scheduler.rs"
-file_id = "domain.scheduler"
-exists_now = true
-current_sha256 = "262ade0657f138d0118572922b0bf86d7da1b9b9c9934521e9dffb9cd0daa639"
-disposition = "D07_D08_D09_D10_PRESERVED_D16_PRIVATE_CONSUMER_FACADE"
-candidate_primary_class = "MODULE_FACADE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose deterministic scheduling-policy vocabulary and admitted bounded scheduling algorithms."
-classification_state = "D07_D08_D09_D10_SELECTOR_AND_POLICY_OWNERSHIP_PRESERVED; D16_ADDS_CRATE_PRIVATE_FACADE_REEXPORTS_FOR_EXISTING_SchedulingPolicy_EDF_RM_DM_SELECTORS_ONLY; NO_SELECTOR_LOGIC_CHANGE; NO_PUBLIC_REEXPORT; NO_QUEUE_PRIORITY_OR_DUPLICATE_STATE; D16_FMT_1_CHECK_2_CLIPPY_3_BUILD_4_TEST_5_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS; 98_UNIT_PLUS_38_INTEGRATION_TESTS_PASS"
-
-[[unit]]
-path = "src/scheduler/policy.rs"
-file_id = "domain.scheduler.policy"
-exists_now = true
-current_sha256 = "976eb4e6d7314b87472df8744f4e3b023ae528c29db3e5fa72e2455d79ffe9bd"
-disposition = "D07_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Define scheduling-policy identity and deterministic lexicographic ordering keys."
-classification_state = "D07_TDD_RED_403_E0432_EXPECTED; D07_GREEN_CHECK_PASS; T_POLICY_001_005_BOUND; EXACT_EDF_RM_DM_KEY_SEMANTICS; TASK_ID_FINAL_TIE_BREAK; NO_PUBLIC_REEXPORT; NO_ALLOW_DEAD_CODE; COMPILE_TIME_INTERNAL_CONTRACT_BINDINGS; POSTDELETE_FMT_421_CHECK_422_CLIPPY_423_BUILD_424_PASS"
-
-[[unit]]
-path = "src/scheduler/ready_queue.rs"
-file_id = "domain.scheduler.ready_queue"
-exists_now = false
-current_sha256 = "ABSENT"
-disposition = "D07_DELETED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "NONE"
-semantic_owner = "NONE"
-purpose = "No independent queue state; active-job membership is owned by simulation state."
-classification_state = "D07_DONE; OWNER_EXECUTED_ZERO_BYTE_DELETION_VERIFIED_ABSENT; POSTDELETE_REFERENCE_CLOSURE_PASS_47_OF_47_OTHER_UNITS_ZERO_MATCHES; POSTDELETE_VERIFIER_PARITY_PASS_18_OF_18; FMT_421_CHECK_422_CLIPPY_423_BUILD_424_PASS; DIRECT_HOST_INTEGRATION_AND_LIB_UNIT_TEST_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/scheduler/edf.rs"
-file_id = "domain.scheduler.edf"
-exists_now = true
-current_sha256 = "bb89b6c45d344497c475717ce4b7e28ddaae47e895cbb4b51bc1c11f184ec4fb"
-disposition = "D08_REVALIDATED_AFTER_D14_JOB_COHERENCE_CORRECTION"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded deterministic EDF selection semantics."
-classification_state = "D08_PRODUCTION_SELECTOR_BYTE_IDENTICAL_AFTER_D14_JOB_COHERENCE_CORRECTION; TEST_FIXTURES_USE_STATE_OWNED_RELEASE_AND_EXECUTION_ROUTES; T_EDF_001_006_DIRECT_LIB_TEST_PASS; EDF_KEY_ABSOLUTE_DEADLINE_THEN_TASKID_VIA_D07_COMPARE_EDF; COMPLETED_JOBS_IGNORED; CANONICAL_D14_ACTIVE_STATE_ONLY; RELEASE_AND_STORAGE_POSITION_NOT_PRIORITY; NO_QUEUE_CACHE_STATE_MUTATION_OR_ALLOCATION; D14_COHERENCE_RED_174_GREEN_177_FMT_179_CHECK_180_CLIPPY_181_BUILD_182_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS"
-
-[[unit]]
-path = "src/scheduler/rate_monotonic.rs"
-file_id = "domain.scheduler.rate_monotonic"
-exists_now = true
-current_sha256 = "4bbbdb56d63b51976d43670edbe8a1c38cb709748e91a33156c8b73f33d63a84"
-disposition = "D09_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded deterministic rate-monotonic selection semantics."
-classification_state = "D09_TDD_RED_186_EXPECTED_E0432_E0599; GREEN_187_AND_CLEAN_GREEN_188_PASS; REFRACTOR_REJECTION_194_E0106_PROVED_NAMED_OUTPUT_LIFETIME_REQUIRED_AND_WAS_RESTORED; CANONICAL_KEY_PERIOD_THEN_TASKID_VIA_D07_COMPARE_RATE_MONOTONIC; COMPLETED_JOBS_IGNORED; ONE_ACTIVE_STATE_SEMANTIC_INPUT; CANONICAL_TASK_JOB_PAIR_SCAN_MAX32; RELEASE_ABSOLUTE_DEADLINE_RELATIVE_DEADLINE_STORAGE_AND_ADMISSION_ORDER_NOT_PRIORITY; NO_ERROR_TYPE_QUEUE_CACHE_RANK_STATE_ALLOCATION_OR_PUBLIC_API; RUNTIME_TESTS_8_PLUS_COMPILE_TIME_SIGNATURE_1; FMT_195_CHECK_196_CLIPPY_197_BUILD_198_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS"
-
-[[unit]]
-path = "src/scheduler/deadline_monotonic.rs"
-file_id = "domain.scheduler.deadline_monotonic"
-exists_now = true
-current_sha256 = "291504075ede46fa143c19245328534e5453941dfffe770eca834a141146e39b"
-disposition = "D10_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded deterministic deadline-monotonic selection semantics."
-classification_state = "D10_TDD_RED_203_EXPECTED_E0432; GREEN_204_PASS; CANONICAL_KEY_RELATIVE_DEADLINE_THEN_TASKID_VIA_D07_COMPARE_DEADLINE_MONOTONIC; COMPLETED_JOBS_IGNORED; ONE_ACTIVE_STATE_SEMANTIC_INPUT; D09_CANONICAL_TASK_JOB_PAIR_ITERATOR_REUSED_UNCHANGED; CANONICAL_PAIR_SCAN_MAX32; PERIOD_RELEASE_ABSOLUTE_DEADLINE_STORAGE_AND_ADMISSION_ORDER_NOT_PRIORITY; NO_ERROR_TYPE_QUEUE_CACHE_RANK_STATE_ALLOCATION_OR_PUBLIC_API; RUNTIME_TESTS_7_PLUS_COMPILE_TIME_SIGNATURE_1_PLUS_SHARED_D09_PAIR_IDENTITY_REGRESSION; FMT_205_CHECK_206_CLIPPY_207_BUILD_208_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS"
-
-[[unit]]
-path = "src/analysis.rs"
 file_id = "domain.analysis"
-exists_now = true
-current_sha256 = "ed656b8c53b4c80006bb7eae8ab2d42eea79c7618e408ec4e4ae0b7b3eb84d98"
-disposition = "D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "MODULE_FACADE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose exact bounded schedulability-analysis values and algorithms."
-classification_state = "D11_PRIVATE_OUTCOME_AND_UTILIZATION_CHILDREN_ONLY; NO_ALGORITHM_OR_STATE_IN_FACADE; NO_PUBLIC_REEXPORT; D11_FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS"
+path = "crates/domain/src/analysis.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "MODULE_FACADE"
+semantic_owner_ref = "domain.analysis"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-AN-001", "INV-AN-002", "INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-004", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.analysis"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "MODULE_FACADE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.analysis"
 
 [[unit]]
-path = "src/analysis/utilization.rs"
-file_id = "domain.analysis.utilization"
-exists_now = true
-current_sha256 = "98bbab68116aef59411e0d3ccb9d2fad4a935bb8f29792952ec9ec699873920e"
-disposition = "D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own canonical exact rational utilization values and bounded whole-task-set accumulation."
-classification_state = "D11_TDD_RED_210_EXPECTED_E0432; GREEN_211_PASS; PRIVATE_Wide2112_33xU64_THREE_PASS_LCM_NUMERATOR_REDUCTION; MAX_TASKS_32; L_LT_2_POW_2048; N_LT_2_POW_2053; FINAL_U128_CONVERSION_AFTER_CANONICAL_REDUCTION_ONLY; TASK_ORDER_SUCCESS_FAILURE_RESULT_INVARIANT; T_U_014_WIDE_COUNTEREXAMPLE_PASS; ALL_24_COUNTEREXAMPLE_PERMUTATIONS_PASS; 32_TASK_WIDE_PAIR_BOUNDARY_RETURNS_16_OVER_1; FINAL_OUT_OF_U128_TYPED_ArithmeticOverflow; NO_FLOAT_HEAP_ALLOC_STD_UNSAFE_EXTERNAL_DEPENDENCY; FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS"
-
-[[unit]]
-path = "src/analysis/outcome.rs"
 file_id = "domain.analysis.outcome"
-exists_now = true
-current_sha256 = "a6c46dc030766b04bff3bde92e5428c28ec8080032b976e596cc39baf4dce783"
-disposition = "D11_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent typed schedulability outcomes without collapsing witness or reason semantics."
-classification_state = "D11_GENERIC_TYPED_Schedulable_Unschedulable_WITNESS_UnsupportedModel_REASON_Inconclusive_REASON; EXECUTION_ERROR_NOT_COLLAPSED_INTO_OUTCOME; CRATE_PRIVATE; T_D11_OUTCOME_001_PASS; FMT_213_CHECK_214_CLIPPY_215_BUILD_216_PASS"
+path = "crates/domain/src/analysis/outcome.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.analysis.outcome"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.analysis.outcome"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.analysis.outcome"
 
 [[unit]]
-path = "src/analysis/response_time.rs"
-file_id = "domain.analysis.response_time"
-exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "PLANNED_SPECIALIZED_CLASS"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded checked fixed-priority response-time analysis."
-classification_state = "PLANNED_BY_SPECIALIZED_DESCRIPTOR; FINAL_CLASS_REQUIRES_ACTUAL_SYNTAX_EFFECT_REVIEW_AND_RECONCILED_FULLSTACK_SOURCE_BINDING; IMPLEMENTATION_REMAINS_FUTURE_SCOPE_NOT_AUTHORIZED_IN_D07"
+file_id = "domain.analysis.proof"
+path = "crates/domain/src/analysis/proof.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.analysis.proof"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DBF-001", "INV-DBF-002", "INV-DBF-003", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RTA-001", "INV-RTA-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.analysis.proof"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.analysis.proof"
+class_reason = "Bounded budget-consuming proof state/iteration plus outcome/error types and public analyze entry; proposed root state-machine role must be reviewed."
 
 [[unit]]
-path = "src/analysis/demand_bound.rs"
-file_id = "domain.analysis.demand_bound"
-exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "PLANNED_SPECIALIZED_CLASS"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded checked EDF demand-bound analysis."
-classification_state = "PLANNED_BY_SPECIALIZED_DESCRIPTOR; FINAL_CLASS_REQUIRES_ACTUAL_SYNTAX_EFFECT_REVIEW_AND_RECONCILED_FULLSTACK_SOURCE_BINDING; IMPLEMENTATION_REMAINS_FUTURE_SCOPE_NOT_AUTHORIZED_IN_D07"
+file_id = "domain.analysis.proof.tests"
+path = "crates/domain/src/analysis/proof/tests.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.analysis.proof.tests"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+tuple_refs = ["HOST_CORE_DEFAULT"]
+security_class_ref = "VERIFICATION_DATA"
+invariant_refs = ["INV-AN-001", "INV-AN-002", "INV-CROSS-001", "INV-DBF-001", "INV-DBF-002", "INV-DBF-003", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-RES-001", "INV-RES-002", "INV-RES-004", "INV-RES-005", "INV-RES-006", "INV-RES-007", "INV-RTA-001", "INV-RTA-002", "INV-SCHED-001", "INV-SCHED-002", "INV-SCHED-003", "INV-SCHED-004", "INV-SET-001", "INV-SET-002", "INV-SIM-001", "INV-SIM-002", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-SIM-007", "INV-TASK-001", "INV-TASK-002", "INV-TASK-003", "INV-TASK-004", "INV-TERM-001", "INV-TIME-001", "INV-TIME-002"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.analysis.proof.tests"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC18"]
+class_catalog_ref = "TEST_SUPPORT"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.analysis.proof.tests"
+production_subject_refs = ["domain.analysis.proof"]
+production_linking = "PROHIBITED_TEST_ONLY_CONTEXT"
 
 [[unit]]
-path = "src/analysis/schedulability.rs"
-file_id = "domain.analysis.schedulability"
-exists_now = true
-current_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-disposition = "PLANNED_SPECIALIZED_CLASS"
-candidate_primary_class = "FULLSTACK_DOMAIN_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own applicability-preserving schedulability-analysis dispatch."
-classification_state = "PLANNED_BY_SPECIALIZED_DESCRIPTOR; FINAL_CLASS_REQUIRES_ACTUAL_SYNTAX_EFFECT_REVIEW_AND_RECONCILED_FULLSTACK_SOURCE_BINDING; IMPLEMENTATION_REMAINS_FUTURE_SCOPE_NOT_AUTHORIZED_IN_D07"
+file_id = "domain.analysis.utilization"
+path = "crates/domain/src/analysis/utilization.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.analysis.utilization"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.analysis.utilization"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.analysis.utilization"
+class_reason = "Owns cohesive reduced rational representation and exact operations without heap/external effects; root value class fits actual type responsibility."
 
 [[unit]]
-path = "src/simulation.rs"
+file_id = "domain.error"
+path = "crates/domain/src/error.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.error"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.error"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = []
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.error"
+
+[[unit]]
+file_id = "domain.root"
+path = "crates/domain/src/lib.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "CRATE_ROOT_LIBRARY"
+semantic_owner_ref = "domain.root"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.root"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "CRATE_ROOT_LIBRARY"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.root"
+
+[[unit]]
+file_id = "domain.limits"
+path = "crates/domain/src/limits.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.limits"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-007", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.limits"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.limits"
+
+[[unit]]
+file_id = "domain.resource"
+path = "crates/domain/src/resource.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "MODULE_FACADE"
+semantic_owner_ref = "domain.resource"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.resource"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "MODULE_FACADE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.resource"
+
+[[unit]]
+file_id = "domain.resource.budget"
+path = "crates/domain/src/resource/budget.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.resource.budget"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-007", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.resource.budget"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.resource.budget"
+
+[[unit]]
+file_id = "domain.resource.capacity"
+path = "crates/domain/src/resource/capacity.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.resource.capacity"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-007", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.resource.capacity"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.resource.capacity"
+
+[[unit]]
+file_id = "domain.scheduler"
+path = "crates/domain/src/scheduler.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "MODULE_FACADE"
+semantic_owner_ref = "domain.scheduler"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-SCHED-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.scheduler"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "MODULE_FACADE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.scheduler"
+
+[[unit]]
+file_id = "domain.scheduler.deadline_monotonic"
+path = "crates/domain/src/scheduler/deadline_monotonic.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "FULLSTACK_DOMAIN_MODULE"
+semantic_owner_ref = "domain.scheduler.deadline_monotonic"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-SCHED-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.scheduler.deadline_monotonic"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "FULLSTACK_DOMAIN_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = ["I", "K", "M"]
+role_question_disposition = "UNRESOLVED_ROLE_MAPPING_NOT_A_CONFIRMED_SOURCE_DEFECT"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.scheduler.deadline_monotonic"
+
+[[unit]]
+file_id = "domain.scheduler.edf"
+path = "crates/domain/src/scheduler/edf.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "FULLSTACK_DOMAIN_MODULE"
+semantic_owner_ref = "domain.scheduler.edf"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-SCHED-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.scheduler.edf"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "FULLSTACK_DOMAIN_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = ["I", "K", "M"]
+role_question_disposition = "UNRESOLVED_ROLE_MAPPING_NOT_A_CONFIRMED_SOURCE_DEFECT"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.scheduler.edf"
+
+[[unit]]
+file_id = "domain.scheduler.policy"
+path = "crates/domain/src/scheduler/policy.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.scheduler.policy"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-SCHED-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.scheduler.policy"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.scheduler.policy"
+
+[[unit]]
+file_id = "domain.scheduler.rate_monotonic"
+path = "crates/domain/src/scheduler/rate_monotonic.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "FULLSTACK_DOMAIN_MODULE"
+semantic_owner_ref = "domain.scheduler.rate_monotonic"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-SCHED-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.scheduler.rate_monotonic"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "FULLSTACK_DOMAIN_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = ["I", "K", "M"]
+role_question_disposition = "UNRESOLVED_ROLE_MAPPING_NOT_A_CONFIRMED_SOURCE_DEFECT"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.scheduler.rate_monotonic"
+
+[[unit]]
 file_id = "domain.simulation"
-exists_now = true
-current_sha256 = "c6adb348cd062b9a0fc7549a56795ed86dd7fb12d001e32e024d08072401b891"
-disposition = "D14_D15_PRESERVED_D16_PRIVATE_ENGINE_WIRING"
-candidate_primary_class = "MODULE_FACADE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Compose deterministic bounded simulation modules."
-classification_state = "D14_JOB_EVENT_STATE_COHERENCE_PRESERVED; D15_TERMINATION_TIMELINE_OWNERSHIP_PRESERVED; D16_PRIVATE_ENGINE_CHILD_ADDED; NO_PUBLIC_REEXPORT; D16_FMT_1_CHECK_2_CLIPPY_3_BUILD_4_TEST_5_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS; 98_UNIT_PLUS_38_INTEGRATION_TESTS_PASS"
+path = "crates/domain/src/simulation.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.simulation"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-005", "INV-SCHED-001", "INV-SCHED-003", "INV-SCHED-004", "INV-SIM-001", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation"
+class_reason = "Owns validated simulation entry, SimulationError and state/scratch handoff; stale pure facade label removed; no algorithm rewrite."
 
 [[unit]]
-path = "src/simulation/job.rs"
-file_id = "domain.simulation.job"
-exists_now = true
-current_sha256 = "d4daf9d094880e048edbc80e936c3a385ea5c542cc586a2cb81997e171e472f4"
-disposition = "D14_PRESERVED_D16_TRANSACTION_PREPARATION"
-candidate_primary_class = "STATE_MACHINE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own released-job execution and deadline transition semantics."
-classification_state = "D14_RELEASE_EXECUTION_DEADLINE_SEMANTICS_PRESERVED; D16_ADDS_SIMULATION_PRIVATE_PreparedJob_PREPARE_RELEASE_PREPARE_EXECUTION_AND_ASSIGNMENT_ONLY_FROM_PREPARED; CHECKED_ARITHMETIC_REMAINS_PRECOMMIT; EXISTING_SCHEDULER_READ_ONLY_OBSERVATION_PRESERVED; NO_PUBLIC_API_OR_ALLOCATION; D16_FMT_1_CHECK_2_CLIPPY_3_BUILD_4_TEST_5_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS; 98_UNIT_PLUS_38_INTEGRATION_TESTS_PASS"
-
-[[unit]]
-path = "src/simulation/event.rs"
-file_id = "domain.simulation.event"
-exists_now = true
-current_sha256 = "234d041bf35a2b8ecb0aa00b47dd22d7393c7401c1079dc1c482f13bcf6e27e5"
-disposition = "D14_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent deterministic bounded simulation events and ordering values."
-classification_state = "D14_ORDER_KEY_INSTANT_THEN_DEADLINE_BEFORE_RELEASE_THEN_TASKID; EXPLICIT_NO_GENERIC_EVENT_ORD_DERIVE; NO_AMBIENT_STATE; FMT_7_CHECK_8_CLIPPY_9_BUILD_10_PASS"
-
-[[unit]]
-path = "src/simulation/state.rs"
-file_id = "domain.simulation.state"
-exists_now = true
-current_sha256 = "39a9f51b08e101f2bb637739251a2d8ae3e05a167669802fbeb0e2996aa18b05"
-disposition = "D14_D09_PRESERVED_D16_TRANSACTION_PREPARATION"
-candidate_primary_class = "STATE_MACHINE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own caller-borrowed bounded active-job membership, canonical task-bound transitions, and read-only canonical task/job observation."
-classification_state = "D14_ACTIVE_STATE_OWNERSHIP_AND_ONE_LIVE_JOB_RULE_PRESERVED; D09_CANONICAL_TASK_JOB_OBSERVATION_PRESERVED; D16_ADDS_SIMULATION_PRIVATE_PreparedActiveState_EXACT_LENGTH_SNAPSHOT_AND_ASSIGNMENT_ONLY_COMMIT; PREPARED_ADMIT_REPLACE_REMOVE_ARE_NONAUTHORITATIVE_PREFLIGHT; NO_OWNERSHIP_MOVE_PUBLIC_API_OR_ALLOCATION; D16_FMT_1_CHECK_2_CLIPPY_3_BUILD_4_TEST_5_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS; 98_UNIT_PLUS_38_INTEGRATION_TESTS_PASS"
-
-[[unit]]
-path = "src/simulation/termination.rs"
-file_id = "domain.simulation.termination"
-exists_now = true
-current_sha256 = "de72e7d524cda29d2a8350cbbab72b147cfac9b719413ff2a5259226cba9c55c"
-disposition = "D15_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "VALUE_TYPE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Represent explicit finite simulation termination states and exact coverage payloads."
-classification_state = "D15_TYPED_COMPLETED_HORIZON_DEADLINE_MISS_STEP_BUDGET_TIMELINE_CAPACITY_VARIANTS; FIRST_MISS_DISTINCT_FROM_RESOURCE_TERMINATION; CRATE_PRIVATE; NO_DEFAULT_OR_GENERIC_ERROR_COLLAPSE; D15_RED_217_GREEN_220; D15_CHECK_235_FMT_237_CLIPPY_238_BUILD_239_PASS; DIRECT_LIB_UNIT_WASM32_IR_PASS"
-
-[[unit]]
-path = "src/simulation/timeline.rs"
-file_id = "domain.simulation.timeline"
-exists_now = true
-current_sha256 = "e83d5e6bd7523dcdbb5f9117bbb8acbc0f4ccd181a08e5018b0a71915aaf7424"
-disposition = "D15_PRESERVED_D16_TRANSACTION_PREPARATION"
-candidate_primary_class = "STATE_MACHINE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own bounded caller-provided processor-occupancy timeline writing semantics."
-classification_state = "D15_CALLER_OWNED_BOUNDED_TIMELINE_SEMANTICS_PRESERVED; D16_ADDS_SIMULATION_PRIVATE_PreparedTimelineAppend_WITH_FALLIBLE_PREPARE_AND_ASSIGNMENT_ONLY_COMMIT; CAPACITY_MERGE_CONTIGUITY_AND_ATOMIC_FAILURE_SEMANTICS_PRESERVED; NO_PUBLIC_API_OWNERSHIP_MOVE_OR_ALLOCATION; D16_FMT_1_CHECK_2_CLIPPY_3_BUILD_4_TEST_5_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS; 98_UNIT_PLUS_38_INTEGRATION_TESTS_PASS"
-
-[[unit]]
-path = "src/simulation/engine.rs"
 file_id = "domain.simulation.engine"
-exists_now = true
-current_sha256 = "93fe8b1b14973064dc0a5b71c815fb00ea12c69a5de4ebd5f4a0cacdaa6796d6"
-disposition = "D16_IMPLEMENTED_AND_INCREMENT_QUALIFIED"
-candidate_primary_class = "STATE_MACHINE_MODULE"
-semantic_owner = "PURE_DOMAIN_SEMANTICS"
-purpose = "Own the finite deterministic simulation orchestration transition loop."
-classification_state = "D16_TRANSACTIONAL_FINITE_EVENT_DISPATCH_LOOP_IMPLEMENTED; EDF_RM_DM_EXISTING_SELECTORS_CONSUMED_VIA_SCHEDULER_OWNER; FIXED_PREPARED_RELEASE_BOUND_32; STEP_BOUND_65536; RELEASES_AT_HORIZON_EXCLUDED; COMPLETION_AND_DEADLINE_AT_HORIZON_PROCESSED; DEADLINE_BEFORE_SAME_TIMESTAMP_RELEASE; FIRST_MISS_LOWEST_TASKID; FALLIBLE_NEXT_STEP_WORK_PRECEDES_CALLER_OBSERVABLE_COMMIT; POST_TIMELINE_COMMIT_SUFFIX_STRUCTURALLY_INFALLIBLE; NO_HEAP_STD_UNSAFE_AMBIENT_IO_CLOCK_RANDOMNESS; D16_FMT_1_CHECK_2_CLIPPY_3_BUILD_4_TEST_5_PASS; DIRECT_INTEGRATION_LIB_UNIT_WASM32_IR_PASS; 98_UNIT_PLUS_38_INTEGRATION_TESTS_PASS"
+path = "crates/domain/src/simulation/engine.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.simulation.engine"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-SIM-001", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation.engine"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation.engine"
 
-# Test roots are host evidence overlays and do not weaken production domain constraints.
+[[unit]]
+file_id = "domain.simulation.event"
+path = "crates/domain/src/simulation/event.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.simulation.event"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-SIM-001", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation.event"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation.event"
 
-[[test_unit]]
-path = "tests/integration_tests.rs"
-candidate_primary_class = "INTEGRATION_TEST_ROOT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "IMPLEMENTED_D01_D02_D05_PLUS_D03B_PLUS_D04; D04_RED_GENERATION_267_E0432_CONFIRMED; TASK_PARAMETER_AND_TASK_SET_BOUNDARY_NEGATIVE_CAPACITY_DUPLICATE_PERMUTATION_TESTS_PASS; INDEX_CONVERSION_UNIT_TEST_PASS; FINAL_FMT_306_CHECK_307_CLIPPY_308_BUILD_309_PASS; DIRECT_HOST_INTEGRATION_TEST_EXECUTION_PASS; DIRECT_LIB_UNIT_TEST_EXECUTION_PASS; DIRECT_WASM32_COMPILE_AND_IR_SCAN_PASS; PUBLIC_TASK_MODEL_EXAMPLE_COMPILE_CLIPPY_BUILD_PASS"
+[[unit]]
+file_id = "domain.simulation.job"
+path = "crates/domain/src/simulation/job.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.simulation.job"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-SIM-001", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation.job"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation.job"
 
-[[test_unit]]
-path = "tests/property_tests.rs"
-candidate_primary_class = "INTEGRATION_TEST_ROOT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.simulation.state"
+path = "crates/domain/src/simulation/state.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.simulation.state"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-002", "INV-SIM-001", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-SIM-007", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation.state"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation.state"
 
-[[test_unit]]
-path = "tests/compile_fail.rs"
-candidate_primary_class = "INTEGRATION_TEST_ROOT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.simulation.termination"
+path = "crates/domain/src/simulation/termination.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.simulation.termination"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-SIM-001", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation.termination"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation.termination"
 
-[[test_unit]]
-path = "tests/regression_tests.rs"
-candidate_primary_class = "INTEGRATION_TEST_ROOT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.simulation.timeline"
+path = "crates/domain/src/simulation/timeline.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "STATE_MACHINE_MODULE"
+semantic_owner_ref = "domain.simulation.timeline"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-006", "INV-SIM-001", "INV-SIM-002", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.simulation.timeline"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "STATE_MACHINE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.simulation.timeline"
 
-[[test_support]]
-path = "tests/integration_tests/scheduling.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.task"
+path = "crates/domain/src/task.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "MODULE_FACADE"
+semantic_owner_ref = "domain.task"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.task"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "MODULE_FACADE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.task"
 
-[[test_support]]
-path = "tests/integration_tests/analysis.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.task.deadline"
+path = "crates/domain/src/task/deadline.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.task.deadline"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.task.deadline"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.task.deadline"
 
-[[test_support]]
-path = "tests/integration_tests/simulation.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.task.identity"
+path = "crates/domain/src/task/identity.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.task.identity"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TASK-004", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.task.identity"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = []
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.task.identity"
 
-[[test_support]]
-path = "tests/property_tests/determinism.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.task.parameters"
+path = "crates/domain/src/task/parameters.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.task.parameters"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TASK-001", "INV-TASK-002", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.task.parameters"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.task.parameters"
 
-[[test_support]]
-path = "tests/property_tests/invariants.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.task.set"
+path = "crates/domain/src/task/task_set.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.task.set"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-RES-001", "INV-RES-007", "INV-SET-001", "INV-SET-002", "INV-TASK-003", "INV-TERM-001"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.task.set"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.task.set"
 
-[[test_support]]
-path = "tests/property_tests/bounded_resources.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.time"
+path = "crates/domain/src/time.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "MODULE_FACADE"
+semantic_owner_ref = "domain.time"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001", "INV-TIME-001", "INV-TIME-002"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.time"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "MODULE_FACADE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "M"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.time"
 
-[[test_support]]
-path = "tests/compile_fail/invalid_task.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.time.duration"
+path = "crates/domain/src/time/duration.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.time.duration"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001", "INV-TIME-001", "INV-TIME-002"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.time.duration"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.time.duration"
 
-[[test_support]]
-path = "tests/regression_tests/arithmetic.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.time.error"
+path = "crates/domain/src/time/error.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.time.error"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001", "INV-TIME-001", "INV-TIME-002"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.time.error"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = []
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.time.error"
 
-[[test_support]]
-path = "tests/regression_tests/deadline_boundary.rs"
-candidate_primary_class = "TEST_SUPPORT"
-production_subject = "SOV_TIME_DOMAIN"
-status = "ZERO_BYTE_PLACEHOLDER"
+[[unit]]
+file_id = "domain.time.instant"
+path = "crates/domain/src/time/instant.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "VALUE_TYPE_MODULE"
+semantic_owner_ref = "domain.time.instant"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["DOMAIN_FOUNDATION_CANDIDATE"]
+tuple_refs = ["HOST_CORE_DEFAULT", "DOMAIN_FOUNDATION_TARGET", "WEB_CLIENT_WASM", "DOC_API"]
+security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
+invariant_refs = ["INV-CROSS-001", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-PURITY-001", "INV-TERM-001", "INV-TIME-001", "INV-TIME-002"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.time.instant"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC08", "HC09", "HC10", "HC18"]
+class_catalog_ref = "VALUE_TYPE_MODULE"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I", "K"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.time.instant"
+
+[[unit]]
+file_id = "domain.tests.integration"
+path = "crates/domain/tests/integration_tests.rs"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+primary_class = "INTEGRATION_TEST_ROOT"
+semantic_owner_ref = "domain.tests.integration"
+class_owner_domain = "PURE_DOMAIN_SEMANTICS"
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+tuple_refs = ["HOST_CORE_DEFAULT"]
+security_class_ref = "VERIFICATION_DATA"
+invariant_refs = ["INV-AN-001", "INV-AN-002", "INV-CROSS-001", "INV-DBF-001", "INV-DBF-002", "INV-DBF-003", "INV-DET-001", "INV-ERR-001", "INV-MEM-001", "INV-ORDER-001", "INV-ORDER-002", "INV-PURITY-001", "INV-RES-001", "INV-RES-002", "INV-RES-004", "INV-RES-005", "INV-RES-006", "INV-RES-007", "INV-RTA-001", "INV-RTA-002", "INV-SCHED-001", "INV-SCHED-002", "INV-SCHED-003", "INV-SCHED-004", "INV-SET-001", "INV-SET-002", "INV-SIM-001", "INV-SIM-002", "INV-SIM-003", "INV-SIM-004", "INV-SIM-005", "INV-SIM-006", "INV-SIM-007", "INV-TASK-001", "INV-TASK-002", "INV-TASK-003", "INV-TASK-004", "INV-TERM-001", "INV-TIME-001", "INV-TIME-002"]
+invariant_empty_justification = ""
+content_identity_ref = "domain.tests.integration"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+generated_overlay = false
+generated_absence_basis = "Verified baseline Git source file; any compiler macro expansion remains separately origin-classified."
+verification_control_refs = ["HC03", "HC05", "HC06", "HC07", "HC18"]
+class_catalog_ref = "INTEGRATION_TEST_ROOT"
+class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANTIC_ROLE_REVIEW"
+lexical_role_signals = ["I"]
+closed_extension_role_questions = []
+role_question_disposition = "NO_LEXICAL_OUT_OF_DESCRIPTOR_SIGNAL_OR_ROOT_FIELDS_NOT_TREATED_AS_CLOSED_SET"
+current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+purpose_ref = "source_marker:domain.tests.integration"
+production_subject_refs = ["SOV_TIME_DOMAIN"]
+production_linking = "PROHIBITED_TEST_ONLY_CONTEXT"
+
+[[inline_unit]]
+unit_id = "inline.domain.analysis.outcome.tests"
+parent_file_ref = "domain.analysis.outcome"
+module_name = "tests"
+baseline_line = 26
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.analysis.outcome"
+production_subject_refs = ["domain.analysis.outcome"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.analysis.utilization.tests"
+parent_file_ref = "domain.analysis.utilization"
+module_name = "tests"
+baseline_line = 293
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.analysis.utilization"
+production_subject_refs = ["domain.analysis.utilization"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.scheduler.deadline_monotonic.tests"
+parent_file_ref = "domain.scheduler.deadline_monotonic"
+module_name = "tests"
+baseline_line = 36
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.scheduler.deadline_monotonic"
+production_subject_refs = ["domain.scheduler.deadline_monotonic"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.scheduler.edf.tests"
+parent_file_ref = "domain.scheduler.edf"
+module_name = "tests"
+baseline_line = 36
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.scheduler.edf"
+production_subject_refs = ["domain.scheduler.edf"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.scheduler.policy.tests"
+parent_file_ref = "domain.scheduler.policy"
+module_name = "tests"
+baseline_line = 82
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.scheduler.policy"
+production_subject_refs = ["domain.scheduler.policy"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.scheduler.rate_monotonic.tests"
+parent_file_ref = "domain.scheduler.rate_monotonic"
+module_name = "tests"
+baseline_line = 35
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.scheduler.rate_monotonic"
+production_subject_refs = ["domain.scheduler.rate_monotonic"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.simulation.engine.tests"
+parent_file_ref = "domain.simulation.engine"
+module_name = "tests"
+baseline_line = 390
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.simulation.engine"
+production_subject_refs = ["domain.simulation.engine"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.simulation.event.tests"
+parent_file_ref = "domain.simulation.event"
+module_name = "tests"
+baseline_line = 62
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.simulation.event"
+production_subject_refs = ["domain.simulation.event"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.simulation.job.tests"
+parent_file_ref = "domain.simulation.job"
+module_name = "tests"
+baseline_line = 182
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.simulation.job"
+production_subject_refs = ["domain.simulation.job"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.simulation.state.tests"
+parent_file_ref = "domain.simulation.state"
+module_name = "tests"
+baseline_line = 291
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.simulation.state"
+production_subject_refs = ["domain.simulation.state"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.simulation.termination.tests"
+parent_file_ref = "domain.simulation.termination"
+module_name = "tests"
+baseline_line = 69
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.simulation.termination"
+production_subject_refs = ["domain.simulation.termination"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.simulation.timeline.tests"
+parent_file_ref = "domain.simulation.timeline"
+module_name = "tests"
+baseline_line = 260
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.simulation.timeline"
+production_subject_refs = ["domain.simulation.timeline"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[inline_unit]]
+unit_id = "inline.domain.task.set.tests"
+parent_file_ref = "domain.task.set"
+module_name = "tests"
+baseline_line = 100
+primary_class = "TEST_SUPPORT"
+semantic_owner_ref = "domain.task.set"
+production_subject_refs = ["domain.task.set"]
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+discovery_state = "LEXICAL_CURRENT_INLINE_CANDIDATE_REQUIRES_PARSED_AND_EXPANDED_RECONCILIATION"
+verification_control_refs = ["HC03", "HC06", "HC18"]
+
+[[unit]]
+file_id = "domain.tests.reference_oracle.support"
+path = "crates/domain/tests/reference_oracle/support.rs"
+generated_overlay = false
+content_identity_ref = "domain.tests.reference_oracle.support"
+class_admission_state = "CANDIDATE_PENDING_SOURCE_ROLE_AND_CONTEXT_REVIEW"
+primary_class = "TEST_SUPPORT"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+semantic_owner_ref = "domain.tests.reference_oracle.support"
+class_owner_domain = "INDEPENDENT_QUALIFICATION"
+profile_refs = ["HOST_VERIFICATION_OVERLAY", "QUALIFICATION_RUNTIME_OVERLAY"]
+tuple_refs = ["HOST_CORE_DEFAULT", "CORE_ORACLE_WASM", "CORE_ORACLE_BROWSER"]
+security_class_ref = "VERIFICATION_DATA"
+invariant_refs = ["INV-ORDER-001", "INV-ORDER-002", "INV-SIM-001", "INV-SIM-004", "INV-RES-004", "INV-RES-005"]
+invariant_empty_justification = ""
+verification_control_refs = ["HC03", "HC04", "HC05", "HC06", "HC07", "HC14", "HC18"]
+production_subject_refs = ["SOV_TIME_DOMAIN"]
+production_linking = "PROHIBITED_IN_PRODUCT_ARTIFACT; QUALIFICATION_ARTIFACT_ONLY"
+class_reason = "Exact existing class proposed for the observed verification responsibility; all emitted roles/effects still require current review."
+additional_crate_refs = ["SOV_TIME_CORE_ORACLE"]
+shared_physical_unit_contract = "One file ID, class and semantic owner across native integration test and isolated WASM qualification; exact bytes must match both receipts."
+purpose_ref = "source_marker:domain.tests.reference_oracle.support"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
+
+[[unit]]
+file_id = "domain.tests.reference_oracle"
+path = "crates/domain/tests/reference_oracle.rs"
+generated_overlay = false
+content_identity_ref = "domain.tests.reference_oracle"
+class_admission_state = "CANDIDATE_PENDING_SOURCE_ROLE_AND_CONTEXT_REVIEW"
+primary_class = "INTEGRATION_TEST_ROOT"
+crate_ref = "SOV_TIME_DOMAIN"
+crate_name = "sov-time-domain"
+semantic_owner_ref = "domain.tests.reference_oracle"
+class_owner_domain = "INDEPENDENT_QUALIFICATION"
+profile_refs = ["HOST_VERIFICATION_OVERLAY"]
+tuple_refs = ["HOST_CORE_DEFAULT"]
+security_class_ref = "VERIFICATION_DATA"
+invariant_refs = ["INV-ORDER-001", "INV-ORDER-002", "INV-SIM-004"]
+invariant_empty_justification = ""
+verification_control_refs = ["HC03", "HC04", "HC05", "HC06", "HC07", "HC14", "HC18"]
+production_subject_refs = ["SOV_TIME_DOMAIN"]
+production_linking = "PROHIBITED_IN_PRODUCT_ARTIFACT; QUALIFICATION_ARTIFACT_ONLY"
+class_reason = "Exact existing class proposed for the observed verification responsibility; all emitted roles/effects still require current review."
+purpose_ref = "source_marker:domain.tests.reference_oracle"
+source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"

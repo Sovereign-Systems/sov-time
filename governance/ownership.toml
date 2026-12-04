@@ -1,0 +1,691 @@
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.ownership/v1"
+project_id = "SOV-TIME"
+record_state = "CANDIDATE_NOT_ADMITTED"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+
+[[owner]]
+id = "SOV_TIME_DOMAIN"
+kind = "COMPONENT_OWNER"
+path = "crates/domain"
+crate_name = "sov-time-domain"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+
+[[owner]]
+id = "SOV_TIME_APPLICATION"
+kind = "COMPONENT_OWNER"
+path = "crates/application"
+crate_name = "sov-time-application"
+semantic_domain = "USE_CASE_ORCHESTRATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+
+[[owner]]
+id = "SOV_TIME_CONTRACTS"
+kind = "COMPONENT_OWNER"
+path = "crates/contracts"
+crate_name = "sov-time-contracts"
+semantic_domain = "VERSIONED_BOUNDED_CONTRACT_TYPES"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+
+[[owner]]
+id = "SOV_TIME_BROWSER_INTEROP"
+kind = "COMPONENT_OWNER"
+path = "crates/browser_interop"
+crate_name = "sov-time-browser-interop"
+semantic_domain = "TYPED_BROWSER_INTEROP"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+
+[[owner]]
+id = "SOV_TIME_WEB_UI"
+kind = "COMPONENT_OWNER"
+path = "crates/web_ui"
+crate_name = "sov-time-web-ui"
+semantic_domain = "CLIENT_RENDERING_ROUTING_STATE"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+
+[[owner]]
+id = "SOV_TIME_WEB_ENTRY"
+kind = "COMPONENT_OWNER"
+path = "apps/web"
+crate_name = "sov-time-web"
+semantic_domain = "APPLICATION_ENTRY_COMPOSITION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+
+[[owner]]
+id = "web.entry"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_ENTRY"
+source_file_ref = "web.entry"
+path = "apps/web/src/main.rs"
+semantic_domain = "APPLICATION_ENTRY_COMPOSITION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web.entry"
+
+[[owner]]
+id = "application.error"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_APPLICATION"
+source_file_ref = "application.error"
+path = "crates/application/src/error.rs"
+semantic_domain = "USE_CASE_ORCHESTRATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:application.error"
+
+[[owner]]
+id = "application.execution"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_APPLICATION"
+source_file_ref = "application.execution"
+path = "crates/application/src/execution.rs"
+semantic_domain = "USE_CASE_ORCHESTRATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:application.execution"
+
+[[owner]]
+id = "application.root"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_APPLICATION"
+source_file_ref = "application.root"
+path = "crates/application/src/lib.rs"
+semantic_domain = "USE_CASE_ORCHESTRATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:application.root"
+
+[[owner]]
+id = "application.result"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_APPLICATION"
+source_file_ref = "application.result"
+path = "crates/application/src/result.rs"
+semantic_domain = "USE_CASE_ORCHESTRATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:application.result"
+
+[[owner]]
+id = "application.integration"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_APPLICATION"
+source_file_ref = "application.integration"
+path = "crates/application/tests/integration_tests.rs"
+semantic_domain = "USE_CASE_ORCHESTRATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:application.integration"
+
+[[owner]]
+id = "browser_interop.clock"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_BROWSER_INTEROP"
+source_file_ref = "browser_interop.clock"
+path = "crates/browser_interop/src/clock.rs"
+semantic_domain = "TYPED_JS_DOM_WEB_API_INTEROP"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:browser_interop.clock"
+
+[[owner]]
+id = "browser_interop.root"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_BROWSER_INTEROP"
+source_file_ref = "browser_interop.root"
+path = "crates/browser_interop/src/lib.rs"
+semantic_domain = "TYPED_BROWSER_INTEROP"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:browser_interop.root"
+
+[[owner]]
+id = "browser_interop.navigation"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_BROWSER_INTEROP"
+source_file_ref = "browser_interop.navigation"
+path = "crates/browser_interop/src/navigation.rs"
+semantic_domain = "TYPED_JS_DOM_WEB_API_INTEROP"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:browser_interop.navigation"
+
+[[owner]]
+id = "browser_interop.scenario_file"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_BROWSER_INTEROP"
+source_file_ref = "browser_interop.scenario_file"
+path = "crates/browser_interop/src/scenario_file.rs"
+semantic_domain = "TYPED_JS_DOM_WEB_API_INTEROP"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:browser_interop.scenario_file"
+
+[[owner]]
+id = "contracts.error"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_CONTRACTS"
+source_file_ref = "contracts.error"
+path = "crates/contracts/src/error.rs"
+semantic_domain = "VERSIONED_BOUNDED_CONTRACT_TYPES"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:contracts.error"
+
+[[owner]]
+id = "contracts.root"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_CONTRACTS"
+source_file_ref = "contracts.root"
+path = "crates/contracts/src/lib.rs"
+semantic_domain = "VERSIONED_BOUNDED_CONTRACT_TYPES"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:contracts.root"
+
+[[owner]]
+id = "contracts.scenario"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_CONTRACTS"
+source_file_ref = "contracts.scenario"
+path = "crates/contracts/src/scenario.rs"
+semantic_domain = "VERSIONED_SERVER_CLIENT_WIRE_TYPES"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:contracts.scenario"
+
+[[owner]]
+id = "contracts.version"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_CONTRACTS"
+source_file_ref = "contracts.version"
+path = "crates/contracts/src/version.rs"
+semantic_domain = "VERSIONED_BOUNDED_CONTRACT_TYPES"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:contracts.version"
+
+[[owner]]
+id = "domain.analysis"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.analysis"
+path = "crates/domain/src/analysis.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.analysis"
+
+[[owner]]
+id = "domain.analysis.outcome"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.analysis.outcome"
+path = "crates/domain/src/analysis/outcome.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.analysis.outcome"
+
+[[owner]]
+id = "domain.analysis.proof"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.analysis.proof"
+path = "crates/domain/src/analysis/proof.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.analysis.proof"
+
+[[owner]]
+id = "domain.analysis.proof.tests"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.analysis.proof.tests"
+path = "crates/domain/src/analysis/proof/tests.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.analysis.proof.tests"
+
+[[owner]]
+id = "domain.analysis.utilization"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.analysis.utilization"
+path = "crates/domain/src/analysis/utilization.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.analysis.utilization"
+
+[[owner]]
+id = "domain.error"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.error"
+path = "crates/domain/src/error.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.error"
+
+[[owner]]
+id = "domain.root"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.root"
+path = "crates/domain/src/lib.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.root"
+
+[[owner]]
+id = "domain.limits"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.limits"
+path = "crates/domain/src/limits.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.limits"
+
+[[owner]]
+id = "domain.resource"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.resource"
+path = "crates/domain/src/resource.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.resource"
+
+[[owner]]
+id = "domain.resource.budget"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.resource.budget"
+path = "crates/domain/src/resource/budget.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.resource.budget"
+
+[[owner]]
+id = "domain.resource.capacity"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.resource.capacity"
+path = "crates/domain/src/resource/capacity.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.resource.capacity"
+
+[[owner]]
+id = "domain.scheduler"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.scheduler"
+path = "crates/domain/src/scheduler.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.scheduler"
+
+[[owner]]
+id = "domain.scheduler.deadline_monotonic"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.scheduler.deadline_monotonic"
+path = "crates/domain/src/scheduler/deadline_monotonic.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.scheduler.deadline_monotonic"
+
+[[owner]]
+id = "domain.scheduler.edf"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.scheduler.edf"
+path = "crates/domain/src/scheduler/edf.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.scheduler.edf"
+
+[[owner]]
+id = "domain.scheduler.policy"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.scheduler.policy"
+path = "crates/domain/src/scheduler/policy.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.scheduler.policy"
+
+[[owner]]
+id = "domain.scheduler.rate_monotonic"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.scheduler.rate_monotonic"
+path = "crates/domain/src/scheduler/rate_monotonic.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.scheduler.rate_monotonic"
+
+[[owner]]
+id = "domain.simulation"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation"
+path = "crates/domain/src/simulation.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation"
+
+[[owner]]
+id = "domain.simulation.engine"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation.engine"
+path = "crates/domain/src/simulation/engine.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation.engine"
+
+[[owner]]
+id = "domain.simulation.event"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation.event"
+path = "crates/domain/src/simulation/event.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation.event"
+
+[[owner]]
+id = "domain.simulation.job"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation.job"
+path = "crates/domain/src/simulation/job.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation.job"
+
+[[owner]]
+id = "domain.simulation.state"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation.state"
+path = "crates/domain/src/simulation/state.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation.state"
+
+[[owner]]
+id = "domain.simulation.termination"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation.termination"
+path = "crates/domain/src/simulation/termination.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation.termination"
+
+[[owner]]
+id = "domain.simulation.timeline"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.simulation.timeline"
+path = "crates/domain/src/simulation/timeline.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.simulation.timeline"
+
+[[owner]]
+id = "domain.task"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.task"
+path = "crates/domain/src/task.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.task"
+
+[[owner]]
+id = "domain.task.deadline"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.task.deadline"
+path = "crates/domain/src/task/deadline.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.task.deadline"
+
+[[owner]]
+id = "domain.task.identity"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.task.identity"
+path = "crates/domain/src/task/identity.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.task.identity"
+
+[[owner]]
+id = "domain.task.parameters"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.task.parameters"
+path = "crates/domain/src/task/parameters.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.task.parameters"
+
+[[owner]]
+id = "domain.task.set"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.task.set"
+path = "crates/domain/src/task/task_set.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.task.set"
+
+[[owner]]
+id = "domain.time"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.time"
+path = "crates/domain/src/time.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.time"
+
+[[owner]]
+id = "domain.time.duration"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.time.duration"
+path = "crates/domain/src/time/duration.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.time.duration"
+
+[[owner]]
+id = "domain.time.error"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.time.error"
+path = "crates/domain/src/time/error.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.time.error"
+
+[[owner]]
+id = "domain.time.instant"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.time.instant"
+path = "crates/domain/src/time/instant.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.time.instant"
+
+[[owner]]
+id = "domain.tests.integration"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.tests.integration"
+path = "crates/domain/tests/integration_tests.rs"
+semantic_domain = "PURE_DOMAIN_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:domain.tests.integration"
+
+[[owner]]
+id = "web_ui.editor"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.editor"
+path = "crates/web_ui/src/editor.rs"
+semantic_domain = "CLIENT_LOCAL_STATE_AND_CACHE_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.editor"
+
+[[owner]]
+id = "web_ui.examples"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.examples"
+path = "crates/web_ui/src/examples.rs"
+semantic_domain = "CLIENT_LOCAL_STATE_AND_CACHE_SEMANTICS"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.examples"
+
+[[owner]]
+id = "web_ui.root"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.root"
+path = "crates/web_ui/src/lib.rs"
+semantic_domain = "CLIENT_RENDERING_ROUTING_STATE"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.root"
+
+[[owner]]
+id = "web_ui.pages"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.pages"
+path = "crates/web_ui/src/pages.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.pages"
+
+[[owner]]
+id = "web_ui.playback"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.playback"
+path = "crates/web_ui/src/playback.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.playback"
+
+[[owner]]
+id = "web_ui.results"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.results"
+path = "crates/web_ui/src/results.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.results"
+
+[[owner]]
+id = "web_ui.scene"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.scene"
+path = "crates/web_ui/src/scene.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.scene"
+
+[[owner]]
+id = "web_ui.showcase"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.showcase"
+path = "crates/web_ui/src/showcase.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.showcase"
+
+[[owner]]
+id = "web_ui.site"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.site"
+path = "crates/web_ui/src/site.rs"
+semantic_domain = "CLIENT_NAVIGATION_AND_ROUTE_PRESENTATION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.site"
+
+[[owner]]
+id = "web_ui.timeline"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.timeline"
+path = "crates/web_ui/src/timeline.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.timeline"
+
+[[owner]]
+id = "web_ui.workbench"
+kind = "PHYSICAL_SOURCE_OWNER"
+component_ref = "SOV_TIME_WEB_UI"
+source_file_ref = "web_ui.workbench"
+path = "crates/web_ui/src/workbench.rs"
+semantic_domain = "RENDERING_AND_INTERACTION"
+authority_state = "CANDIDATE_BINDING_NOT_APPROVED"
+purpose_ref = "source_marker:web_ui.workbench"
+
+[[owner]]
+id = "browser_interop.task_text"
+kind = "SOURCE_OWNER"
+component_ref = "SOV_TIME_BROWSER_INTEROP"
+source_file_ref = "browser_interop.task_text"
+semantic_domain = "TYPED_BROWSER_INTEROP"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+
+[[owner]]
+id = "browser_interop.tests.task_text_contract"
+kind = "SOURCE_OWNER"
+component_ref = "SOV_TIME_BROWSER_INTEROP"
+source_file_ref = "browser_interop.tests.task_text_contract"
+semantic_domain = "INDEPENDENT_QUALIFICATION"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+
+[[owner]]
+id = "domain.tests.reference_oracle.support"
+kind = "SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.tests.reference_oracle.support"
+semantic_domain = "INDEPENDENT_QUALIFICATION"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+
+[[owner]]
+id = "domain.tests.reference_oracle"
+kind = "SOURCE_OWNER"
+component_ref = "SOV_TIME_DOMAIN"
+source_file_ref = "domain.tests.reference_oracle"
+semantic_domain = "INDEPENDENT_QUALIFICATION"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+
+[[owner]]
+id = "verification.core_oracle.driver"
+kind = "SOURCE_OWNER"
+component_ref = "SOV_TIME_CORE_ORACLE"
+source_file_ref = "verification.core_oracle.driver"
+semantic_domain = "TYPED_JS_DOM_WEB_API_INTEROP"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+
+[[owner]]
+id = "verification.core_oracle.root"
+kind = "SOURCE_OWNER"
+component_ref = "SOV_TIME_CORE_ORACLE"
+source_file_ref = "verification.core_oracle.root"
+semantic_domain = "INDEPENDENT_QUALIFICATION"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+
+[[owner]]
+id = "SOV_TIME_CORE_ORACLE"
+kind = "QUALIFICATION_COMPONENT_OWNER"
+path = "verification/core_oracle"
+crate_name = "sov-time-core-oracle"
+semantic_domain = "INDEPENDENT_QUALIFICATION"
+authority_state = "PROJECT_BINDING_FORMAL_REVIEW_PENDING"
+production_workspace_member = false
+production_linking = "PROHIBITED"

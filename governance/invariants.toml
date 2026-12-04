@@ -1,316 +1,621 @@
-# SOV-TIME F10 invariant registry — v0.1 working record.
-# Planned verification obligations are not executed evidence.
-
-schema_version = "0.1.0-draft.3"
+# SOV-TIME engineering records. Independently qualified findings are recorded separately.
+schema_version = "sov-time.invariants/v1"
 project_id = "SOV-TIME"
-record_state = "OWNER_BOUND_PHASE_F_WORKING_RECORD"
-resource_profile_sha256 = "38553424ef1a9df1e732cb49b0e1085a8eca01d8d3b135ad0b021dd267d537c0"
-owner_binding_packet_sha256 = "b5527b29e6ddd1774d11c4386ef14eadbb9c1431155e24f1f610385930749940"
-mathematical_model_sha256 = "aad310121f0bb9624b54f0f309a8a2999a53c67b5c617c547c2d48b54d76b76a"
-memory_model_sha256 = "856ecee536242289414f71f703858226da38a992073264d137654dd3a363b78c"
-error_model_sha256 = "1d4ff4716b7ce10af4fa89fb0d577204ce94666b065eb26f672694620c9a88ec"
-owner_deadline_miss_policy = "TERMINATE_ON_FIRST_MISS"
-evaluated_project_head = "e038f22f1f5cd5a46d52a40c66f30eff3e7ba859"
+record_state = "CORRECTIVE_CANDIDATE_NOT_ADMITTED"
+audited_baseline_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
+audited_baseline_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
+purpose = "Current and proposed invariant owners; no historical PASS copied as current proof."
 
 [[invariant]]
 id = "INV-TIME-001"
 name = "EXACT_TIME_VALUE"
-owner = "domain.time"
 statement = "Representable abstract tick values preserve their exact integer value."
-verification = ["BOUNDARY_VALUE_TEST", "PROPERTY_ARITHMETIC_REFERENCE"]
+current_owner_ref = "domain.time"
+legacy_verification_labels = ["BOUNDARY_VALUE_TEST", "PROPERTY_ARITHMETIC_REFERENCE"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-TIME-002"
 name = "CHECKED_TIME_ARITHMETIC"
-owner = "domain.time"
 statement = "Time arithmetic never wraps, saturates, panics, or silently substitutes a value on overflow or underflow."
-verification = ["OVERFLOW_UNDERFLOW_NEGATIVE_TEST", "PROPERTY_ARITHMETIC_REFERENCE"]
+current_owner_ref = "domain.time"
+legacy_verification_labels = ["OVERFLOW_UNDERFLOW_NEGATIVE_TEST", "PROPERTY_ARITHMETIC_REFERENCE"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-TASK-001"
 name = "POSITIVE_C_T"
-owner = "domain.task.parameters"
 statement = "Execution demand C and period T are strictly positive for every constructed task."
-verification = ["CONSTRUCTOR_BOUNDARY_TEST"]
+current_owner_ref = "domain.task.parameters"
+legacy_verification_labels = ["CONSTRUCTOR_BOUNDARY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-TASK-002"
 name = "C_LE_D_LE_T"
-owner = "domain.task.parameters"
 statement = "Every constructed v0.1 task satisfies C <= D <= T with D already positive."
-verification = ["CONSTRUCTOR_BOUNDARY_TEST", "EQUALITY_BOUNDARY_TEST"]
+current_owner_ref = "domain.task.parameters"
+legacy_verification_labels = ["CONSTRUCTOR_BOUNDARY_TEST", "EQUALITY_BOUNDARY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-TASK-003"
 name = "UNIQUE_STABLE_ID"
-owner = "domain.task.set"
 statement = "Every TaskSet contains unique stable TaskId values and identity does not depend on storage position."
-verification = ["DUPLICATE_REJECTION_TEST", "PERMUTATION_TEST"]
+current_owner_ref = "domain.task.set"
+legacy_verification_labels = ["DUPLICATE_REJECTION_TEST", "PERMUTATION_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-TASK-004"
 name = "TASK_ID_U32_FIXED_WIDTH"
-owner = "domain.task.identity"
 statement = "TaskId uses fixed-width u32 backing, has no reserved sentinel value, and public identity meaning never depends on usize or architecture-dependent width."
-verification = ["T-TASK-ID-U32"]
+current_owner_ref = "domain.task.identity"
+legacy_verification_labels = ["T-TASK-ID-U32"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SET-001"
 name = "BOUNDED_CARDINALITY"
-owner = "domain.task.set"
 statement = "TaskSet cardinality never exceeds the admitted explicit bound."
-verification = ["BELOW_AT_ABOVE_LIMIT_TEST"]
+current_owner_ref = "domain.task.set"
+legacy_verification_labels = ["BELOW_AT_ABOVE_LIMIT_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SET-002"
 name = "REJECTION_ATOMICITY"
-owner = "domain.task.set"
 statement = "Rejected TaskSet construction does not mutate caller-owned input or return a partial valid view."
-verification = ["NEGATIVE_ATOMICITY_TEST"]
+current_owner_ref = "domain.task.set"
+legacy_verification_labels = ["NEGATIVE_ATOMICITY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-ORDER-001"
 name = "TOTAL_POLICY_ORDER"
-owner = "domain.scheduler"
 statement = "Each admitted scheduling policy has a deterministic total order including TaskId tie-break."
-verification = ["POLICY_COMPARATOR_TEST", "EQUAL_PRIMARY_KEY_TEST"]
+current_owner_ref = "domain.scheduler"
+legacy_verification_labels = ["POLICY_COMPARATOR_TEST", "EQUAL_PRIMARY_KEY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-ORDER-002"
 name = "INPUT_PERMUTATION_INVARIANCE"
-owner = "domain.scheduler"
 statement = "Where semantics claim set-order independence, permutation of equivalent valid input does not change the semantic decision."
-verification = ["BOUNDED_PERMUTATION_TEST"]
+current_owner_ref = "domain.scheduler"
+legacy_verification_labels = ["BOUNDED_PERMUTATION_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-PURITY-001"
 name = "EXPLICIT_INPUT_ONLY"
-owner = "SOV_TIME_DOMAIN"
 statement = "Domain behavior depends only on explicit validated input and admitted local state, not ambient clock, environment, browser, filesystem, network, randomness, or telemetry."
-verification = ["EFFECT_REVIEW", "DEPENDENCY_GRAPH_REVIEW", "REPEATABILITY_TEST"]
+current_owner_ref = "SOV_TIME_DOMAIN"
+legacy_verification_labels = ["EFFECT_REVIEW", "DEPENDENCY_GRAPH_REVIEW", "REPEATABILITY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC06", "HC09", "HC10"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-DET-001"
 name = "REPEATABILITY"
-owner = "SOV_TIME_DOMAIN"
 statement = "Identical explicit inputs and configuration produce identical semantic values, outcomes, and traces."
-verification = ["REPEATED_RUN_TEST", "PROPERTY_DETERMINISM"]
+current_owner_ref = "SOV_TIME_DOMAIN"
+legacy_verification_labels = ["REPEATED_RUN_TEST", "PROPERTY_DETERMINISM"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-TERM-001"
 name = "FINITE_BOUND_OR_VARIANT"
-owner = "SOV_TIME_DOMAIN"
 statement = "Every iterative domain operation has a proved finite variant or explicit caller/project Budget bound."
-verification = ["VARIANT_REVIEW", "BUDGET_EXHAUSTION_TEST"]
+current_owner_ref = "SOV_TIME_DOMAIN"
+legacy_verification_labels = ["VARIANT_REVIEW", "BUDGET_EXHAUSTION_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC10", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-MEM-001"
 name = "BOUNDED_STATE"
-owner = "SOV_TIME_DOMAIN"
 statement = "Production domain state and caller scratch are bounded for each supported exact tuple; no heap claim is made without graph/target evidence."
-verification = ["STRUCTURE_REVIEW", "DEPENDENCY_GRAPH", "TARGET_BUILD", "NO_HEAP_EVIDENCE", "AT_LIMIT_TEST"]
+current_owner_ref = "SOV_TIME_DOMAIN"
+legacy_verification_labels = ["STRUCTURE_REVIEW", "DEPENDENCY_GRAPH", "TARGET_BUILD", "NO_HEAP_EVIDENCE", "AT_LIMIT_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC06", "HC09", "HC10"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-AN-001"
 name = "APPLICABILITY_BEFORE_VERDICT"
-owner = "domain.analysis"
 statement = "An exact schedulability verdict is emitted only after the input model is shown to satisfy the selected theorem assumptions."
-verification = ["UNSUPPORTED_MODEL_TEST", "MODEL_DISPATCH_REVIEW"]
+current_owner_ref = "domain.analysis"
+legacy_verification_labels = ["UNSUPPORTED_MODEL_TEST", "MODEL_DISPATCH_REVIEW"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-AN-002"
 name = "BUDGET_EXHAUSTION_IS_INCONCLUSIVE"
-owner = "domain.analysis"
 statement = "Finite proof-budget exhaustion with valid arithmetic yields Inconclusive and never Unschedulable."
-verification = ["SMALL_BUDGET_NEGATIVE_TEST"]
+current_owner_ref = "domain.analysis"
+legacy_verification_labels = ["SMALL_BUDGET_NEGATIVE_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RTA-001"
 name = "MONOTONIC_ITERATION"
-owner = "domain.analysis.response_time"
 statement = "The admitted fixed-priority response-time recurrence follows the exact checked recurrence for the selected higher-priority set."
-verification = ["INDEPENDENT_ITERATE_CAPTURE", "RTA_FIXED_VECTOR"]
+current_owner_ref = "domain.analysis.proof"
+legacy_verification_labels = ["INDEPENDENT_ITERATE_CAPTURE", "RTA_FIXED_VECTOR"]
+subject_symbols = ["fixed_priority", "workload"]
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RTA-002"
 name = "FIXED_POINT_VALIDITY"
-owner = "domain.analysis.response_time"
 statement = "Schedulable is emitted for a task only at a recurrence fixed point not exceeding its deadline; a deadline-exceeding iterate yields an exact miss witness."
-verification = ["FIXED_POINT_SUBSTITUTION", "RTA_FIXED_VECTOR"]
+current_owner_ref = "domain.analysis.proof"
+legacy_verification_labels = ["FIXED_POINT_SUBSTITUTION", "RTA_FIXED_VECTOR"]
+subject_symbols = ["fixed_priority"]
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-DBF-001"
 name = "DEMAND_MONOTONICITY"
-owner = "domain.analysis.demand_bound"
 statement = "Per-task and aggregate demand follow the exact checked constrained-deadline DBF over evaluated candidate points."
-verification = ["INDEPENDENT_DBF_EVALUATOR", "DBF_FIXED_VECTOR"]
+current_owner_ref = "domain.analysis.proof"
+legacy_verification_labels = ["INDEPENDENT_DBF_EVALUATOR", "DBF_FIXED_VECTOR"]
+subject_symbols = ["edf", "next_deadline"]
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-DBF-002"
 name = "WITNESS_VALIDITY"
-owner = "domain.analysis.demand_bound"
 statement = "An EDF unschedulability witness identifies an evaluated interval with exact aggregate demand greater than interval capacity."
-verification = ["WITNESS_RECOMPUTE", "DBF_FIXED_VECTOR"]
+current_owner_ref = "domain.analysis.proof"
+legacy_verification_labels = ["WITNESS_RECOMPUTE", "DBF_FIXED_VECTOR"]
+subject_symbols = ["edf", "Witness::Demand"]
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-DBF-003"
 name = "COMPLETE_POINT_COVERAGE_THROUGH_A"
-owner = "domain.analysis.demand_bound"
 statement = "Schedulable is emitted only after all required absolute-deadline candidate points through the proved synchronous busy-period bound have been evaluated."
-verification = ["INDEPENDENT_BOUNDED_ENUMERATOR", "COVERAGE_ACCOUNTING"]
+current_owner_ref = "domain.analysis.proof"
+legacy_verification_labels = ["INDEPENDENT_BOUNDED_ENUMERATOR", "COVERAGE_ACCOUNTING"]
+subject_symbols = ["edf", "next_deadline"]
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SCHED-001"
 name = "WORK_CONSERVATION"
-owner = "domain.simulation"
 statement = "The processor is not recorded idle while a runnable admitted job should execute under the selected policy."
-verification = ["TRACE_INSPECTION"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["TRACE_INSPECTION"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SCHED-002"
 name = "DISPATCH_LEGALITY"
-owner = "domain.scheduler"
 statement = "Every dispatch selects the highest-ranked currently runnable job under the explicit total policy order."
-verification = ["TRACE_STATE_CROSSCHECK"]
+current_owner_ref = "domain.scheduler"
+legacy_verification_labels = ["TRACE_STATE_CROSSCHECK"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SCHED-003"
 name = "RELEASE_CAUSALITY"
-owner = "domain.simulation"
 statement = "A job cannot execute before its modeled release and release processing obeys same-timestamp semantics."
-verification = ["TRACE_STATE_CROSSCHECK", "RELEASE_BOUNDARY_TEST"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["TRACE_STATE_CROSSCHECK", "RELEASE_BOUNDARY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SCHED-004"
 name = "EXECUTION_CONSERVATION"
-owner = "domain.simulation"
 statement = "Recorded running intervals and job remaining-execution transitions conserve modeled execution demand."
-verification = ["TRACE_EXECUTION_SUM"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["TRACE_EXECUTION_SUM"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-001"
 name = "EXACT_COVERAGE_AND_TERMINATION"
-owner = "domain.simulation"
 statement = "CompletedHorizon is emitted only after all required transitions/deadline obligations through the horizon are processed and requested trace coverage reaches the horizon."
-verification = ["HORIZON_FIXTURE", "TRACE_COVERAGE_CHECK"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["HORIZON_FIXTURE", "TRACE_COVERAGE_CHECK"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-002"
 name = "TIMELINE_PARTITION"
-owner = "domain.simulation.timeline"
 statement = "Semantic timeline segments are ordered, nonoverlapping, gap-free over covered time, and contain no zero-length segment."
-verification = ["TIMELINE_STRUCTURE_TEST"]
+current_owner_ref = "domain.simulation.timeline"
+legacy_verification_labels = ["TIMELINE_STRUCTURE_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-003"
 name = "DEADLINE_ENDPOINT"
-owner = "domain.simulation"
 statement = "Completion exactly at a deadline is success and due-deadline evaluation precedes same-timestamp new release admission."
-verification = ["DEADLINE_ENDPOINT_TEST"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["DEADLINE_ENDPOINT_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-004"
 name = "HORIZON_NONCLAIM"
-owner = "domain.simulation"
-statement = "The simulation makes no claim about releases or execution outside the requested half-open horizon."
-verification = ["HORIZON_BOUNDARY_TEST"]
+statement = "Execution/trace coverage is within[0,horizon). Release at horizon is excluded; due-deadline obligations at horizon are still evaluated. No execution or future schedulability guarantee outside the requested coverage follows from the finite trace."
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["HORIZON_BOUNDARY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+semantic_correction_reason = "Clarify execution half-open interval versus deadline-at-horizon observation."
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-005"
 name = "TERMINATION_TOTALITY"
-owner = "domain.simulation"
 statement = "Every engine exit is exactly one explicit termination state or typed error; no implicit success sentinel exists."
-verification = ["TERMINATION_ENUMERATION_TEST"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["TERMINATION_ENUMERATION_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-ERR-001"
 name = "FAILURE_PRESERVATION"
-owner = "SOV_TIME_DOMAIN"
 statement = "Material failure causes remain typed and failed state transitions preserve their pre-call state."
-verification = ["ERROR_IDENTITY_TEST", "NEGATIVE_ATOMICITY_TEST"]
+current_owner_ref = "SOV_TIME_DOMAIN"
+legacy_verification_labels = ["ERROR_IDENTITY_TEST", "NEGATIVE_ATOMICITY_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-MAP-001"
 name = "SEMANTIC_PRESERVATION"
-owner = "SOV_TIME_APPLICATION"
 statement = "Mapping across domain/application/contracts/UI preserves error-versus-outcome distinctions, variants, witnesses, and material causes."
-verification = ["EXHAUSTIVE_MAPPING_TABLE_TEST"]
+current_owner_ref = "SOV_TIME_APPLICATION"
+legacy_verification_labels = ["EXHAUSTIVE_MAPPING_TABLE_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC16", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-CROSS-001"
 name = "ANALYSIS_SIMULATION_CROSSCHECK"
-owner = "SOV_TIME_DOMAIN"
 statement = "Selected small exact analysis/simulation vectors may cross-check regressions, but simulation is never treated as a general proof of schedulability."
-verification = ["FIXED_VECTOR_CROSSCHECK"]
-
+current_owner_ref = "SOV_TIME_DOMAIN"
+legacy_verification_labels = ["FIXED_VECTOR_CROSSCHECK"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-006"
 name = "FIRST_MISS_TERMINATION"
-owner = "domain.simulation"
 statement = "Under the owner-selected v0.1 policy, the first due incomplete job terminates simulation with a deterministic DeadlineMiss witness before any same-timestamp new release is admitted."
-verification = ["FIRST_MISS_WITNESS_TEST", "SAME_TIMESTAMP_MISS_BEFORE_RELEASE_TEST"]
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["FIRST_MISS_WITNESS_TEST", "SAME_TIMESTAMP_MISS_BEFORE_RELEASE_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-SIM-007"
 name = "ONE_LIVE_JOB_PER_TASK"
-owner = "domain.simulation.state"
 statement = "Under D<=T and first-miss termination, every continuing simulation state contains at most one live job for each admitted task."
-verification = ["BOUNDED_STATE_PROPERTY_TEST", "SAME_TASK_SUCCESSOR_RELEASE_TEST"]
-
+current_owner_ref = "domain.simulation.state"
+legacy_verification_labels = ["BOUNDED_STATE_PROPERTY_TEST", "SAME_TASK_SUCCESSOR_RELEASE_TEST"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-001"
 name = "TASK_CAPACITY_32"
-owner = "domain.task.set"
 statement = "Under the owner-bound v0.1 resource profile, admitted TaskSet cardinality never exceeds 32."
-verification = ["T-RES-TASK-032", "T-RES-TASK-033"]
+current_owner_ref = "domain.task.set"
+legacy_verification_labels = ["T-RES-TASK-032", "T-RES-TASK-033"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-002"
 name = "ACTIVE_READY_CAPACITY_32"
-owner = "domain.simulation.state"
 statement = "Under first-miss semantics and the owner-bound v0.1 resource profile, live/ready job cardinality never exceeds admitted task count and therefore never exceeds 32."
-verification = ["P-SIM-B-LIVEJOB-001", "T-RES-ACTIVE-032"]
+current_owner_ref = "domain.simulation.state"
+legacy_verification_labels = ["P-SIM-B-LIVEJOB-001", "T-RES-ACTIVE-032"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-003"
 name = "IMPORT_BYTE_BOUND_65536"
-owner = "browser_interop.file_import"
 statement = "Raw imported input greater than 65,536 bytes is rejected before full decode/parse under the owner-bound v0.1 resource profile."
-verification = ["T-RES-IMPORT-65536", "T-RES-IMPORT-65537"]
+current_owner_ref = "browser_interop.scenario_file"
+legacy_verification_labels = ["T-RES-IMPORT-65536", "T-RES-IMPORT-65537"]
+subject_symbols = ["decode_scenario_file"]
+verification_control_refs = ["HC14"]
+supporting_owner_refs = ["web_ui.workbench", "browser_interop.task_text"]
+planned_supporting_owner_refs = ["browser_interop.task_text"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-004"
 name = "ANALYSIS_BUDGET_BOUND_1048576"
-owner = "domain.analysis"
-statement = "Analysis Budget requests are positive and at most 1,048,576 work units; exhaustion before proof yields Inconclusive."
-verification = ["T-RES-ANALYSIS-000", "T-RES-ANALYSIS-MAX", "T-RES-ANALYSIS-OVER", "T-AN-004"]
+statement = "ScenarioOptions admits an initial analysis budget in1..=1,048,576. Domain analyze accepts a mutable Budget whose remaining count may be zero; remaining above1,048,576 is rejected unchanged. Exhaustion when charged work is required yields Inconclusive, while a no-work decision may complete with zero remaining."
+current_owner_ref = "domain.analysis"
+legacy_verification_labels = ["T-RES-ANALYSIS-000", "T-RES-ANALYSIS-MAX", "T-RES-ANALYSIS-OVER", "T-AN-004"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+semantic_correction_reason = "Distinguish positive initial external admission from legal consumed Budget remaining state; no solver rewrite."
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-005"
 name = "SIMULATION_STEP_BOUND_65536"
-owner = "domain.simulation"
-statement = "Simulation step Budget requests are positive and at most 65,536 semantic timestamp transitions; exhaustion occurs before an unbudgeted transition commit."
-verification = ["T-RES-SIM-000", "T-RES-SIM-MAX", "T-RES-SIM-OVER", "T-SIM-004"]
+statement = "ScenarioOptions admits an initial simulation step budget in1..=65,536. A domain Budget may later have zero remaining; no unbudgeted semantic transition commits. Excessive remaining budget is rejected, and exhausted budget yields the specified finite termination before the next transition."
+current_owner_ref = "domain.simulation"
+legacy_verification_labels = ["T-RES-SIM-000", "T-RES-SIM-MAX", "T-RES-SIM-OVER", "T-SIM-004"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+semantic_correction_reason = "Do not confuse positive Limit construction with remaining Budget state."
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-006"
 name = "TIMELINE_CAPACITY_16384"
-owner = "domain.simulation.timeline"
 statement = "Timeline capacity requests are positive and at most 16,384 segments; required nonmerge growth at capacity fails without partial commit."
-verification = ["T-RES-TIMELINE-000", "T-RES-TIMELINE-MAX", "T-RES-TIMELINE-OVER"]
+current_owner_ref = "domain.simulation.timeline"
+legacy_verification_labels = ["T-RES-TIMELINE-000", "T-RES-TIMELINE-MAX", "T-RES-TIMELINE-OVER"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-007"
 name = "LIMIT_U32_FIXED_WIDTH"
-owner = "domain.resource.limit"
 statement = "Limit/capacity semantic storage uses fixed-width u32 and checked conversion at architecture-dependent indexing boundaries."
-verification = ["T-RES-LIMIT-U32"]
+current_owner_ref = "domain.limits"
+legacy_verification_labels = ["T-RES-LIMIT-U32"]
+subject_symbols = ["Limit::new", "Limit::get"]
+verification_control_refs = ["HC08", "HC18"]
+supporting_owner_refs = ["domain.resource.capacity", "domain.resource.budget", "domain.task.set"]
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
 
 [[invariant]]
 id = "INV-RES-008"
 name = "EXTERNAL_TIME_UNIT_TICK_ONLY"
-owner = "contracts.scenario"
-statement = "The owner-bound v0.1 external time-unit set is exactly TICK and unknown physical-unit identifiers are rejected."
-verification = ["T-RES-UNIT-TICK", "T-RES-UNIT-OTHER"]
+statement = "Scenario integer values are abstract ticks. The current version1 text format has no physical-unit field and no wall-clock/timezone interpretation; extra fields or embedded unit text are rejected by its positional/numeric grammar."
+current_owner_ref = "contracts.scenario"
+legacy_verification_labels = ["T-RES-UNIT-TICK", "T-RES-UNIT-OTHER"]
+subject_symbols = []
+verification_control_refs = ["HC08", "HC18"]
+semantic_correction_reason = "Document actual format; do not invent a TICK enum or units conversion API."
+record_state = "CANDIDATE_REQUIREMENT_AND_OWNER_BINDING_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Existing source/current CI support only covered cases; current-control execution must bind corrected content."
+
+[[invariant]]
+id = "INV-WIRE-001"
+name = "VERSIONED_BOUNDED_SCENARIO"
+current_owner_ref = "contracts.scenario"
+statement = "Scenario rejects unsupported schema version, more than32 tasks, duplicate IDs and out-of-bound proof/step/timeline requests; domain task construction remains a separate stricter boundary."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC08", "HC14"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-WIRE-002"
+name = "SCHEMA_VERSION_IDENTITY"
+current_owner_ref = "contracts.version"
+statement = "The only emitted/admitted scenario schema version remains1 unless an explicit compatible migration is separately authorized."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC14"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-PARSE-001"
+name = "BOUNDED_EXACT_TASK_TEXT"
+current_owner_ref = "browser_interop.task_text"
+statement = "Row parser admits at most65536 UTF-8 bytes and32 nonempty rows, parses exact u32/u64 decimal fields, and returns typed rejection without exposing a partial result."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC04", "HC14"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+planned_owner_ref = "browser_interop.task_text"
+owner_transition_condition = "Only after actual parser migration and source registry inclusion; current root still owns baseline parser."
+
+[[invariant]]
+id = "INV-IMPORT-001"
+name = "FILE_ACQUISITION_AND_COMMIT"
+current_owner_ref = "web_ui.workbench"
+statement = "Browser file metadata bound is checked before read, bytes rechecked before decode, and rejected import leaves active draft/result state unchanged; replacement requires the existing explicit preview/commit action."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC14", "HC15"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-CLOCK-001"
+name = "OWNED_BROWSER_CLOCK"
+current_owner_ref = "browser_interop.clock"
+statement = "A playback clock owns its interval and visibility listener; replacement/drop releases both, and hidden-document playback pauses under the declared browser contract."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC13", "HC15"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-FULLSCREEN-001"
+name = "BOUNDED_FULLSCREEN_EFFECT"
+current_owner_ref = "browser_interop.navigation"
+statement = "Fullscreen requests have the existing2000ms timeout/fallback behavior; timer cleanup, cancellation and late foreign completion are explicitly classified and verified."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC13", "HC15"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-THEME-001"
+name = "BOUNDED_PREFERENCE_STORAGE"
+current_owner_ref = "browser_interop.navigation"
+statement = "Only the bounded theme preference is persisted under the declared key; unavailable/denied storage remains a defined best-effort case, with no task/scenario secret storage implied."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC15"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-PRESENT-001"
+name = "OUTCOME_VERSUS_FINITE_TRACE"
+current_owner_ref = "web_ui.results"
+statement = "Presentation keeps schedulable, unschedulable with witness, inconclusive and execution failure distinct; finite simulation horizon/resource termination is never substituted for general proof."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC16", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-PLAYBACK-001"
+name = "COMMITTED_TRACE_PLAYBACK"
+current_owner_ref = "web_ui.playback"
+statement = "Playback/seek uses exact integer ticks over an already committed trace; visual timers/camera state cannot alter the scheduler result or invent future coverage."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC08", "HC15", "HC17"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-SCENE-001"
+name = "BOUNDED_VISUAL_PROJECTION"
+current_owner_ref = "web_ui.scene"
+statement = "Scene projects bounded committed segments into finite visual coordinates; floats remain presentation-only and scene size/interaction/resource costs remain within tested limits."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC08", "HC17"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-TIMELINE-001"
+name = "BOUNDED_EXACT_TIMELINE_VIEW"
+current_owner_ref = "web_ui.timeline"
+statement = "Timeline retains exact tick labels and paged committed segments, without losing termination/coverage semantics or growing DOM without its declared bound."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC17", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-APP-ALLOC-001"
+name = "FALLIBLE_BOUNDED_RESULTS"
+current_owner_ref = "application.execution"
+statement = "Application validates contract-to-domain conversion and uses fallible reservation for bounded main task/timeline result buffers; failed admission/reservation does not become a schedulability verdict."
+subject_symbols = []
+legacy_verification_labels = []
+verification_control_refs = ["HC13", "HC16", "HC18"]
+record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
+baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."

@@ -1,29 +1,18 @@
-# SOV-TIME F02 component-manifest working record.
-# Architecture traceability only; no source admission or build PASS effect.
+# Current component boundaries. Git history retains the former Phase F planning snapshots.
 
-schema_version = "0.1.0-draft.1"
+schema_version = "sov-time.component-manifest/v1"
 project_id = "SOV-TIME"
-candidate_state = "WORKING_PHASE_F_ARCHITECTURE_RECORD"
-architecture_revision_id = "F01_TARGET_2026_11_27"
-architecture_candidate_sha256 = "ffcd9362cedc3ddaf9e8d40b036532b41838e47b937e21df439ca843df51c467"
-design_candidate_sha256 = "501f6403326e2072029728d72a4d555276b7332a54b2828307a9757536f0df7b"
-source_binding_snapshot_id = "F02_SOURCE_BINDINGS_TARGET_2026_11_27"
-source_binding_candidate_sha256 = "e8b9d0c8dd55aed47d17821b2ea8a948ed82b2878b9b147be92274156a6464d7"
-evaluated_project_head = "06379fbd0d664a76e8f06ff62525252be5dd583d"
-target_before_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-
-unresolved_items = [
-  "F07_F08_STRUCTURE_RECORDS_REMAIN_BLOCKED_PENDING_RFW074_PRIMARY_PROFILE_RECOVERY",
-  "RFW074_ZERO_PRIMARY_PROFILE_RECOVERY_REQUIRED_BEFORE_FRAMEWORK_OR_IMPLEMENTATION_COMMITMENT",
-  "FRAMEWORK_ADMISSION_REMAINS_F07",
-  "BROWSER_INTEROP_EXTERNAL_DEPENDENCIES_REMAIN_UNADMITTED_PENDING_API_CODEC_RESOURCE_REVIEW",
-]
+product_profile = "BROWSER_WASM_CLIENT_CSR_NO_EXPLICIT_API"
+project_workspace = "Cargo.toml"
+dependency_lock = "Cargo.lock"
+secondary_product_worlds = []
+formal_admission = "PENDING_INDEPENDENT_REVIEW"
 
 [[component]]
 component_id = "SOV_TIME_DOMAIN"
 canonical_project_relative_path = "crates/domain"
 semantic_owner = "PURE_DOMAIN_SEMANTICS"
-profile_references = ["ROOT_RUST_PROFILE_A_CANDIDATE", "FULLSTACK_WASM_1_0_1_SPECIALIZED_CLASS_CONTEXT_WHEN_RFW070_APPLIES"]
+profile_references = ["DOMAIN_FOUNDATION_CANDIDATE", "HOST_VERIFICATION_OVERLAY"]
 build_world_ids = ["DOMAIN_FOUNDATION_TARGET", "HOST_TEST"]
 allowed_project_dependency_ids = []
 prohibited_dependency_ids = [
@@ -97,7 +86,7 @@ verification_binding_ids = ["VERIFY_APPLICATION_CONVERSION", "VERIFY_APPLICATION
 component_id = "SOV_TIME_BROWSER_INTEROP"
 canonical_project_relative_path = "crates/browser_interop"
 semantic_owner = "TYPED_BROWSER_INTEROP"
-profile_references = ["ROOT_RUST_HOSTED_CONTEXT", "FULLSTACK_WASM_1_0_1"]
+profile_references = ["HOSTED_BROWSER_APPLICATION", "HOST_VERIFICATION_OVERLAY"]
 build_world_ids = ["WEB_CLIENT_WASM", "BROWSER_RUNTIME"]
 allowed_project_dependency_ids = ["SOV_TIME_CONTRACTS"]
 prohibited_dependency_ids = ["SOV_TIME_DOMAIN", "SOV_TIME_APPLICATION", "SOV_TIME_WEB_UI", "SOV_TIME_WEB_ENTRY"]
@@ -114,7 +103,7 @@ verification_binding_ids = ["VERIFY_BROWSER_EFFECT_BOUNDARY", "VERIFY_BROWSER_CO
 component_id = "SOV_TIME_WEB_UI"
 canonical_project_relative_path = "crates/web_ui"
 semantic_owner = "CLIENT_RENDERING_ROUTING_STATE"
-profile_references = ["ROOT_RUST_HOSTED_CONTEXT", "FULLSTACK_WASM_1_0_1"]
+profile_references = ["HOSTED_BROWSER_APPLICATION", "HOST_VERIFICATION_OVERLAY"]
 build_world_ids = ["WEB_CLIENT_WASM", "BROWSER_RUNTIME"]
 allowed_project_dependency_ids = ["SOV_TIME_APPLICATION", "SOV_TIME_CONTRACTS", "SOV_TIME_BROWSER_INTEROP"]
 prohibited_dependency_ids = ["SOV_TIME_DOMAIN", "SOV_TIME_WEB_ENTRY"]
@@ -131,7 +120,7 @@ verification_binding_ids = ["VERIFY_UI_FRAMEWORK_BOUNDARY", "VERIFY_UI_OUTCOME_D
 component_id = "SOV_TIME_WEB_ENTRY"
 canonical_project_relative_path = "apps/web"
 semantic_owner = "APPLICATION_ENTRY_COMPOSITION"
-profile_references = ["ROOT_RUST_HOSTED_CONTEXT", "FULLSTACK_WASM_1_0_1"]
+profile_references = ["HOSTED_BROWSER_APPLICATION", "HOST_VERIFICATION_OVERLAY"]
 build_world_ids = ["WEB_CLIENT_WASM", "BROWSER_RUNTIME"]
 allowed_project_dependency_ids = ["SOV_TIME_WEB_UI"]
 prohibited_dependency_ids = [
@@ -148,6 +137,22 @@ prohibited_capability_set = [
 trust_boundary_summary = "THIN_BROWSER_APPLICATION_COMPOSITION_AND_LAUNCH"
 structure_record_path = "apps/web/structure.toml"
 verification_binding_ids = ["VERIFY_ENTRY_THINNESS", "VERIFY_ENTRY_DEPENDENCY_DIRECTION"]
+
+[[component]]
+component_id = "SOV_TIME_CORE_ORACLE"
+canonical_project_relative_path = "verification/core_oracle"
+semantic_owner = "INDEPENDENT_QUALIFICATION"
+profile_references = ["QUALIFICATION_RUNTIME_OVERLAY"]
+build_world_ids = ["CORE_ORACLE_WASM", "CORE_ORACLE_BROWSER"]
+allowed_project_dependency_ids = ["SOV_TIME_DOMAIN"]
+production_workspace_member = false
+trust_boundary_summary = "QUALIFICATION_ARTIFACT_ONLY"
+structure_record_path = "verification/core_oracle/structure.toml"
+
+[[dependency_edge]]
+from_component = "SOV_TIME_CORE_ORACLE"
+to_dependency = "SOV_TIME_DOMAIN"
+reason = "QUALIFICATION_HARNESS_EXERCISES_PUBLIC_DOMAIN_API"
 
 [[dependency_edge]]
 from_component = "SOV_TIME_APPLICATION"

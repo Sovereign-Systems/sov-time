@@ -123,13 +123,11 @@ It must not own:
 
 WEB_UI owns rendering, routing/navigation, and interaction state.
 
-Dioxus 0.7.10 is a researched framework candidate, but framework admission and exact version/features remain deferred to F07 and blocked while the current requirement vector resolves to ZERO_PRIMARY_PROFILE under RFW074.
-
-Therefore:
-- F01 defines a framework boundary, not a framework dependency;
-- no Dioxus-specific public type may enter DOMAIN, CONTRACTS, or APPLICATION;
-- WEB_ENTRY stays a thin composition/launch boundary;
-- rendering mode is initially a client-side/CSR candidate and must be explicit when F07/F08 bind the actual framework/build world.
+The browser workspace implements client-side rendering with Dioxus 0.7.10. Its
+framework types and dependencies stay in WEB_UI and WEB_ENTRY. WEB_ENTRY owns
+composition and launch. DOMAIN, CONTRACTS, and APPLICATION expose framework-free
+interfaces. The lockfile captures the selected dependency versions, and formal
+framework admission remains a separate review decision.
 
 ## 9. No-backend initial candidate
 
