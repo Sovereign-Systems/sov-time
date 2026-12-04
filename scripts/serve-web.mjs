@@ -1,3 +1,4 @@
+import { realpathSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { join, resolve } from "node:path";
@@ -23,7 +24,8 @@ const securityHeaders = {
 
 // Serve the same product route and asset boundaries as the delivery image.
 export function createStaticServer(directory) {
-  const dist = resolve(directory);
+  // Pin one immutable generation for this server lifetime.
+  const dist = realpathSync(resolve(directory));
   return createServer(async (request, response) => {
     for (const [name, value] of Object.entries(securityHeaders)) response.setHeader(name, value);
     if (request.method !== "GET" && request.method !== "HEAD") {

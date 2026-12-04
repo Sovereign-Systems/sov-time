@@ -47,7 +47,12 @@ A result from one source snapshot or target must not be silently reused for a ma
 
 ### Build reproducibility
 
-Use `scripts/build-web.sh` with the pinned Rust compiler and wasm-bindgen binding tool from the [deployment guide](DEPLOYMENT.md). The script builds using the committed dependency lockfile and emits browser assets into `.local/web-dist`.
+Use `node scripts/web-dist.mjs build --development` with the pinned Rust compiler and
+wasm-bindgen CLI from the [deployment guide](DEPLOYMENT.md). The controller
+validates a fresh generation, writes its input and file identities, then atomically
+updates `.local/web-dist`. Use `node scripts/web-dist.mjs export --development`
+for a physical Docker context. Controlled mode requires a reviewed declaration
+and externally enforced execution boundaries.
 
 For a local reproducibility check, set two distinct `CARGO_TARGET_DIR` values, build into two new output directories, and compare the directories recursively and the WASM digests. Record the source revision and toolchain along with the result. Cross-machine reproducibility and final release provenance require their own evidence.
 

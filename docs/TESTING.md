@@ -119,13 +119,20 @@ A test that accepts both success and failure does not establish the required beh
 ```sh
 cargo test --locked --workspace
 cargo clippy --locked --target wasm32-unknown-unknown -p sov-time-web -- -D warnings
-scripts/build-web.sh
-node scripts/smoke-web.mjs
-docker build -t sov-time:local .
-scripts/smoke-container.sh sov-time:local
+node scripts/web-dist.mjs build --development
+bash scripts/acquire-axe.sh .local/verified-tools/axe
+export SOV_TIME_AXE=.local/verified-tools/axe/axe.min.js
+export SOV_TIME_AXE_VERSION=4.11.1
+export SOV_TIME_AXE_SHA256=7dbfabdfc6062936d79c873ddbb5f811a1219fca3928bd8cc9dd81f1e65f4720
+SOV_TIME_A11Y_RESULTS=.local/evidence/a11y-preview node scripts/smoke-web.mjs
+node scripts/web-dist.mjs export --development
+docker build -t sov-time:local .local/release-export
+SOV_TIME_A11Y_RESULTS=.local/evidence/a11y-container scripts/smoke-container.sh sov-time:local
 ```
 
-Use `CHROMIUM` to select the Chromium executable. For an optional axe-core 4.11.1 check, point `SOV_TIME_AXE` at a local copy of its `axe.min.js`. Use `SOV_TIME_SCREENSHOTS` to write browser captures to a chosen directory. CI renders and checks the Kubernetes configuration and exercises the browser through a temporary cluster service.
+Use `CHROMIUM` to select the Chromium executable. Axe-core is required. Use a new result directory for each run. The gate checks
+the exact 24-state label set and retains raw rule results and a coverage summary.
+Manual findings remain listed as incomplete until their evidence is resolved. Use `SOV_TIME_SCREENSHOTS` to write browser captures to a chosen directory. CI renders and checks the Kubernetes configuration and exercises the browser through a temporary cluster service.
 
 ## Contribution evidence
 

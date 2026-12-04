@@ -41,3 +41,58 @@ unimplemented = "deny"
 dbg_macro = "deny"
 arithmetic_side_effects = "deny"
 indexing_slicing = "deny"
+
+# Explicit product and verification build profiles.
+[profile.dev]
+opt-level = 0
+debug = 2
+split-debuginfo = "off"
+strip = "none"
+debug-assertions = true
+overflow-checks = true
+lto = false
+panic = "unwind"
+incremental = true
+codegen-units = 256
+rpath = false
+
+[profile.test]
+opt-level = 0
+debug = 2
+split-debuginfo = "off"
+strip = "none"
+debug-assertions = true
+overflow-checks = true
+lto = false
+incremental = true
+codegen-units = 256
+rpath = false
+# Cargo test harness panic semantics are observed separately; no ignored panic key.
+
+[profile.release]
+opt-level = 3
+debug = 0
+split-debuginfo = "off"
+strip = "none"
+debug-assertions = false
+overflow-checks = false
+lto = false
+panic = "abort"
+incremental = false
+codegen-units = 16
+rpath = false
+
+[profile.dev.build-override]
+opt-level = 0
+debug = false
+codegen-units = 256
+
+[profile.test.build-override]
+opt-level = 0
+debug = false
+codegen-units = 256
+
+[profile.release.build-override]
+opt-level = 0
+debug = false
+codegen-units = 256

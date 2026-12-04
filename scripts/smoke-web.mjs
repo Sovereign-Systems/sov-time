@@ -1,10 +1,86 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createStaticServer } from "./serve-web.mjs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+
+// BEGIN accessibility finalization contract: tests execute these exact functions.
+const EXPECTED_ACCESSIBILITY_PAGES = Object.freeze([
+  "/, dark, 1920px", "/, light, 1920px",
+  "/workbench, dark, 1920px", "/workbench, light, 1920px",
+  "/algorithms, dark, 1920px", "/algorithms, light, 1920px",
+  "/examples, dark, 1920px", "/examples, light, 1920px",
+  "/docs, dark, 1920px", "/docs, light, 1920px",
+  "/architecture, dark, 1920px", "/architecture, light, 1920px",
+  "/about, dark, 1920px", "/about, light, 1920px",
+  "home, dark", "/examples", "/algorithms", "/docs", "/architecture",
+  "/about", "/missing-route", "3D playback, dark mobile",
+  "comparison workbench, dark", "comparison workbench, light mobile",
+]);
+
+function summarizeAccessibility(receipts, toolSha256, toolVersion) {
+  const pages = receipts.map(receipt => receipt.page);
+  const counts = new Map();
+  for (const page of pages) counts.set(page, (counts.get(page) ?? 0) + 1);
+  const missingPages = EXPECTED_ACCESSIBILITY_PAGES.filter(page => !counts.has(page));
+  const duplicatePages = [...counts].filter(([, count]) => count > 1)
+    .map(([page, count]) => ({ page, count }));
+  const unexpectedPages = [...counts].filter(([page]) => !EXPECTED_ACCESSIBILITY_PAGES.includes(page))
+    .map(([page, count]) => ({ page, count }));
+  return {
+    status: "failed", toolSha256, toolVersion,
+    expectedCount: EXPECTED_ACCESSIBILITY_PAGES.length,
+    expectedPages: [...EXPECTED_ACCESSIBILITY_PAGES],
+    count: pages.length, pages, missingPages, duplicatePages, unexpectedPages,
+    coverageComplete: pages.length === EXPECTED_ACCESSIBILITY_PAGES.length
+      && missingPages.length === 0 && duplicatePages.length === 0 && unexpectedPages.length === 0,
+    incompleteCount: receipts.reduce((sum, receipt) => sum + receipt.incomplete.length, 0),
+  };
+}
+
+async function finalizeAccessibility({ receipts, toolSha256, toolVersion,
+  failure = null, writeSummary, cleanup = async () => {}, reportSecondary = () => {} }) {
+  const summary = summarizeAccessibility(receipts, toolSha256, toolVersion);
+  if (failure === null && !summary.coverageComplete) {
+    failure = { error: new Error("Accessibility coverage differs from the exact 24-label contract") };
+  }
+  // Preserve the first failure, including its identity, if cleanup or persistence fails.
+  const attempt = async (operation, phase) => {
+    try {
+      await operation();
+    } catch (error) {
+      if (failure === null) failure = { error };
+      else {
+        try { reportSecondary(phase, error); } catch { /* Retain the primary failure. */ }
+      }
+    }
+  };
+  await attempt(cleanup, "cleanup");
+  summary.status = failure === null ? "executed" : "failed";
+  await attempt(() => writeSummary(summary), "summary");
+  if (failure !== null) throw failure.error;
+  return summary;
+}
+// END accessibility finalization contract.
+
+const axePath = process.env.SOV_TIME_AXE;
+const axeSha256 = process.env.SOV_TIME_AXE_SHA256;
+const axeVersion = process.env.SOV_TIME_AXE_VERSION;
+const accessibilityDirectory = process.env.SOV_TIME_A11Y_RESULTS;
+assert.ok(axePath && accessibilityDirectory && axeVersion,
+  "Set SOV_TIME_AXE, SOV_TIME_AXE_VERSION, and SOV_TIME_A11Y_RESULTS for browser qualification");
+assert.match(axeSha256 ?? "", /^[a-f0-9]{64}$/,
+  "Set SOV_TIME_AXE_SHA256 from the separately verified tool acquisition record");
+const axeBytes = await readFile(axePath);
+assert.equal(createHash("sha256").update(axeBytes).digest("hex"), axeSha256,
+  "Accessibility tool content identity mismatch");
+const axeCode = new TextDecoder("utf-8", { fatal: true }).decode(axeBytes);
+await mkdir(dirname(accessibilityDirectory), { recursive: true });
+await mkdir(accessibilityDirectory);
+const accessibilityReceipts = [];
 
 const dist = resolve(process.argv[2] ?? ".local/web-dist");
 const server = createStaticServer(dist);
@@ -40,6 +116,7 @@ const runtimeErrors = [];
 let sequence = 0;
 let responseBuffer = "";
 let sessionId;
+let interception;
 const failTransport = (error) => {
   for (const callbacks of pending.values()) callbacks.reject(error);
   pending.clear();
@@ -57,6 +134,9 @@ responses.setEncoding("utf8").on("data", (chunk) => {
     boundary = responseBuffer.indexOf("\0");
     if (message.method === "Runtime.exceptionThrown") {
       runtimeErrors.push(message.params.exceptionDetails.text);
+    }
+    if (message.method === "Fetch.requestPaused" && interception) {
+      interception(message.params.requestId);
     }
     const callbacks = pending.get(message.id);
     if (!callbacks) continue;
@@ -77,6 +157,7 @@ const send = (method, params, target, timeoutMs = 15_000) => new Promise((resolv
   });
   requests.write(JSON.stringify({ id, method, params, sessionId: target }) + "\0");
 });
+let browserFailure = null;
 try {
   const targetId = await until(async () => {
     const { targetInfos } = await send("Target.getTargets", undefined, undefined, 30_000);
@@ -91,10 +172,28 @@ try {
   };
   await command("Page.bringToFront");
   await command("Runtime.enable");
+  if (process.env.SOV_TIME_CORE_ORACLE_URL) {
+    await command("Page.navigate", {url: process.env.SOV_TIME_CORE_ORACLE_URL});
+    const oracle = await until(() => inspect(`["passed", "failed"].includes(document.body?.dataset.state)
+      && {state: document.body.dataset.state, receipt: window.__SOV_TIME_CORE_ORACLE_RECEIPT__,
+        diagnostic: document.querySelector("#receipt").textContent}`));
+    assert.equal(oracle.state, "passed", oracle.diagnostic);
+    assert.deepEqual(oracle.receipt, {
+      schema: "sov-time-core-oracle/1", base_policy_cases: 33408,
+      two_task_cases: 9408, three_task_cases: 24000, named_traces: true,
+      resource_boundaries: true, admission_boundaries: true,
+    });
+    console.log(`Browser WASM oracle: ${JSON.stringify(oracle.receipt)}`);
+  }
   const url = process.env.SOV_TIME_URL ?? `http://127.0.0.1:${server.address().port}/`;
   const open = async (path, heading) => {
-    await command("Page.navigate", { url: new URL(path, url).href });
-    await until(() => inspect(`document.querySelector("h1")?.textContent.includes(${JSON.stringify(heading)})`));
+    const destination = new URL(path, url).href;
+    const previous = await inspect("performance.timeOrigin");
+    await command("Page.navigate", { url: destination });
+    await until(() => inspect(`performance.timeOrigin !== ${previous}
+      && location.href === ${JSON.stringify(destination)}
+      && !document.querySelector('#startup-shell')
+      && document.querySelector("#main h1")?.textContent.includes(${JSON.stringify(heading)})`));
   };
   const routes = [
     ["/", "Product", "Deterministic real-time scheduling"],
@@ -114,17 +213,26 @@ try {
     performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/wasm/sov_time_web_bg.wasm'))
   `;
   const auditAccessibility = async (page) => {
-    if (!process.env.SOV_TIME_AXE) return;
-    const code = await readFile(process.env.SOV_TIME_AXE, "utf8");
-    const injected = await command("Runtime.evaluate", { expression: code });
+    const injected = await command("Runtime.evaluate", { expression: axeCode });
     assert.equal(injected.exceptionDetails, undefined);
     const report = await inspect(`(async () => {
+      if (!globalThis.axe?.run) throw new Error("Accessibility tool did not initialize");
       const report = await axe.run(document, { runOnly: { type: "tag",
         values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"] } });
-      return { passed: report.passes.length, incomplete: report.incomplete.map(rule => [rule.id, rule.nodes.map(node => node.target)]),
-        violations: report.violations.map(rule => [rule.id, rule.nodes.map(node => node.target)]) };
+      return { toolVersion: axe.version, url: location.href,
+        passed: report.passes.length, incomplete: report.incomplete,
+        violations: report.violations, inapplicable: report.inapplicable.length };
     })()`);
-    console.log(`Accessibility audit ${page}: ${JSON.stringify(report)}`);
+    const receipt = { page, toolSha256: axeSha256, ...report };
+    accessibilityReceipts.push(receipt);
+    await writeFile(join(accessibilityDirectory,
+      `axe-${String(accessibilityReceipts.length).padStart(3, "0")}.json`),
+      JSON.stringify(receipt, null, 2) + "\n");
+    assert.equal(report.toolVersion, axeVersion);
+    assert.ok(report.passed > 0, "Accessibility execution produced no passing checks");
+    console.log(`Accessibility audit ${page}: ${JSON.stringify({
+      toolVersion: report.toolVersion, passed: report.passed,
+      incomplete: report.incomplete.length, violations: report.violations.length })}`);
     assert.deepEqual(report.violations, []);
   };
   const screenshot = async (name, selector) => {
@@ -264,8 +372,11 @@ try {
     await until(async () => (await send("Runtime.evaluate", { expression: current, returnByValue: true }, tab.sessionId)).result.value);
     await send("Target.closeTarget", { targetId: nextTab.targetId });
     await command("Page.bringToFront");
+    await until(() => inspect(`Boolean(document.querySelector(${JSON.stringify(homeLink(path))}))`));
+    const beforeClick = await inspect("performance.timeOrigin");
     await inspect(`document.querySelector(${JSON.stringify(homeLink(path))}).click()`);
-    await until(() => inspect(current));
+    await until(() => inspect(`performance.timeOrigin !== ${beforeClick}
+      && !document.querySelector('#startup-shell') && (${current})`));
     assert.ok(await inspect("document.querySelector('meta[name=description]').content.length > 36"));
     assert.ok(await inspect("document.querySelector('meta[property=\"og:title\"]').content === document.title"));
     for (const theme of ["dark", "light"]) {
@@ -701,15 +812,49 @@ try {
   await open("/about#collaboration", "An open engineering");
   await until(() => inspect("(() => { const target = document.querySelector('#collaboration').getBoundingClientRect(); return window.scrollY > 0 && target.top >= document.querySelector('.site-header').offsetHeight && target.top < innerHeight; })()"));
 
+  for (const [asset, heading] of [
+    ["/bootstrap.js", "Loading SOV-TIME"],
+    ["/wasm/sov_time_web.js", "The workbench could not start"],
+    ["/wasm/sov_time_web_bg.wasm", "The workbench could not start"],
+  ]) {
+    const destination = new URL(`/workbench?startup=${encodeURIComponent(asset)}`, url).href;
+    await command("Network.enable");
+    await command("Network.setCacheDisabled", {cacheDisabled: true});
+    await command("Fetch.enable", {patterns: [{urlPattern: new URL(asset, url).href}]});
+    let blocked;
+    const request = new Promise((accept) => { blocked = accept; });
+    interception = blocked;
+    await command("Page.navigate", {url: destination});
+    const requestId = await until(async () => Promise.race([request, delay(100, null)]));
+    await command("Fetch.failRequest", {requestId, errorReason: "Failed"});
+    await until(() => inspect(`location.href === ${JSON.stringify(destination)}
+      && document.querySelector("#startup-title")?.textContent === ${JSON.stringify(heading)}
+      && !!document.querySelector("#startup-shell a[href]")
+      && !document.querySelector("#main .site")`));
+    await command("Fetch.disable");
+    interception = undefined;
+    console.log(`Startup recovery verified for a blocked ${asset} request.`);
+  }
+  await open("/workbench?example=compare", "Scheduling workbench");
   assert.deepEqual(runtimeErrors, []);
-  process.stdout.write("Browser smoke passed: routes, themes, task editing, exact files, policies, comparison, timeline, keyboard and four viewport widths.\n");
 } catch (error) {
+  browserFailure = { error };
   if (browserLog) process.stderr.write(browserLog + "\n");
-  throw error;
 } finally {
-  requests.destroy();
-  responses.destroy();
-  chrome.kill();
-  await new Promise((resolve) => server.close(resolve));
-  await rm(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
+  await finalizeAccessibility({
+    receipts: accessibilityReceipts, toolSha256: axeSha256, toolVersion: axeVersion,
+    failure: browserFailure,
+    writeSummary: summary => writeFile(join(accessibilityDirectory, "summary.json"),
+      JSON.stringify(summary, null, 2) + "\n"),
+    cleanup: async () => {
+      requests.destroy();
+      responses.destroy();
+      chrome.kill();
+      await new Promise((resolve) => server.close(resolve));
+      await rm(profile, { recursive: true, force: true, maxRetries: 4, retryDelay: 100 });
+    },
+    reportSecondary: phase => process.stderr.write(
+      "Accessibility " + phase + " also failed; preserving the primary failure.\n"),
+  });
 }
+process.stdout.write("Browser smoke passed: routes, themes, task editing, exact files, policies, comparison, timeline, keyboard and four viewport widths.\n");

@@ -6,7 +6,12 @@ import { createInterface } from "node:readline";
 import test from "node:test";
 
 function start(port) {
-  const child = spawn("bash", ["scripts/start-web.sh", String(port)]);
+  // Node's test worker metadata is harness-owned, not a material build override.
+  // Keep every other variable so the controlled builder still rejects unadmitted inputs.
+  const childEnvironment = { ...process.env };
+  delete childEnvironment.NODE_TEST_CONTEXT;
+  delete childEnvironment.NODE_TEST_WORKER_ID;
+  const child = spawn("bash", ["scripts/start-web.sh", String(port)], { env: childEnvironment });
   const exit = once(child, "close");
   const lines = createInterface({ input: child.stdout });
   let stdout = "";

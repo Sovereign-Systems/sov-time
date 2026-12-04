@@ -12,9 +12,22 @@ cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
 bash scripts/start-web.sh
 ```
 
-Open the printed loopback URL, normally `http://127.0.0.1:3000/`. The same server handles direct URLs such as `/workbench?example=compare`, refreshes and in-site navigation. Use `bash scripts/start-web.sh 3001` if the default port is occupied, or pass `0` for an available port. Stop it with Ctrl+C. Startup verifies the pinned tools and checks the generated release files under `.local/web-dist`, rebuilding when files or build inputs changed.
+Open the printed loopback URL, normally `http://127.0.0.1:3000/`. The same server handles direct URLs such as `/workbench?example=compare`, refreshes and in-site navigation. Use `bash scripts/start-web.sh 3001` if the default port is occupied, or pass `0` for an available port. Stop it with Ctrl+C. Startup verifies the pinned tools, validates the current browser distribution and builds a fresh generation when files or observed build inputs change. A running preview stays on the generation it opened.
 
-Generic directory servers such as `python3 -m http.server` serve `index.html` at `/` but return 404 for direct product routes. Use the route-aware command above. To build without launching, run `bash scripts/build-web.sh`. The browser smoke test requires Chromium and runs via `node scripts/smoke-web.mjs`; set `CHROMIUM` to the executable path if needed.
+To build without starting a preview, run `node scripts/web-dist.mjs build --development`.
+If this checkout predates managed generations, stop its previews and run
+`node scripts/web-dist.mjs retire-legacy --previews-stopped` once. This moves
+the existing distribution to a backup directory. Start the new preview normally.
+
+Development builds resolve the locked versions through Cargo. Controlled builds
+require an environment owner's reviewed input declaration, a provisioning-receipt
+digest, and externally enforced filesystem and network boundaries. Generate the
+observed manifest with `node scripts/capture-build-inputs.mjs /absolute/declaration.json .local/build-inputs.json`,
+then omit `--development` for `build`, `check` and `export`.
+
+A generic directory server cannot serve these direct product routes correctly.
+The route-aware preview matches the NGINX delivery contract. The Chromium and
+axe-core setup is documented in the [testing guide](TESTING.md).
 
 ## Static hosting route contract
 
@@ -53,8 +66,9 @@ such as positive execution and `C <= D <= T` when running a scenario.
 ## Container
 
 ```sh
-docker build -t sov-time:local .
-scripts/smoke-container.sh sov-time:local
+node scripts/web-dist.mjs build --development
+node scripts/web-dist.mjs export --development
+docker build -t sov-time:local .local/release-export
 docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL -p 127.0.0.1:3000:8080 sov-time:local
 ```
 
@@ -62,7 +76,12 @@ The image uses a digest-pinned unprivileged NGINX runtime. Serve the site at the
 
 ## Release and deployment
 
-CI verifies the workspace, builds the WASM artifact, packages it, runs Chromium against that image, validates the manifests, and tests rollout and the browser workflow on a temporary Kubernetes cluster. A `v*` Git tag publishes the exact image that passed the checks. The publishing job records the image digest in its summary.
+CI verifies the workspace, builds the WASM artifact, packages it, runs Chromium
+against the image, validates the two manifests against pinned Kubernetes schemas,
+and tests rollout through a temporary Kubernetes service. A separate runner
+builds the distribution from source for a byte comparison. The workflow has
+read-only repository permissions. Registry publication and public deployment
+require a separate authorization and workflow.
 
 Render the deployment and service with `kubectl kustomize deploy/kubernetes`. In the environment's deployment configuration, replace the placeholder image with the verified GHCR image digest before applying the manifest:
 

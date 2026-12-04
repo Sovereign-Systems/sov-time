@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
+# The distribution controller supplies the stage and Cargo target.
 set -euo pipefail
-
-cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.."
-output="${1:-.local/web-dist}"
-cargo build --locked --release --target wasm32-unknown-unknown -p sov-time-web
-target_dir="$(cargo metadata --locked --no-deps --format-version 1 |
-  python3 -c 'import json, sys; print(json.load(sys.stdin)["target_directory"])')"
-mkdir -p "$output/wasm"
+if (( $# != 2 )) || [[ "$1" != /* ]] || [[ "${2:-}" != --locked && "${2:-}" != --frozen ]]; then
+  printf '%s\n' 'Use: node scripts/web-dist.mjs build --development' >&2
+  exit 2
+fi
+output="$1"
+[[ -d "$output/wasm" && "${CARGO_TARGET_DIR:-}" == "$PWD/.local/build-work/cargo" \
+   && "$output" == "$PWD/.local/build-work/stage/web" ]] || exit 2
+cargo build "$2" --release --target wasm32-unknown-unknown -p sov-time-web
 wasm-bindgen --target web --out-name sov_time_web --no-typescript --out-dir "$output/wasm" \
-  "$target_dir/wasm32-unknown-unknown/release/sov-time-web.wasm"
-cp -R apps/web/static/. "$output/"
+  "$CARGO_TARGET_DIR/wasm32-unknown-unknown/release/sov-time-web.wasm"

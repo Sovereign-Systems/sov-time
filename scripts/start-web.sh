@@ -29,11 +29,5 @@ bindgen_version="$(awk -F'"' '/^name = "wasm-bindgen"$/ {getline; print $2}' Car
 [[ "$(wasm-bindgen --version)" == "wasm-bindgen $bindgen_version" ]] ||
   fail "Install wasm-bindgen-cli $bindgen_version. See docs/DEPLOYMENT.md."
 
-export CARGO_TARGET_DIR="$PWD/.local/target"
-if ! node scripts/web-dist.mjs check; then
-  printf '%s\n' "Building the release WASM distribution in .local/web-dist"
-  source_fingerprint="$(node scripts/web-dist.mjs source)"
-  bash scripts/build-web.sh
-  node scripts/web-dist.mjs seal "$source_fingerprint"
-fi
+node scripts/web-dist.mjs build --development >/dev/null
 exec node scripts/serve-web.mjs .local/web-dist "$port"

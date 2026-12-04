@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "tools": [
+    {
+      "id": "kustomize-5.7.1-linux-amd64",
+      "url": "https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.7.1/kustomize_v5.7.1_linux_amd64.tar.gz",
+      "sha256": "ea375e7372f9aa029129d4b2d16c66b7750b7f1213c4f66f910d981c895818d8",
+      "binary_member": "kustomize",
+      "digest_source": "https://api.github.com/repos/kubernetes-sigs/kustomize/releases/234547748",
+      "asset_id": 275587124,
+      "source_kind": "official-release-asset-metadata",
+      "state": "publisher-digest-recovered"
+    },
+    {
+      "id": "kubeconform-0.7.0-linux-amd64",
+      "url": "https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz",
+      "sha256": "c31518ddd122663b3f3aa874cfe8178cb0988de944f29c74a0b9260920d115d3",
+      "binary_member": "kubeconform",
+      "digest_source": "https://github.com/yannh/kubeconform/releases/download/v0.7.0/CHECKSUMS",
+      "asset_id": 253886788,
+      "source_kind": "official-checksum-asset",
+      "state": "publisher-digest-recovered",
+      "checksum_asset_id": 253886794
+    }
+  ]
+}

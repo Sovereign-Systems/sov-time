@@ -3,99 +3,145 @@ name: Verify and package
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
     branches: [main]
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 35
+    timeout-minutes: 40
+    env:
+      CHROMIUM: google-chrome
+      CHROMIUM_NO_SANDBOX: "1"
+      CHROMIUM_DISABLE_GPU: "1"
+      SOV_TIME_AXE: .local/verified-tools/axe/axe.min.js
+      SOV_TIME_AXE_SHA256: 7dbfabdfc6062936d79c873ddbb5f811a1219fca3928bd8cc9dd81f1e65f4720
+      SOV_TIME_AXE_VERSION: 4.11.1
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
-          node-version: "24"
+          node-version: "24.22.3"
       - name: Install pinned Rust targets and tools
         run: |
+          mkdir -p .local/evidence
           rustup toolchain install 1.99.1 --profile minimal --component rustfmt --component clippy
           rustup target add wasm32-unknown-unknown --toolchain 1.99.1
           cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
           cargo install --locked --version 0.23.0 cargo-audit
+          { rustc -vV; cargo -vV; node --version; wasm-bindgen --version; "$CHROMIUM" --version; } | tee .local/evidence/toolchain.txt
       - name: Check native workspace
         run: |
+          python3 scripts/check-source-records.py
           cargo fmt --all -- --check
-          cargo test --locked --workspace
+          cargo fmt --manifest-path verification/core_oracle/Cargo.toml -- --check
+          cargo test --locked --workspace 2>&1 | tee .local/evidence/native-debug.log
+          cargo test --locked --release -p sov-time-domain --test reference_oracle -- --nocapture 2>&1 | tee .local/evidence/native-release-oracle.log
           cargo clippy --locked --workspace --all-targets -- -D warnings
           cargo doc --locked --workspace --no-deps
-          cargo audit
-      - name: Build WASM release
+          cargo audit 2>&1 | tee .local/evidence/rustsec.txt
+      - name: Verify build controls and WASM target
         run: |
+          node --test scripts/web-dist.test.mjs
+          python3 -B scripts/test_tool_archive.py
+          cargo check --locked -p sov-time-domain --target wasm32-unknown-unknown
           cargo clippy --locked --target wasm32-unknown-unknown -p sov-time-web -- -D warnings
-          scripts/build-web.sh
+          cargo build --locked --release --manifest-path verification/core_oracle/Cargo.toml --target wasm32-unknown-unknown
+          mkdir -p .local/core-oracle-harness/wasm
+          cp verification/core_oracle/harness/{index.html,oracle-driver.js} .local/core-oracle-harness/
+          wasm-bindgen --target web --out-name sov_time_core_oracle --out-dir .local/core-oracle-harness/wasm \
+            .local/target/wasm32-unknown-unknown/release/sov_time_core_oracle.wasm
+          node scripts/web-dist.mjs build --development
+          node scripts/web-dist.mjs check --development
       - name: Verify the loopback startup command
         run: node --test scripts/start-web.test.mjs
+      - name: Acquire the pinned accessibility test tool
+        run: bash scripts/acquire-axe.sh .local/verified-tools/axe
       - name: Package and test the delivery image
         env:
-          CHROMIUM: google-chrome
-          CHROMIUM_NO_SANDBOX: "1"
-          CHROMIUM_DISABLE_GPU: "1"
+          SOV_TIME_A11Y_RESULTS: .local/evidence/a11y-container
         run: |
-          docker build -t sov-time-release:test .
-          scripts/smoke-container.sh sov-time-release:test
+          node scripts/web-dist.mjs export --development
+          docker build -t sov-time-release:test .local/release-export
+          docker image inspect sov-time-release:test > .local/evidence/container-inspect.json
+          python3 -m http.server 18393 --bind 127.0.0.1 --directory .local/core-oracle-harness > .local/evidence/oracle-http.log 2>&1 &
+          oracle_server=$!
+          trap 'kill "$oracle_server"' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:18393/ -o /dev/null; then break; fi
+            sleep 0.2
+          done
+          export SOV_TIME_CORE_ORACLE_URL=http://127.0.0.1:18393/
+          scripts/smoke-container.sh sov-time-release:test 2>&1 | tee .local/evidence/browser-container.log
       - name: Verify Kubernetes manifests
+        if: ${{ !cancelled() }}
         run: |
-          tools_dir="$(mktemp -d)"
-          curl -fsSL https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv5.7.1/kustomize_v5.7.1_linux_amd64.tar.gz | tar -xz -C "$tools_dir"
-          curl -fsSL https://github.com/yannh/kubeconform/releases/download/v0.7.0/kubeconform-linux-amd64.tar.gz | tar -xz -C "$tools_dir"
-          "$tools_dir/kustomize" build deploy/kubernetes > .local/kubernetes-rendered.yaml
-          "$tools_dir/kubeconform" -strict -summary .local/kubernetes-rendered.yaml
+          mkdir -p .local/evidence
+          bash scripts/verify-kubernetes.sh .local/evidence/kubernetes-schema
       - name: Smoke-test the Kubernetes rollout
         env:
-          CHROMIUM: google-chrome
-          CHROMIUM_NO_SANDBOX: "1"
-          CHROMIUM_DISABLE_GPU: "1"
+          SOV_TIME_KUBE_EVIDENCE: .local/evidence/kubernetes-rollout
+          SOV_TIME_A11Y_RESULTS: .local/evidence/a11y-kubernetes
         run: |
           tools_dir="$(mktemp -d)"
-          curl -fsSL https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64 -o "$tools_dir/kind"
+          curl -fsSL --retry 2 --max-time 60 https://github.com/kubernetes-sigs/kind/releases/download/v0.29.0/kind-linux-amd64 -o "$tools_dir/kind"
           echo "c72eda46430f065fb45c5f70e7c957cc9209402ef309294821978677c8fb3284  $tools_dir/kind" | sha256sum --check
           chmod +x "$tools_dir/kind"
           command -v kubectl
-          PATH="$tools_dir:$PATH" scripts/smoke-kubernetes.sh sov-time-release:test
-      - name: Save the tested image for release
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: docker save sov-time-release:test | gzip -n > .local/release-image.tar.gz
+          PATH="$tools_dir:$PATH" scripts/smoke-kubernetes.sh sov-time-release:test 2>&1 | tee .local/evidence/browser-kubernetes.log
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: sov-time-verified
           path: |
-            .local/web-dist
-            .local/kubernetes-rendered.yaml
-            .local/release-image.tar.gz
+            .local/release-export/.local/web-dist
+            .local/release-export/build-receipt.json
+            .local/release-export/export-manifest.json
+            .local/evidence
           include-hidden-files: true
 
-  publish-image:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: verify
+  rebuild:
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      packages: write
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "24.22.3"
+      - name: Build a second distribution from source
+        run: |
+          rustup toolchain install 1.99.1 --profile minimal
+          rustup target add wasm32-unknown-unknown --toolchain 1.99.1
+          cargo install --locked --version 0.2.130 --bin wasm-bindgen wasm-bindgen-cli
+          node scripts/web-dist.mjs build --development
+          node scripts/web-dist.mjs export --development
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sov-time-rebuild
+          path: .local/release-export/build-receipt.json
+
+  compare:
+    if: ${{ !cancelled() && needs.rebuild.result == 'success' }}
+    needs: [verify, rebuild]
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: sov-time-verified
-          path: artifact
-      - name: Publish tested image to GHCR
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          path: first
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: sov-time-rebuild
+          path: second
+      - name: Compare all distribution byte identities
         run: |
-          docker load --input artifact/release-image.tar.gz
-          image="ghcr.io/${GITHUB_REPOSITORY,,}"
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          docker tag sov-time-release:test "$image:$GITHUB_REF_NAME"
-          docker push "$image:$GITHUB_REF_NAME"
-          docker image inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_REF_NAME" >> "$GITHUB_STEP_SUMMARY"
+          jq -S '.files' first/release-export/build-receipt.json > first-files.json
+          jq -S '.files' second/build-receipt.json > second-files.json
+          diff -u first-files.json second-files.json
