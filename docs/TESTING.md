@@ -62,8 +62,8 @@ and visibility listener on route exit.
 
 In a 100-transition loopback run on headless Chromium 156 (Linux, AMD EPYC
 9V74, three logical CPUs, 1280 × 900, GPU acceleration and back-forward cache
-disabled), the route DOM became ready in a median of 11.6 ms and P95 of
-19.5 ms. The same test on baseline `d3786ef` measured 131.7 ms and 145.6 ms.
+disabled), the route DOM became ready in a median of 11.2 ms and P95 of
+19.3 ms. The same test on baseline `d3786ef` measured 131.7 ms and 145.6 ms.
 The corrected run recorded zero document reloads and zero repeated startup
 shells. These figures describe the measured browser and machine.
 

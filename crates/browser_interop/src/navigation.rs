@@ -234,6 +234,22 @@ pub fn fullscreen_available() -> bool {
     false
 }
 
+#[cfg(target_arch = "wasm32")]
+struct FullscreenDeadline {
+    window: Window,
+    timer: i32,
+    reject: web_sys::js_sys::Function,
+}
+
+#[cfg(target_arch = "wasm32")]
+impl Drop for FullscreenDeadline {
+    fn drop(&mut self) {
+        self.window.clear_timeout_with_handle(self.timer);
+        // Settle the losing timeout promise even when the route drops its task.
+        let _ = self.reject.call0(&JsValue::UNDEFINED);
+    }
+}
+
 /// Toggle fullscreen for the identified element and observe browser rejection.
 pub async fn toggle_fullscreen(_element_id: &str) -> bool {
     #[cfg(target_arch = "wasm32")]
@@ -263,21 +279,24 @@ pub async fn toggle_fullscreen(_element_id: &str) -> bool {
             .and_then(|function| function.call0(&target))
             .and_then(|value| value.dyn_into::<Promise>());
         if let Ok(promise) = request {
-            let mut timer = None;
-            let timeout = Promise::new(&mut |_, reject| {
-                timer = window
-                    .set_timeout_with_callback_and_timeout_and_arguments_0(&reject, 2_000)
-                    .ok();
-                if timer.is_none() {
+            let mut deadline = None;
+            let timeout = Promise::new(&mut |_, reject| match window
+                .set_timeout_with_callback_and_timeout_and_arguments_0(&reject, 2_000)
+            {
+                Ok(timer) => {
+                    deadline = Some(FullscreenDeadline {
+                        window: window.clone(),
+                        timer,
+                        reject,
+                    });
+                }
+                Err(_) => {
                     let _ = reject.call0(&JsValue::UNDEFINED);
                 }
             });
             let attempts = Array::of2(&promise, &timeout);
-            let switched = JsFuture::from(Promise::race(&attempts)).await.is_ok();
-            if let Some(timer) = timer {
-                window.clear_timeout_with_handle(timer);
-            }
-            return switched;
+            let _deadline = deadline;
+            return JsFuture::from(Promise::race(&attempts)).await.is_ok();
         }
     }
     false

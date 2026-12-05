@@ -4,7 +4,7 @@ project_id = "SOV-TIME"
 measurement_state = "CURRENT_PHYSICAL_RUST_SOURCE_BYTES"
 audited_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
 audited_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
-source_set_sha256 = "d88f5bd49f33e59c7992a2caf26891ec23c2cc61529b38d32d7c9f5b48a45ec7"
+source_set_sha256 = "d3a2937f1bf5def029b315133eefa9be0acf23b3d64722f2ea17303aedec722a"
 source_set_algorithm = "SHA256 of UTF-8 compact JSON sorted [path,sha256] pairs plus LF; physical Rust source only, not full Git tree"
 
 [[source]]
@@ -82,10 +82,10 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "browser_interop.navigation"
 path = "crates/browser_interop/src/navigation.rs"
-sha256 = "eecf5b21bcdbcd66ffba82293f2de5aed657649b3032b4888c950eb52a6d52b6"
-git_blob_sha = "88d16ecbe6b14f31722dc805f9b83326f099fb03"
-bytes = 10779
-lines = 314
+sha256 = "30d036fa38306691f20b4c04b41d5d95ec84b4c8b4c29b6bfe0d12b381c0efe7"
+git_blob_sha = "461c4af5e33729c66ecb2e7138459907b53a05e9"
+bytes = 11299
+lines = 333
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]

@@ -989,19 +989,37 @@ try {
   await until(() => inspect("document.querySelector('#policy')?.value === 'rm'"));
   await inspect("document.querySelector('#compare').click()");
   await until(() => inspect("Boolean(document.querySelector('#spatial-toggle'))"));
+  await inspect(`(() => {
+    Object.defineProperty(document, "fullscreenEnabled", {configurable: true, value: true});
+    window.fullscreenDeadlines = new Set();
+    const set = window.setTimeout.bind(window);
+    const clear = window.clearTimeout.bind(window);
+    window.setTimeout = (callback, ms, ...args) => {
+      const id = set(callback, ms, ...args);
+      if (ms === 2000) window.fullscreenDeadlines.add(id);
+      return id;
+    };
+    window.clearTimeout = id => { window.fullscreenDeadlines.delete(id); clear(id); };
+  })()`);
   await inspect("document.querySelector('#spatial-toggle').click()");
   await until(() => inspect("Boolean(document.querySelector('#trace-play'))"));
   await inspect("document.querySelector('#trace-play').click()");
   await until(() => inspect("traceTimers.size === 1 && traceVisibility.size === 1"));
+  await inspect(`(() => {
+    document.getElementById("trace-explorer").requestFullscreen = () => new Promise(() => {});
+    document.getElementById("trace-fullscreen").click();
+  })()`);
+  await until(() => inspect("fullscreenDeadlines.size === 1"));
   await clickPageLink('.site-footer a[href="/about"]');
   await until(() => inspect(documentMatches(...routes[6])));
   await assertShell();
-  assert.ok(await inspect("traceTimers.size === 0 && traceVisibility.size === 0 && document.fullscreenElement === null"));
+  assert.ok(await inspect("traceTimers.size === 0 && traceVisibility.size === 0 && fullscreenDeadlines.size === 0 && document.fullscreenElement === null"));
+  await inspect("delete document.fullscreenEnabled");
   await inspect("history.back()");
   await until(() => inspect("location.search === '?example=compare' && document.querySelector('#policy')?.value === 'rm'"));
   assert.ok(await inspect("!document.querySelector('.run-summary') && !document.querySelector('.trace-explorer')"));
   await assertShell();
-  console.log("Leaving Workbench removed the playback timer and visibility listener. Back restored a fresh URL-selected draft.");
+  console.log("Leaving Workbench removed the playback timer, visibility listener and pending fullscreen timeout. Back restored a fresh URL-selected draft.");
   await inspect(`(() => {
     const link = document.createElement("a");
     link.href = "/workbench?example=basic";

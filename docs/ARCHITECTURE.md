@@ -297,7 +297,8 @@ route instance. Leaving Workbench or switching its query discards that
 instance. Returning through a link or browser history creates a fresh draft
 from the URL example (or the basic default). Imported or edited workloads
 remain local to the current route and can be exported before leaving. The
-playback clock releases its interval and visibility listener on unmount.
+playback clock releases its interval and visibility listener on unmount. A
+pending fullscreen request also releases its timeout when the route task ends.
 
 ## 10. Browser storage posture
 
