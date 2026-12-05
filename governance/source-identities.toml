@@ -4,7 +4,7 @@ project_id = "SOV-TIME"
 measurement_state = "CURRENT_PHYSICAL_RUST_SOURCE_BYTES"
 audited_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
 audited_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
-source_set_sha256 = "77cb1d2450c37d8f46ee81006e3f2e028897c1311f27375574555dc04b68cb63"
+source_set_sha256 = "beeff9d4571309e2dac0e92744b01346ca34c13e3f025f978fbcab077238a823"
 source_set_algorithm = "SHA256 of UTF-8 compact JSON sorted [path,sha256] pairs plus LF; physical Rust source only, not full Git tree"
 
 [[source]]
@@ -73,10 +73,10 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "browser_interop.root"
 path = "crates/browser_interop/src/lib.rs"
-sha256 = "26cf2fb5b60f46fb4b6883b2193ae5b61793b63d0dbd5b4d2b70adfa762dac45"
-git_blob_sha = "c64362a7a4fbc72fcb6ca11a45e47ddc7be04006"
-bytes = 1057
-lines = 27
+sha256 = "f5a006d444cfdb44c9880ad29a50a900e6e208292f53e7d9744c5694e39fadcc"
+git_blob_sha = "b4b15ffaa1f30376ed1951d0f5113d816a05e663"
+bytes = 1125
+lines = 28
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]
@@ -91,10 +91,10 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "browser_interop.scenario_file"
 path = "crates/browser_interop/src/scenario_file.rs"
-sha256 = "fc932b428124a03665d9b087a14492feb00eb54e1724d2896719e6c28c3746f6"
-git_blob_sha = "0eb2a255720165c6e8474cda39a5d78174c995f9"
-bytes = 6300
-lines = 180
+sha256 = "0b199e1a39fb683b122ee184546876a67c429fbd10cb514977580fc35e4c87f7"
+git_blob_sha = "413a5a95f1edd508c32099ceada1b1c1bb867e8c"
+bytes = 8507
+lines = 243
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]
@@ -559,10 +559,10 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "web_ui.workbench"
 path = "crates/web_ui/src/workbench.rs"
-sha256 = "93ef350e3fe93b0be478d92d14e89462a7102d47cc68d8ca3aaa75f692454a8f"
-git_blob_sha = "c166a44427af97ce36cf56725847d1436aa760aa"
-bytes = 19389
-lines = 292
+sha256 = "ee01ea43f8390b8566fcb2c623ec1ec7546433bef7051727e18f07782362670d"
+git_blob_sha = "9789af7dae7dc1c29688bcdb3eda4e665f852133"
+bytes = 19050
+lines = 285
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]

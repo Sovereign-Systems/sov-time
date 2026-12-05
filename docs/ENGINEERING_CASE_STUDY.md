@@ -50,14 +50,14 @@ generation and output checks. Chromium also exercises the static recovery
 page with the generated module or WASM request blocked.
 
 The refreshed screenshots and 10-second demonstration were captured from the
-corrected Docker-served build. The video shows camera movement on the
+corrective mission’s Docker-served build. The video shows camera movement on the
 illustrative processor and playback on the single-processor committed trace.
 [Browser demonstration](assets/sov-time-3d-demo.mp4) · [Startup recovery](assets/startup-recovery.webp)
 
-The verified local delivery build contained 1,479,808 raw WASM bytes. In one
+The verified local delivery build contained 1,481,543 raw WASM bytes. In one
 headless Chromium 156 run with graphics acceleration disabled, the home and
-processor became visible after 142.6 ms, the 32-task scenario produced its
-first timeline page after 35.4 ms, and opening its 3D window took 11.6 ms. These
+processor became visible after 336.8 ms, the 32-task scenario produced its
+first timeline page after 33.2 ms, and opening its 3D window took 19.8 ms. These
 are individual measurements on one environment. The delivery candidate still
 requires independent qualification, a supported browser and hardware
 matrix, and manual evidence for the contrast checks flagged by axe-core.

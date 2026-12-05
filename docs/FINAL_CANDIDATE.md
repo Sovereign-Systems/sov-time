@@ -16,13 +16,13 @@ are available under the workflow's individual runs. [GitHub Actions](https://git
 | Docker and Chromium | The container's 15 web files matched the verified export. Chromium passed routing, themes, responsive layout, exact scenario data, timelines, playback and the three blocked startup fetches. |
 | Accessibility | All 24 required states were audited. axe-core 4.11.1 reported zero automated violations and six incomplete contrast checks. |
 | Kubernetes | Kustomize and kubeconform verified the Deployment and Service against digest-bound Kubernetes 1.33.1 schemas. A hosted temporary kind cluster passed rollout and the browser gate. Cloud-local kind required systemd delegation. |
-| Security | RustSec checked 325 locked dependencies. Gitleaks scanned history and staged changes. The codec campaign verified 1,000 round trips and 10,000 single edits in native debug and release. Chromium also exercised the import size, encoding and option boundaries. |
-| Rebuild | Two fresh Cargo build stages on one host produced identical inventories for all 15 web files. The hosted workflow independently rebuilt and matched the 15 file identities across separate runners. |
+| Security | RustSec checked 325 locked dependencies. Gitleaks scanned history and staged changes. The codec campaign verified 1,000 round trips and 10,000 single edits in native debug and release. Chromium also exercised the import size, encoding and option boundaries. An induced read rejection preserved the draft and allowed a successful retry. Invalid and denied theme storage both fell back to the system theme. |
+| Rebuild | The verification workflow builds independently on two runners and compares all 15 distribution file identities. See the run for the exact revision. |
 
 The local browser run used Chromium 156 on Linux with hardware acceleration
-disabled. The raw WASM was 1,479,808 bytes, or 364,092 bytes through `gzip -n`.
-The browser distribution contained 1,648,560 bytes across 15 files. The WASM
-SHA-256 was `f6c6ff6b98eaacabfe5f51160adab5b7bcd5829e595b2dc306fd1c67071d774c`.
+disabled. The raw WASM was 1,481,543 bytes, or 362,510 bytes through `gzip -n`.
+The browser distribution contained 1,650,781 bytes across 15 files. The WASM
+SHA-256 was `c5d5f067f491ea66157596dcc46ba5741143409c0bc93770b6c585e5a5a57340`.
 
 ## Remaining qualification evidence
 

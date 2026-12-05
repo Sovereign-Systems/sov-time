@@ -60,7 +60,7 @@ edf,20,4096,4096,1024
 
 Policy values are `edf`, `rm`, and `dm`. Time fields are decimal integer ticks.
 The browser rejects files larger than 65,536 bytes before reading them and
-accepts at most 32 unique tasks. The application validates domain constraints
+accepts at most 32 unique tasks. If the browser rejects the file read, the workbench preserves the current draft and allows another selection. The application validates domain constraints
 such as positive execution and `C <= D <= T` when running a scenario.
 
 ## Container

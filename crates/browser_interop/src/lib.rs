@@ -13,8 +13,9 @@ pub use task_text::{TaskTextError, parse_task_text};
 mod scenario_file;
 
 pub use scenario_file::{
-    MAX_SCENARIO_BYTES, ScenarioFile, ScenarioFileError, clear_file_selection,
-    decode_scenario_file, encode_scenario_file, format_task_rows, scenario_download_url,
+    MAX_SCENARIO_BYTES, ScenarioFile, ScenarioFileError, ScenarioImportError, SelectedScenario,
+    clear_file_selection, decode_scenario_file, encode_scenario_file, format_task_rows,
+    scenario_download_url, take_scenario_selection,
 };
 
 mod navigation;

@@ -190,6 +190,7 @@ try {
     }
   };
   await command("Page.bringToFront");
+  await command("Page.enable");
   await command("Runtime.enable");
   if (process.env.SOV_TIME_CORE_ORACLE_URL) {
     await command("Page.navigate", {url: process.env.SOV_TIME_CORE_ORACLE_URL});
@@ -600,6 +601,23 @@ try {
     assert.equal(await inspect("document.querySelector('#task-0-2').value"), "18446744073709551615");
   }
   console.log("Browser codec boundaries passed for exact bytes, UTF-8, task limits and option caps.");
+  const draftBeforeRead = await inspect("document.querySelector('a[download]').getAttribute('href')");
+  await inspect(`(() => {
+    const read = Blob.prototype.arrayBuffer;
+    Blob.prototype.arrayBuffer = function () {
+      Blob.prototype.arrayBuffer = read;
+      return Promise.reject(new DOMException("Read unavailable", "NotReadableError"));
+    };
+  })()`);
+  await sendFile(downloaded);
+  await until(() => inspect("document.body.textContent.includes('Could not read the scenario file.')"));
+  assert.ok(await inspect("!document.querySelector('#scenario-file').disabled && !document.querySelector('.import-preview')"));
+  assert.equal(await inspect("document.querySelector('a[download]').getAttribute('href')"), draftBeforeRead);
+  await sendFile(downloaded);
+  await until(() => inspect("Boolean(document.querySelector('#apply-import'))"));
+  await inspect("Array.from(document.querySelectorAll('.import-preview button')).find(button => button.textContent === 'Cancel').click()");
+  await until(() => inspect("!document.querySelector('.import-preview')"));
+  console.log("Browser file-read rejection preserved the draft and enabled retry.");
 
   const submitByKeyboard = async () => {
     await inspect("document.querySelector('button[type=submit]').focus()");
@@ -887,6 +905,25 @@ try {
     console.log(`Startup recovery verified for a blocked ${asset} request.`);
   }
   await open("/workbench?example=compare", "Scheduling workbench");
+  await inspect('localStorage.setItem("sov-time.theme", "unsupported-theme-value")');
+  assert.equal(await inspect('localStorage.getItem("sov-time.theme")'), "unsupported-theme-value");
+  await open("/?theme=invalid", "Deterministic real-time scheduling");
+  assert.equal(await inspect("document.querySelector('.site').dataset.theme"), "system");
+  const {identifier: denyStorage} = await command("Page.addScriptToEvaluateOnNewDocument", {
+    source: `Object.defineProperty(window, "localStorage", {
+      get() { throw new DOMException("Storage disabled", "SecurityError"); }
+    });`,
+  });
+  await open("/?theme=denied", "Deterministic real-time scheduling");
+  assert.ok(await inspect(`(() => {
+    try { void window.localStorage; } catch (error) { return error.name === "SecurityError"; }
+    return false;
+  })()`));
+  assert.equal(await inspect("document.querySelector('.site').dataset.theme"), "system");
+  await chooseTheme("light");
+  await until(() => inspect("document.querySelector('.site').dataset.theme === 'light'"));
+  await command("Page.removeScriptToEvaluateOnNewDocument", {identifier: denyStorage});
+  console.log("The system theme remains available after invalid or denied preference storage.");
   assert.deepEqual(runtimeErrors, []);
 } catch (error) {
   browserFailure = { error };

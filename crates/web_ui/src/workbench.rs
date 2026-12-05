@@ -2,8 +2,8 @@
 
 use dioxus::prelude::*;
 use sov_time_browser_interop::{
-    MAX_SCENARIO_BYTES, ScenarioFile, clear_file_selection, decode_scenario_file, format_task_rows,
-    parse_task_text,
+    ScenarioFile, ScenarioFileError, ScenarioImportError, format_task_rows, parse_task_text,
+    take_scenario_selection,
 };
 use sov_time_contracts::Policy;
 
@@ -77,29 +77,22 @@ pub(crate) fn Workbench(example: String) -> Element {
                                 r#type: "file",
                                 accept: ".sov-time,text/plain",
                                 disabled: loading(),
-                                onchange: move |event: FormEvent| async move {
-                                    let files = event.files();
-                                    let Some(file) = files.first() else { return; };
+                                onchange: move |_| async move {
                                     if loading() { return; }
-                                    clear_file_selection("scenario-file");
+                                    let Some(file) = take_scenario_selection("scenario-file") else { return; };
                                     pending.set(None);
-                                    if usize::try_from(file.size()).map_or(true, |size| size > MAX_SCENARIO_BYTES) {
-                                        file_status.set("Scenario file exceeds 65,536 bytes.".into());
-                                        return;
-                                    }
                                     loading.set(true);
                                     file_status.set("Reading scenario…".into());
-                                    let decoded = file.read_bytes().await
-                                        .map_err(|_| "Could not read the scenario file.".to_string())
-                                        .and_then(|bytes| decode_scenario_file(&bytes)
-                                            .map_err(|error| format!("Invalid scenario file: {error:?}")));
+                                    let decoded = file.read().await;
                                     loading.set(false);
                                     match decoded {
                                         Ok(file) => {
                                             pending.set(Some(file));
                                             file_status.set("Review the imported scenario before loading it.".into());
                                         }
-                                        Err(error) => file_status.set(error),
+                                        Err(ScenarioImportError::ReadFailed) => file_status.set("Could not read the scenario file.".into()),
+                                        Err(ScenarioImportError::InvalidScenario(ScenarioFileError::TooLarge)) => file_status.set("Scenario file exceeds 65,536 bytes.".into()),
+                                        Err(ScenarioImportError::InvalidScenario(error)) => file_status.set(format!("Invalid scenario file: {error:?}")),
                                     }
                                 },
                             }

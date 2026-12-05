@@ -25,6 +25,77 @@ pub struct ScenarioFile {
     pub options: ScenarioOptions,
 }
 
+/// Failure to acquire or decode the selected scenario.
+#[derive(Debug, Eq, PartialEq)]
+pub enum ScenarioImportError {
+    ReadFailed,
+    InvalidScenario(ScenarioFileError),
+}
+
+/// Browser-owned file captured before clearing its input.
+pub struct SelectedScenario(#[cfg(target_arch = "wasm32")] web_sys::File);
+
+impl SelectedScenario {
+    /// Reads the selected file and returns a validated scenario for preview.
+    ///
+    /// # Errors
+    /// Rejects oversized input before reading or copying it into Rust. A browser
+    /// read rejection or an unexpected byte-buffer type returns `ReadFailed`.
+    /// Malformed scenario data retains the decoder's error.
+    pub async fn read(self) -> Result<ScenarioFile, ScenarioImportError> {
+        #[cfg(target_arch = "wasm32")]
+        {
+            use wasm_bindgen::JsCast;
+            use web_sys::js_sys::{ArrayBuffer, Uint8Array};
+
+            let limit =
+                u32::try_from(MAX_SCENARIO_BYTES).map_err(|_| ScenarioImportError::ReadFailed)?;
+            let too_large = ScenarioImportError::InvalidScenario(ScenarioFileError::TooLarge);
+            if !(0.0..=f64::from(limit)).contains(&self.0.size()) {
+                return Err(too_large);
+            }
+
+            let buffer = self
+                .0
+                .array_buffer()
+                .await
+                .and_then(|value| value.dyn_into::<ArrayBuffer>())
+                .map_err(|_| ScenarioImportError::ReadFailed)?;
+            let bytes = Uint8Array::new(&buffer);
+            if bytes.length() > limit {
+                return Err(too_large);
+            }
+            decode_scenario_file(&bytes.to_vec()).map_err(ScenarioImportError::InvalidScenario)
+        }
+        #[cfg(not(target_arch = "wasm32"))]
+        Err(ScenarioImportError::ReadFailed)
+    }
+}
+
+/// Takes ownership of the first selected file and clears the input for reselection.
+pub fn take_scenario_selection(_element_id: &str) -> Option<SelectedScenario> {
+    #[cfg(target_arch = "wasm32")]
+    {
+        let input = file_input(_element_id)?;
+        let file = input.files()?.get(0)?;
+        input.set_value("");
+        Some(SelectedScenario(file))
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    None
+}
+
+#[cfg(target_arch = "wasm32")]
+fn file_input(element_id: &str) -> Option<web_sys::HtmlInputElement> {
+    use wasm_bindgen::JsCast;
+
+    web_sys::window()?
+        .document()?
+        .get_element_by_id(element_id)?
+        .dyn_into()
+        .ok()
+}
+
 /// Parses the UTF-8 scenario format and validates its version and bounds.
 pub fn decode_scenario_file(bytes: &[u8]) -> Result<ScenarioFile, ScenarioFileError> {
     if bytes.len() > MAX_SCENARIO_BYTES {
@@ -118,16 +189,8 @@ pub fn scenario_download_url(scenario: &Scenario<'_>) -> String {
 /// Clear a browser file input after taking ownership of the selected file.
 pub fn clear_file_selection(_element_id: &str) {
     #[cfg(target_arch = "wasm32")]
-    {
-        use wasm_bindgen::JsCast;
-
-        if let Some(input) = web_sys::window()
-            .and_then(|window| window.document())
-            .and_then(|document| document.get_element_by_id(_element_id))
-            .and_then(|element| element.dyn_into::<web_sys::HtmlInputElement>().ok())
-        {
-            input.set_value("");
-        }
+    if let Some(input) = file_input(_element_id) {
+        input.set_value("");
     }
 }
 
