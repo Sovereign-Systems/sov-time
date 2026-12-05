@@ -232,8 +232,8 @@ class_owner_domain = "CLIENT_NAVIGATION_AND_ROUTE_PRESENTATION"
 profile_refs = ["HOSTED_BROWSER_APPLICATION"]
 tuple_refs = ["HOST_CORE_DEFAULT", "WEB_CLIENT_WASM", "DOC_API", "BROWSER_RUNTIME"]
 security_class_ref = "ORDINARY_MODEL_OR_PRESENTATION_DATA"
-invariant_refs = []
-invariant_empty_justification = "Composition/constants/presentation helper owns no independent modeled state invariant; applicable source/API/effect controls remain required."
+invariant_refs = ["INV-NAV-001"]
+invariant_empty_justification = ""
 content_identity_ref = "web_ui.site"
 source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
 generated_overlay = false
@@ -244,7 +244,7 @@ class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANT
 lexical_role_signals = ["I", "K", "M"]
 closed_extension_role_questions = ["K", "M"]
 role_question_disposition = "UNRESOLVED_ROLE_MAPPING_NOT_A_CONFIRMED_SOURCE_DEFECT"
-current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+current_observation_state = "CURRENT_PHYSICAL_BYTES_MEASURED"
 purpose_ref = "source_marker:web_ui.site"
 
 [[unit]]

@@ -126,6 +126,8 @@ let sequence = 0;
 let responseBuffer = "";
 let sessionId;
 let interception;
+const mountFailure = "sov-time startup fixture could not mount";
+let mountFailuresObserved = 0;
 const failTransport = (error) => {
   for (const callbacks of pending.values()) callbacks.reject(error);
   pending.clear();
@@ -142,7 +144,9 @@ responses.setEncoding("utf8").on("data", (chunk) => {
     responseBuffer = responseBuffer.slice(boundary + 1);
     boundary = responseBuffer.indexOf("\0");
     if (message.method === "Runtime.exceptionThrown") {
-      runtimeErrors.push(message.params.exceptionDetails.text);
+      const details = message.params.exceptionDetails;
+      if (details.exception?.description?.includes(mountFailure)) mountFailuresObserved++;
+      else runtimeErrors.push(details.text);
     }
     if (message.method === "Fetch.requestPaused" && interception) {
       interception(message.params.requestId);
@@ -224,7 +228,7 @@ try {
     ["/architecture", "Architecture", "Small boundaries"],
     ["/about", "About", "An open engineering"],
   ];
-  const homeLink = (path) => `nav a[href=${JSON.stringify(path)}]`;
+  const homeLink = (path) => `#primary-navigation a[href=${JSON.stringify(path)}]`;
   const documentMatches = (path, label, heading) => `
     location.pathname.replace(/\\/$/, '') === ${JSON.stringify(path === "/" ? "" : path)} &&
     document.title === ${JSON.stringify(`${label} | SOV-TIME`)} &&
@@ -232,6 +236,33 @@ try {
     Array.from(document.querySelectorAll('nav [aria-current="page"]'), link => link.getAttribute('href')).join() === ${JSON.stringify(path)} &&
     performance.getEntriesByType('resource').some(entry => entry.name.endsWith('/wasm/sov_time_web_bg.wasm'))
   `;
+  const observeShell = () => inspect(`(() => {
+    window.routeShell?.observer.disconnect();
+    const shell = window.routeShell = {
+      document, root: document.querySelector("#main .site"), header: document.querySelector(".site-header"),
+      footer: document.querySelector(".site-footer"), timeOrigin: performance.timeOrigin,
+      bootResources: performance.getEntriesByType("resource").filter(entry =>
+        entry.name.endsWith("/bootstrap.js") || entry.name.endsWith("_bg.wasm")).length,
+      startupAppearances: 0,
+    };
+    shell.observer = new MutationObserver(records => {
+      if (records.some(record => Array.from(record.addedNodes).some(node =>
+        node.nodeType === Node.ELEMENT_NODE && (node.id === "startup-shell" || node.querySelector("#startup-shell")))))
+        shell.startupAppearances++;
+    });
+    shell.observer.observe(document.body, {childList: true, subtree: true});
+  })()`);
+  const assertShell = async () => {
+    assert.ok(await inspect(`(() => {
+      const shell = window.routeShell;
+      return Boolean(shell && shell.document === document && shell.timeOrigin === performance.timeOrigin
+        && shell.root === document.querySelector("#main .site") && shell.header === document.querySelector(".site-header")
+        && shell.footer === document.querySelector(".site-footer") && shell.startupAppearances === 0
+        && !document.querySelector("#startup-shell") && shell.bootResources ===
+        performance.getEntriesByType("resource").filter(entry =>
+          entry.name.endsWith("/bootstrap.js") || entry.name.endsWith("_bg.wasm")).length);
+    })()`), "Expected the original document and mounted application shell");
+  };
   const auditAccessibility = async (page) => {
     const injected = await command("Runtime.evaluate", { expression: axeCode });
     assert.equal(injected.exceptionDetails, undefined);
@@ -364,6 +395,7 @@ try {
     const [otherPath, otherLabel, otherHeading] = routes[(index + 1) % routes.length];
     const other = documentMatches(otherPath, otherLabel, otherHeading);
     await open(otherPath, otherHeading);
+    await observeShell();
     const start = await command("Page.getNavigationHistory");
     const back = start.entries[start.currentIndex].id;
     await clickPageLink(homeLink(path));
@@ -374,8 +406,10 @@ try {
     await until(() => inspect(other));
     await command("Page.navigateToHistoryEntry", { entryId: forward });
     await until(() => inspect(current));
+    await assertShell();
 
     await open("/", routes[0][2]);
+    await observeShell();
     const point = await inspect(`(() => {
       const link = document.querySelector(${JSON.stringify(homeLink(path))});
       link.scrollIntoView({block: 'center'});
@@ -392,11 +426,23 @@ try {
     await until(async () => (await send("Runtime.evaluate", { expression: current, returnByValue: true }, tab.sessionId)).result.value);
     await send("Target.closeTarget", { targetId: nextTab.targetId });
     await command("Page.bringToFront");
+    await assertShell();
+    if (path === "/workbench") {
+      await command("Input.dispatchMouseEvent", { type: "mousePressed", button: "left", buttons: 1, modifiers: 2, clickCount: 1, ...point });
+      await command("Input.dispatchMouseEvent", { type: "mouseReleased", button: "left", modifiers: 2, clickCount: 1, ...point });
+      const modifiedTab = await until(async () => {
+        const {targetInfos} = await send("Target.getTargets");
+        return targetInfos.find(target => target.targetId !== targetId && target.url === new URL(path, url).href);
+      });
+      await send("Target.closeTarget", {targetId: modifiedTab.targetId});
+      await command("Page.bringToFront");
+      assert.equal(await inspect("location.pathname"), "/");
+      await assertShell();
+    }
     await until(() => inspect(`Boolean(document.querySelector(${JSON.stringify(homeLink(path))}))`));
-    const beforeClick = await inspect("performance.timeOrigin");
     await clickPageLink(homeLink(path));
-    await until(() => inspect(`performance.timeOrigin !== ${beforeClick}
-      && !document.querySelector('#startup-shell') && (${current})`));
+    await until(() => inspect(current));
+    await assertShell();
     assert.ok(await inspect("document.querySelector('meta[name=description]').content.length > 36"));
     assert.ok(await inspect("document.querySelector('meta[property=\"og:title\"]').content === document.title"));
     for (const theme of ["dark", "light"]) {
@@ -406,6 +452,43 @@ try {
       await auditAccessibility(path + ", " + theme + ", 1920px");
     }
   }
+  await open("/", routes[0][2]);
+  await observeShell();
+  await chooseTheme("dark");
+  await until(() => inspect("document.querySelector('.site').dataset.theme === 'dark'"));
+  for (let index = 0; index < 105; index++) {
+    const [path, label, heading] = routes[(index + 1) % routes.length];
+    await clickPageLink(homeLink(path));
+    await until(() => inspect(documentMatches(path, label, heading)));
+    await assertShell();
+    assert.equal(await inspect("document.querySelector('.site').dataset.theme"), "dark");
+  }
+  console.log("Client routing passed 105 consecutive transitions in one document with stable header, footer and theme.");
+  const rapidPaths = ["/docs", "/architecture", "/about"];
+  await inspect(`(() => {
+    for (const path of ${JSON.stringify(rapidPaths)})
+      document.querySelector('#primary-navigation a[href="' + path + '"]').click();
+  })()`);
+  await until(() => inspect(documentMatches(...routes[6])));
+  await assertShell();
+  const rapidHistory = await command("Page.getNavigationHistory");
+  assert.deepEqual(rapidHistory.entries.slice(rapidHistory.currentIndex - 2, rapidHistory.currentIndex + 1)
+    .map(entry => new URL(entry.url).pathname), rapidPaths);
+  await clickPageLink(homeLink("/about"));
+  const unchangedHistory = await command("Page.getNavigationHistory");
+  assert.equal(unchangedHistory.entries[unchangedHistory.currentIndex].id, rapidHistory.entries[rapidHistory.currentIndex].id);
+  await inspect("history.back()");
+  await until(() => inspect(documentMatches(...routes[5])));
+  await assertShell();
+  assert.equal(await inspect(`(() => {
+    let prevented;
+    document.addEventListener("click", event => {
+      prevented = event.defaultPrevented;
+      event.preventDefault();
+    }, {once:true});
+    document.querySelector('#primary-navigation .source-link').click();
+    return prevented;
+  })()`), false, "External links retain native handling");
   await verifyResponse("/wasm/sov_time_web_bg.wasm", 200, /^application\/wasm\b/);
   await verifyResponse("/bootstrap.js", 200, /^(?:text|application)\/javascript\b/);
   const css = await fetch(new URL("/workbench.css", url));
@@ -757,7 +840,28 @@ try {
   await assertNoOverflow(360);
   await auditAccessibility("3D playback, dark mobile");
   // Observe the real registrations while triggering the visibility event deterministically.
-  await inspect("(() => { const set = window.setInterval.bind(window); const clear = window.clearInterval.bind(window); window.traceTimers = new Set(); window.setInterval = (callback, ms) => { const id = set(callback, ms); if (ms === 100) window.traceTimers.add(id); return id; }; window.clearInterval = id => { window.traceTimers.delete(id); clear(id); }; })()");
+  await inspect(`(() => {
+    const set = window.setInterval.bind(window);
+    const clear = window.clearInterval.bind(window);
+    window.traceTimers = new Set();
+    window.setInterval = (callback, ms) => {
+      const id = set(callback, ms);
+      if (ms === 100) window.traceTimers.add(id);
+      return id;
+    };
+    window.clearInterval = id => { window.traceTimers.delete(id); clear(id); };
+    window.traceVisibility = new Set();
+    const add = document.addEventListener.bind(document);
+    const remove = document.removeEventListener.bind(document);
+    document.addEventListener = (type, callback, options) => {
+      if (type === "visibilitychange") window.traceVisibility.add(callback);
+      return add(type, callback, options);
+    };
+    document.removeEventListener = (type, callback, options) => {
+      if (type === "visibilitychange") window.traceVisibility.delete(callback);
+      return remove(type, callback, options);
+    };
+  })()`);
   await inspect("document.querySelector('#trace-play').click()");
   await until(() => inspect("window.traceTimers.size === 1"));
   const hiddenAt = await inspect("(() => { Object.defineProperty(document, 'hidden', { configurable:true, value:true }); document.dispatchEvent(new Event('visibilitychange')); return document.querySelector('#trace-current').textContent; })()");
@@ -864,7 +968,10 @@ try {
     assert.equal(await inspect("document.querySelector('.verdict').textContent"), analysis);
   }
 
-  await open("/examples", "Learn from a workload");
+  await observeShell();
+  await clickPageLink('.workbench-heading a[href="/examples"]');
+  await until(() => inspect(documentMatches(...routes[3])));
+  await assertShell();
   const fixtures = await inspect("Array.from(document.querySelectorAll('.example'), card => ({url:card.querySelector('a').getAttribute('href'), scenario:card.querySelector('pre').textContent.trim()}))");
   assert.ok(fixtures.length >= 13);
   for (const { url: fixtureUrl, scenario } of fixtures) {
@@ -873,10 +980,82 @@ try {
     const [, options, ...tasks] = scenario.split("\n");
     const actual = await inspect("({ options: ['#policy','#horizon','#bound-1','#bound-2','#bound-3'].map(id=>document.querySelector(id).value).join(','), tasks: Array.from(document.querySelectorAll('.task-fields'), row=>Array.from(row.querySelectorAll('input'),field=>field.value).join(',')) })");
     assert.deepEqual(actual, { options, tasks }, fixtureUrl);
-    await open("/examples", "Learn from a workload");
+    await assertShell();
+    await clickPageLink('.workbench-heading a[href="/examples"]');
+    await until(() => inspect(documentMatches(...routes[3])));
   }
 
+  await clickPageLink('.example [href="/workbench?example=compare"]');
+  await until(() => inspect("document.querySelector('#policy')?.value === 'rm'"));
+  await inspect("document.querySelector('#compare').click()");
+  await until(() => inspect("Boolean(document.querySelector('#spatial-toggle'))"));
+  await inspect("document.querySelector('#spatial-toggle').click()");
+  await until(() => inspect("Boolean(document.querySelector('#trace-play'))"));
+  await inspect("document.querySelector('#trace-play').click()");
+  await until(() => inspect("traceTimers.size === 1 && traceVisibility.size === 1"));
+  await clickPageLink('.site-footer a[href="/about"]');
+  await until(() => inspect(documentMatches(...routes[6])));
+  await assertShell();
+  assert.ok(await inspect("traceTimers.size === 0 && traceVisibility.size === 0 && document.fullscreenElement === null"));
+  await inspect("history.back()");
+  await until(() => inspect("location.search === '?example=compare' && document.querySelector('#policy')?.value === 'rm'"));
+  assert.ok(await inspect("!document.querySelector('.run-summary') && !document.querySelector('.trace-explorer')"));
+  await assertShell();
+  console.log("Leaving Workbench removed the playback timer and visibility listener. Back restored a fresh URL-selected draft.");
+  await inspect(`(() => {
+    const link = document.createElement("a");
+    link.href = "/workbench?example=basic";
+    document.querySelector("#content").append(link);
+    link.click();
+    link.remove();
+  })()`);
+  await until(() => inspect("location.search === '?example=basic' && document.querySelector('#policy')?.value === 'edf'"));
+  assert.ok(await inspect("!document.querySelector('.run-summary')"));
+  await inspect("history.back()");
+  await until(() => inspect("location.search === '?example=compare' && document.querySelector('#policy')?.value === 'rm'"));
+  await assertShell();
+
+  for (const [fromPath, fromLabel, fromHeading] of routes) {
+    await clickPageLink(homeLink(fromPath));
+    await until(() => inspect(documentMatches(fromPath, fromLabel, fromHeading)));
+    const destinations = await inspect(`Array.from(new Set(Array.from(document.querySelectorAll("main a[href^='/']"),
+      link => link.getAttribute("href")).filter(href => !href.startsWith("//"))))`);
+    for (const destination of destinations) {
+      const target = new URL(destination, url);
+      const route = routes.find(([path]) => path === target.pathname);
+      assert.ok(route, destination);
+      await clickPageLink(`main a[href=${JSON.stringify(destination)}]`);
+      await until(() => inspect(`location.href === ${JSON.stringify(target.href)} && (${documentMatches(...route)})`));
+      await assertShell();
+      await clickPageLink(homeLink(fromPath));
+      await until(() => inspect(documentMatches(fromPath, fromLabel, fromHeading)));
+    }
+  }
+  await clickPageLink(".header-launch");
+  await until(() => inspect(documentMatches(...routes[1])));
+  await clickPageLink('.site-footer a[href="/architecture"]');
+  await until(() => inspect(documentMatches(...routes[5])));
+  await clickPageLink(".site-footer .wordmark");
+  await until(() => inspect(documentMatches(...routes[0])));
+  await assertShell();
+  console.log("Internal calls to action, example destinations, header launch and footer links preserved the same document.");
+
   await viewport(360);
+  await inspect("document.querySelector('#mobile-menu').click()");
+  await until(() => inspect("document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'true'"));
+  await inspect("document.querySelector('#primary-navigation a[href=\"/docs\"]').focus()");
+  await key("Enter", 13, "\r");
+  await until(() => inspect(documentMatches(...routes[4])));
+  await until(() => inspect("document.activeElement.id === 'content' && document.querySelector('#mobile-menu').getAttribute('aria-expanded') === 'false'"));
+  await assertShell();
+  await clickPageLink('header .wordmark');
+  await until(() => inspect(documentMatches(...routes[0])));
+  await clickPageLink('a[href="/about#collaboration"]');
+  await until(() => inspect("location.hash === '#collaboration' && !!document.querySelector('#collaboration')"));
+  await assertShell();
+  await until(() => inspect("(() => { const target = document.querySelector('#collaboration').getBoundingClientRect(); return window.scrollY > 0 && target.top >= document.querySelector('.site-header').offsetHeight && target.top < innerHeight; })()"));
+  await clickPageLink('header .wordmark');
+  await until(() => inspect(documentMatches(...routes[0])));
   await open("/about#collaboration", "An open engineering");
   await until(() => inspect("(() => { const target = document.querySelector('#collaboration').getBoundingClientRect(); return window.scrollY > 0 && target.top >= document.querySelector('.site-header').offsetHeight && target.top < innerHeight; })()"));
 
@@ -904,6 +1083,24 @@ try {
     interception = undefined;
     console.log(`Startup recovery verified for a blocked ${asset} request.`);
   }
+  await command("Fetch.enable", {patterns: [{urlPattern: new URL("/wasm/sov_time_web.js", url).href}]});
+  let mountRequest;
+  const interceptedMount = new Promise(accept => { mountRequest = accept; });
+  interception = mountRequest;
+  await command("Page.navigate", {url: new URL("/workbench?startup=mount-failure", url).href});
+  const requestId = await until(async () => Promise.race([interceptedMount, delay(100, null)]));
+  const module = `export default async function () {
+    setTimeout(() => { throw new Error(${JSON.stringify(mountFailure)}); }, 0);
+  }`;
+  await command("Fetch.fulfillRequest", {
+    requestId, responseCode: 200, responseHeaders: [{name: "content-type", value: "text/javascript"}],
+    body: Buffer.from(module).toString("base64"),
+  });
+  await until(() => inspect("location.search === '?startup=mount-failure' && document.querySelector('#startup-title')?.textContent === 'The workbench could not start'"));
+  assert.equal(mountFailuresObserved, 1);
+  await command("Fetch.disable");
+  interception = undefined;
+  console.log("Startup recovery verified when the application reports an asynchronous mount failure.");
   await open("/workbench?example=compare", "Scheduling workbench");
   await inspect('localStorage.setItem("sov-time.theme", "unsupported-theme-value")');
   assert.equal(await inspect('localStorage.getItem("sov-time.theme")'), "unsupported-theme-value");

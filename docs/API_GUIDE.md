@@ -283,6 +283,12 @@ with the versioned `decode_scenario_file` / `encode_scenario_file` codecs and
 related adapter functions. Parser syntax admission is separate from contract
 validation and the final domain task invariants.
 
+The browser interop crate exposes `SiteNavigation` to own the product’s
+delegated click and history listeners. The web UI supplies the route predicate
+and updates its route state after a successful history commit or traversal.
+`present_route` applies focus and supported fragment positioning after content
+renders. Callers retain the listener handle for the shell’s lifetime.
+
 The browser product implements Home, Workbench, Algorithms, Examples,
 Documentation, Architecture, and About. Product routes are distinct from a
 promise of a stable published Rust API or supported release/install contract;

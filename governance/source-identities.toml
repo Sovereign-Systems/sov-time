@@ -4,7 +4,7 @@ project_id = "SOV-TIME"
 measurement_state = "CURRENT_PHYSICAL_RUST_SOURCE_BYTES"
 audited_commit = "24f9a1100b88d1f76821d26a0125ae60c8ccc6d6"
 audited_tree = "445f31cff4e28f469ff1b96e2c6a7cda94c1608b"
-source_set_sha256 = "beeff9d4571309e2dac0e92744b01346ca34c13e3f025f978fbcab077238a823"
+source_set_sha256 = "d88f5bd49f33e59c7992a2caf26891ec23c2cc61529b38d32d7c9f5b48a45ec7"
 source_set_algorithm = "SHA256 of UTF-8 compact JSON sorted [path,sha256] pairs plus LF; physical Rust source only, not full Git tree"
 
 [[source]]
@@ -73,19 +73,19 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "browser_interop.root"
 path = "crates/browser_interop/src/lib.rs"
-sha256 = "f5a006d444cfdb44c9880ad29a50a900e6e208292f53e7d9744c5694e39fadcc"
-git_blob_sha = "b4b15ffaa1f30376ed1951d0f5113d816a05e663"
-bytes = 1125
+sha256 = "e5abe81d079bc19be92b50076a6eb966717571339a305937d4100cc0de793451"
+git_blob_sha = "fb5cefe9a1adda5b87497484b4afba95827b3fa0"
+bytes = 1156
 lines = 28
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]
 file_id = "browser_interop.navigation"
 path = "crates/browser_interop/src/navigation.rs"
-sha256 = "5cfe3419ba7e1cb93bec78e50f6db053989f610a7d01a73913f9c5d3a1745753"
-git_blob_sha = "381c38b59809f6a6fd8c7ea4e3978a6e7c3f7692"
-bytes = 5806
-lines = 165
+sha256 = "eecf5b21bcdbcd66ffba82293f2de5aed657649b3032b4888c950eb52a6d52b6"
+git_blob_sha = "88d16ecbe6b14f31722dc805f9b83326f099fb03"
+bytes = 10779
+lines = 314
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]
@@ -541,10 +541,10 @@ measurement = "MEASURED_PHYSICAL_BYTES"
 [[source]]
 file_id = "web_ui.site"
 path = "crates/web_ui/src/site.rs"
-sha256 = "b321a7cab39b26d7ebd15fb12dbc7414d94c9c95259131cb39f0e953e43a94fb"
-git_blob_sha = "5325797fb4fd1a01de58198a2550c46b1ded29cf"
-bytes = 9265
-lines = 228
+sha256 = "c130756270bcc1a42519f7645ba5ebfea8ef0ccb7fa9124bc6ae9e1d3ff23067"
+git_blob_sha = "e6e41aef4fcd3eee689aedcefcc4c2502ce09a15"
+bytes = 10047
+lines = 252
 measurement = "MEASURED_PHYSICAL_BYTES"
 
 [[source]]

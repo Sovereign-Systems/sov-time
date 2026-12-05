@@ -619,3 +619,15 @@ legacy_verification_labels = []
 verification_control_refs = ["HC13", "HC16", "HC18"]
 record_state = "CANDIDATE_REQUIREMENT_NOT_EXECUTED_PROOF"
 baseline_evidence_scope = "Current source design only; complete corrected-runtime evidence required."
+
+[[invariant]]
+id = "INV-NAV-001"
+name = "SAME_DOCUMENT_ROUTE_OWNERSHIP"
+current_owner_ref = "browser_interop.navigation"
+supporting_owner_refs = ["web_ui.site", "web_ui.workbench", "browser_interop.clock"]
+statement = "The mounted shell owns one delegated link listener and one history traversal listener. Ordinary supported same-origin links commit the browser URL and route content in the existing document. Modified, external, download and same-document fragment links retain native handling. Route or query changes replace the route-owned draft and release playback resources."
+subject_symbols = ["SiteNavigation", "present_route", "app"]
+legacy_verification_labels = []
+verification_control_refs = ["HC13", "HC15", "HC17"]
+record_state = "IMPLEMENTED_BROWSER_VERIFICATION_REQUIRED"
+baseline_evidence_scope = "The browser suite checks document and shell identity, history, exact example state and playback teardown. Formal qualification requires separate evidence."

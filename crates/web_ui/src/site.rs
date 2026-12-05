@@ -1,8 +1,10 @@
-// sovereign-rust/v1 {"id":"web_ui.site","purpose":"Compose the public site, native route destinations and accessible theme control."}
+// sovereign-rust/v1 {"id":"web_ui.site","purpose":"Compose the persistent site shell, client route content and accessible theme control."}
+
+use std::{cell::Cell, rc::Rc};
 
 use dioxus::prelude::*;
 use sov_time_browser_interop::{
-    focus_element, location, save_theme, scroll_to_initial_fragment, set_description, set_title,
+    SiteNavigation, focus_element, location, present_route, save_theme, set_description, set_title,
     theme_preference,
 };
 
@@ -34,6 +36,10 @@ impl Page {
             "/about" => Self::About,
             _ => Self::Missing,
         }
+    }
+
+    fn is_product_route(path: &str) -> bool {
+        Self::from_path(path) != Self::Missing
     }
 
     fn label(self) -> &'static str {
@@ -100,8 +106,12 @@ pub(crate) fn example_from_query(query: &str) -> Option<&str> {
 }
 
 #[component]
-fn SiteHeader(page: Page, theme: Signal<&'static str>) -> Element {
+fn SiteHeader(page: Page, theme: Signal<&'static str>, route: Signal<(String, String)>) -> Element {
     let mut menu_open = use_signal(|| false);
+    use_effect(move || {
+        let _route = route.read();
+        menu_open.set(false);
+    });
     let pages = [
         Page::Home,
         Page::Workbench,
@@ -156,25 +166,39 @@ fn SiteHeader(page: Page, theme: Signal<&'static str>) -> Element {
 
 /// Main product site and client workbench entry.
 pub fn app() -> Element {
-    let current = use_hook(|| {
-        let (path, query) = location();
-        let page = Page::from_path(&path);
+    let route = use_signal(location);
+    let _navigation = use_hook(move || {
+        Rc::new(SiteNavigation::start(Page::is_product_route, move || {
+            let mut route = route;
+            let target = location();
+            if *route.peek() != target {
+                route.set(target);
+            }
+        }))
+    });
+    let presented = use_hook(|| Rc::new(Cell::new(false)));
+    use_effect(move || {
+        let route = route.read();
+        let page = Page::from_path(&route.0);
         set_title(&format!("{} | SOV-TIME", page.label()));
         set_description(page.description());
-        (page, query)
+        present_route(presented.replace(true));
     });
-    use_effect(scroll_to_initial_fragment);
-    let page = current.0;
+    let current = route.read();
+    let page = Page::from_path(&current.0);
     let theme = use_signal(theme_preference);
 
     rsx! {
         div { class: "site", "data-theme": "{theme}",
             a { class: "skip", href: "#content", "Skip to content" }
-            SiteHeader { page, theme }
+            SiteHeader { page, theme, route }
             main { id: "content", tabindex: "-1",
                 match page {
                     Page::Home => pages::home(),
-                    Page::Workbench => rsx! { workbench::Workbench { example: example_from_query(&current.1).unwrap_or("basic").to_owned() } },
+                    Page::Workbench => rsx! { workbench::Workbench {
+                        key: "{current.1}",
+                        example: example_from_query(&current.1).unwrap_or("basic").to_owned(),
+                    } },
                     Page::Algorithms => pages::algorithms(),
                     Page::Examples => examples::library(),
                     Page::Docs => pages::docs(),

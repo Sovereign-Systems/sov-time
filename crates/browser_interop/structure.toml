@@ -77,7 +77,7 @@ class_owner_domain = "TYPED_JS_DOM_WEB_API_INTEROP"
 profile_refs = ["HOSTED_BROWSER_APPLICATION"]
 tuple_refs = ["HOST_CORE_DEFAULT", "WEB_CLIENT_WASM", "DOC_API", "BROWSER_RUNTIME"]
 security_class_ref = "BROWSER_EFFECT_BOUNDARY"
-invariant_refs = ["INV-FULLSCREEN-001", "INV-THEME-001"]
+invariant_refs = ["INV-FULLSCREEN-001", "INV-THEME-001", "INV-NAV-001"]
 invariant_empty_justification = ""
 content_identity_ref = "browser_interop.navigation"
 source_provenance = "TRACKED_HANDWRITTEN_PHYSICAL_UNIT"
@@ -89,7 +89,7 @@ class_admission_state = "CANDIDATE_PENDING_CURRENT_SOURCE_ELIGIBILITY_AND_SEMANT
 lexical_role_signals = ["I", "K"]
 closed_extension_role_questions = ["K"]
 role_question_disposition = "UNRESOLVED_ROLE_MAPPING_NOT_A_CONFIRMED_SOURCE_DEFECT"
-current_observation_state = "BASELINE_MEASURED_NOT_CORRECTED"
+current_observation_state = "CURRENT_PHYSICAL_BYTES_MEASURED"
 purpose_ref = "source_marker:browser_interop.navigation"
 
 [[unit]]

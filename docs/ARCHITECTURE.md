@@ -276,6 +276,29 @@ Rules:
 - Unsupported or inconclusive analysis -> distinct from unschedulable.
 - Export failure -> does not change an already computed analytical result.
 
+## Client navigation
+
+Dioxus renders a persistent shell and the currently selected route content.
+The browser adapter owns one delegated click listener and one `popstate`
+listener. It uses the browser History API for ordinary same-origin anchors
+recognized by the product route table. Native anchors still support opening
+a link in another tab, downloads, external destinations and same-page
+fragments. Dioxus 0.7.10 offers an optional router, but it is outside the
+locked graph. The existing seven-route table and platform history APIs cover
+this product without extending that graph.
+
+A route or query change presents the new content, updates the document title
+and description, focuses the main landmark, and starts at the top or at a
+supported fragment. Direct document entry leaves the normal initial focus
+available, including the skip link. The header, footer and theme stay mounted.
+
+Workbench drafts, previews, analysis results and playback live with their
+route instance. Leaving Workbench or switching its query discards that
+instance. Returning through a link or browser history creates a fresh draft
+from the URL example (or the basic default). Imported or edited workloads
+remain local to the current route and can be exported before leaving. The
+playback clock releases its interval and visibility listener on unmount.
+
 ## 10. Browser storage posture
 
 Persistent browser storage is not required for the initial candidate product.

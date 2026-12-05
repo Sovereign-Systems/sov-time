@@ -54,6 +54,19 @@ The current tracked integration test root is:
 
 Native tests cover reference analysis, exact witnesses, budget boundaries, and finite simulation. Public API tests exercise policy analysis and committed timeline output. Browser-side unit tests verify example outcomes, exact integer editing beyond JavaScript's safe integer range, and time-axis scaling. Chromium verifies routes, reload, history, themes, import/export, field validation, policy comparison, keyboard interactions, chart paging and zoom, and checks for page overflow at 360, 768, 1280 and 1920 pixels. It also exercises maximum-cardinality and maximum-budget cases.
 
+The browser suite checks 105 consecutive client-side route transitions in one
+document and asserts stable application, header, footer and theme identity.
+Separate checks exercise direct entry and refresh, native modified clicks,
+supported fragments, startup failures, and release of the playback interval
+and visibility listener on route exit.
+
+In a 100-transition loopback run on headless Chromium 156 (Linux, AMD EPYC
+9V74, three logical CPUs, 1280 × 900, GPU acceleration and back-forward cache
+disabled), the route DOM became ready in a median of 11.6 ms and P95 of
+19.5 ms. The same test on baseline `d3786ef` measured 131.7 ms and 145.6 ms.
+The corrected run recorded zero document reloads and zero repeated startup
+shells. These figures describe the measured browser and machine.
+
 The loopback startup test exercises a deep link, a reused distribution, a port conflict, clean shutdown and repair of a deliberately corrupted local artifact. It runs via <code>node --test scripts/start-web.test.mjs</code> after tool setup. The browser suite middle-clicks every product destination, checks Back and Forward navigation, and verifies status and MIME behavior for missing assets. It also exercises the live demonstration and exact forward/backward stepping, including timestamps above JavaScript's safe integer limit. [Final candidate verification](FINAL_CANDIDATE.md)
 
 For the published D16 qualification snapshot, the owner-controlled verification executed 98 crate unit tests and 38 integration tests with zero failures, alongside formatting, compilation, Clippy, build, and direct `wasm32-unknown-unknown` compilation plus allocator/std IR scanning for the exact verified increment.

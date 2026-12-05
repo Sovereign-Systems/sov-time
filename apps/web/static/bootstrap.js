@@ -14,6 +14,8 @@ function cleanup() {
   observer = undefined;
   clearTimeout(slowLoadTimer);
   slowLoadTimer = undefined;
+  window.removeEventListener("error", fail);
+  window.removeEventListener("unhandledrejection", fail);
 }
 
 function fail() {
@@ -40,6 +42,10 @@ async function start() {
   try {
     if (!root || !shell || !title || !message) throw new Error("Startup shell missing");
     if (typeof WebAssembly === "undefined") throw new Error("WebAssembly unavailable");
+    // Some renderer failures are reported asynchronously after initialization.
+    // Stop watching as soon as the app mounts so route errors stay visible.
+    window.addEventListener("error", fail);
+    window.addEventListener("unhandledrejection", fail);
     observer = new MutationObserver(finishIfMounted);
     observer.observe(root, { childList: true, subtree: true });
     slowLoadTimer = setTimeout(() => {

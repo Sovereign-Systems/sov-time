@@ -37,6 +37,12 @@ After the final HTTPS hostname is verified, use absolute URLs for the social ima
 
 ## Browser workflow
 
+Ordinary links among product pages keep the current document, header, footer
+and theme. Direct entry and refresh still use the static delivery shell.
+Opening an example link uses the URL’s preset. Leaving Workbench or replacing
+its query discards the unsaved draft, import preview and results. Download the
+scenario before leaving if you want to keep it.
+
 - Load an example or edit the task table. Immediate validation highlights duplicate IDs, invalid integer input, and violations of `0 < C ≤ D ≤ T`.
 - Choose EDF, RM, or DM and enter a horizon. Expand **Advanced resource bounds** to change the three work bounds.
 - Run one policy or compare all three under the same inputs. Pick a policy in the comparison matrix to inspect its evidence and timeline.
