@@ -72,7 +72,7 @@ docker build -t sov-time:local .local/release-export
 docker run --rm --read-only --tmpfs /tmp --cap-drop=ALL -p 127.0.0.1:3000:8080 sov-time:local
 ```
 
-The image uses the publisher’s digest-pinned unprivileged NGINX 1.30.7 Alpine slim runtime. Serve the site at the origin root so static resources and direct links resolve correctly. Its readiness page is `/`, and `/healthz` reports server liveness.
+The image uses the publisher’s digest-pinned unprivileged NGINX 1.30.8 Alpine slim runtime. Serve the site at the origin root so static resources and direct links resolve correctly. Its readiness page is `/`, and `/healthz` reports server liveness.
 
 ## Release and deployment
 

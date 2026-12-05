@@ -19,9 +19,9 @@ are available under the workflow's individual runs. [GitHub Actions](https://git
 | Security | RustSec checked 325 locked dependencies. Gitleaks scanned history and staged changes. The codec campaign verified 1,000 round trips and 10,000 single edits in native debug and release. Chromium also exercised the import size, encoding and option boundaries. An induced read rejection preserved the draft and allowed a successful retry. Invalid and denied theme storage both fell back to the system theme. |
 | Rebuild | The verification workflow builds independently on two runners and compares all 15 distribution file identities. See the run for the exact revision. |
 
-The pinned unprivileged NGINX 1.30.7 Alpine slim image passed the same Docker
+The pinned unprivileged NGINX 1.30.8 Alpine slim image passed the same Docker
 browser checks. Using the same Trivy database, the package advisory count fell
-from 346 to 29. The new image had no Critical findings and retained seven High
+from 346 to 18. The new image had no Critical findings and retained seven High
 package findings across three advisory IDs for BusyBox and OpenSSL. These
 findings remain part of the production release review.
 
