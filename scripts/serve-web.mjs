@@ -8,6 +8,7 @@ const assets = new Map([
   ["/index.html", ["index.html", "text/html"]],
   ["/brand/banner.svg", ["brand/banner.svg", "image/svg+xml"]],
   ["/brand/mark.svg", ["brand/mark.svg", "image/svg+xml"]],
+  ["/brand/strucera-mark.svg", ["brand/strucera-mark.svg", "image/svg+xml"]],
   ["/brand/schedule.svg", ["brand/schedule.svg", "image/svg+xml"]],
   ["/brand/social.png", ["brand/social.png", "image/png"]],
   ["/manifest.webmanifest", ["manifest.webmanifest", "application/manifest+json"]],

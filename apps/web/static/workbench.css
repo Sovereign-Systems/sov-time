@@ -330,3 +330,9 @@ input[type="range"] { accent-color: var(--accent); }
 .policy-comparison thead th, .policy-comparison tbody th,
 .policy-comparison td:not(:nth-child(3)), .policy-comparison button { white-space: nowrap; }
 .policy-comparison td:nth-child(3) { min-width: 14rem; white-space: normal; }
+
+/* Publisher identity, independent of the selected workbench theme. */
+.publisher-strip { padding-inline: var(--gutter); background: #0a1220; border-block-end: 1px solid #2b4158; }
+.publisher-strip a { display: flex; align-items: center; justify-content: flex-start; gap: .55rem; max-width: calc(var(--width) - 2 * var(--gutter)); min-height: 44px; margin-inline: auto; color: #eef5fc; text-decoration: none; font: 700 .8rem/1.2 system-ui,sans-serif; letter-spacing: .12em; }
+.publisher-strip a:focus-visible { outline: 3px solid #7fe1ff; outline-offset: -3px; }
+.publisher-strip img { flex: none; border-radius: 2px; }
