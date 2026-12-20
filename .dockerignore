@@ -1,7 +1,7 @@
 *
 !Dockerfile
-!deploy
-!deploy/nginx.conf
+!ops
+!ops/nginx.conf
 !.local
 !.local/web-dist
 !.local/web-dist/**

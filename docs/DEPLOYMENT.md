@@ -89,7 +89,7 @@ builds the distribution from source for a byte comparison. The workflow has
 read-only repository permissions. Registry publication and public deployment
 require a separate authorization and workflow.
 
-Render the deployment and service with `kubectl kustomize deploy/kubernetes`. In the environment's deployment configuration, replace the placeholder image with the verified GHCR image digest before applying the manifest:
+Render the deployment and service with `kubectl kustomize ops/kubernetes`. In the environment's deployment configuration, replace the placeholder image with the verified GHCR image digest before applying the manifest:
 
 ```yaml
 images:

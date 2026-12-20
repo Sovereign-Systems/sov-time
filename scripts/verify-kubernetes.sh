@@ -13,7 +13,7 @@ for pair in kustomize-5.7.1-linux-amd64:kustomize kubeconform-0.7.0-linux-amd64:
 done
 "$work/kustomize" version | tee "$work/kustomize-version.txt"
 "$work/kubeconform" -v | tee "$work/kubeconform-version.txt"
-"$work/kustomize" build deploy/kubernetes > "$work/rendered.yaml"
+"$work/kustomize" build ops/kubernetes > "$work/rendered.yaml"
 
 schema_root=https://raw.githubusercontent.com/yannh/kubernetes-json-schema/e62c03bd5a52fd34ff6ac28d083e2a300e0ae7c1/v1.33.1-standalone-strict
 for file in deployment-apps-v1.json service-v1.json; do

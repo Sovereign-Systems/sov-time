@@ -8,3 +8,14 @@
 *.swp
 *~
 /SESSION-RECORDS/
+
+# Project-local working output.
+/work/*
+!/work/README.md
+
+# Local engineering notes and generated delivery output.
+/AGENTS.md
+/engineering/
+/SESSION_RECORDS/
+/deploy/*
+!/deploy/README.md

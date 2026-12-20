@@ -287,11 +287,11 @@ export async function exportContext(root, input) {
     if (await exists(destination)) throw new Error("release-export already exists; preserve or remove it explicitly");
     const stage = await mkdtemp(join(root, ".local/.release-export-"));
     try {
-      await mkdir(join(stage, ".local")); await mkdir(join(stage, "deploy"));
+      await mkdir(join(stage, ".local")); await mkdir(join(stage, "ops"));
       await cp(live.output, join(stage, ".local/web-dist"), {recursive: true, dereference: false});
       if (stable(await inventory(join(stage, ".local/web-dist"))) !== stable(live.receipt.files))
         throw new Error("Export copy integrity mismatch");
-      for (const file of ["Dockerfile", ".dockerignore", "deploy/nginx.conf"])
+      for (const file of ["Dockerfile", ".dockerignore", "ops/nginx.conf"])
         await cp(join(root, file), join(stage, file), {errorOnExist: true});
       await writeFile(join(stage, "build-receipt.json"), `${stable(live.receipt)}\n`, {flag: "wx"});
       const files = await inventory(stage);

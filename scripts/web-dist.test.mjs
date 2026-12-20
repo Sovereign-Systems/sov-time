@@ -9,8 +9,8 @@ const wasm = Buffer.from([0,97,115,109,1,0,0,0]);
 async function fixture(t) {
   const root = await mkdtemp(join(tmpdir(), "sov-dist-unit-"));
   t.after(() => rm(root, {recursive: true, force: true}));
-  await mkdir(join(root, "apps/web/static"), {recursive: true}); await mkdir(join(root, "deploy"));
-  for (const [path,text] of [["apps/web/static/index.html","<main>fixture</main>"],["Dockerfile","FROM scratch\n"],[".dockerignore","\n"],["deploy/nginx.conf","# fixture\n"]]) await writeFile(join(root,path),text);
+  await mkdir(join(root, "apps/web/static"), {recursive: true}); await mkdir(join(root, "ops"));
+  for (const [path,text] of [["apps/web/static/index.html","<main>fixture</main>"],["Dockerfile","FROM scratch\n"],[".dockerignore","\n"],["ops/nginx.conf","# fixture\n"]]) await writeFile(join(root,path),text);
   let version="one", calls=0;
   const readInputs=async()=>{const record={fixture:version};return {key:sha256(stable(record)),record};};
   const builder=async output=>{calls++;await writeFile(join(output,"wasm/sov_time_web.js"),`// generated ${version}\n`);await writeFile(join(output,"wasm/sov_time_web_bg.wasm"),wasm);};
@@ -92,7 +92,19 @@ test("material input collector binds source, configuration, external roots and e
   }
   for (const role of ["rust-toolchain-and-sysroots","locked-package-sources","native-sdk-and-host-runtime","wasm-bindgen-generator"])
     manifest.roots.push({role,path:join(f.root,"sdk.txt"),sha256:await identity(join(f.root,"sdk.txt"))});
-  manifest.cargo_configs=[{path:join(f.root,".cargo/config.toml"),sha256:await identity(join(f.root,".cargo/config.toml"))}];
+  // A project-confined fixture can inherit real ancestor Cargo configuration.
+  // Bind each actual layer without changing the collector or its drift checks.
+  const configCandidates = new Set();
+  for (let directory = f.root;; directory = dirname(directory)) {
+    for (const name of ["config", "config.toml"]) configCandidates.add(join(directory, ".cargo", name));
+    if (dirname(directory) === directory) break;
+  }
+  for (const name of ["config", "config.toml"]) configCandidates.add(join(manifest.cargo_home, name));
+  for (const path of [...configCandidates].sort()) {
+    try { await readFile(path); }
+    catch (error) { if (error.code === "ENOENT") continue; throw error; }
+    manifest.cargo_configs.push({path, sha256: await identity(path)});
+  }
   await writeFile(join(f.root,".local/build-inputs.json"),stable(manifest));
   const before=await inputs(f.root,env);assert.equal((await inputs(f.root,env)).key,before.key);
   assert.equal(before.record.environment.CARGO_TARGET_DIR,join(f.root,".local/build-work/cargo"));
